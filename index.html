@@ -165,6 +165,7 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .pill b{color:var(--ink)}
 .pill.on{background:var(--accent-soft);color:var(--accent)}
 button.pill{cursor:pointer}.pill svg{width:15px;height:15px}
+.pills+div .pill,.pill{margin:0 4px 6px 0}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .act{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px;border-radius:18px;background:var(--surface-2);text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;text-align:center}
 .act .ai{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
@@ -377,6 +378,7 @@ const L10N = {
     csvHow:'匯入方式', csvAsMaps:'每個清單變成一張地圖', csvAsTags:m=>`全部放進「${m}」，清單名稱變成標籤`, csvStart:'開始匯入',
     csvProgress:(i,n)=>`正在找位置 ${i} / ${n}`, csvNone:'選的清單都是空的', csvDone:(n,c,s)=>`已匯入 ${n} 個地點${c ? `，其中 ${c} 個位置需要確認` : ''}${s ? `（${s} 個已存在，略過）` : ''}`,
     needsCheck:'這個位置是用店名自動找的，可能不準。請確認一下。', checkOk:'位置正確', checkFix:'調整位置', onlyCheck:n=>`只看待確認（${n}）`, badgeCheck:'待確認', seeCheck:'查看需要確認的地點',
+    gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要準確位置（推薦）</b>：Google 匯出的清單<b>沒有座標</b>，App 只能用店名查，可能會跑掉。可以借 Google「我的地圖」補上準確位置（建議用電腦）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打開 <b>mymaps.google.com</b> → 建立新地圖 → <b>匯入</b> → 上傳清單的 .csv</li><li>「選擇用來放置地標的欄」勾 <b>Title</b>；「選擇標題欄」也選 <b>Title</b> → 完成</li><li>地圖名稱旁的 ⋮ → <b>匯出為 KML/KMZ</b> → 勾「匯出為 .KML 檔案」→ 下載</li><li>回來選那個 <b>.kml</b>：已匯入的「待確認」地點會自動更新成準確位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 個地點的準確位置${a ? `，新增 ${a} 個地點` : ''}`, kmlNone:'KML 檔案裡沒有地點', recheck:'在附近區域重新查位置', recheckDone:n=>`重新查好了，${n} 個地點換了位置，還是請確認一下`,
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -422,6 +424,7 @@ const L10N = {
     csvHow:'导入方式', csvAsMaps:'每个清单变成一张地图', csvAsTags:m=>`全部放进「${m}」，清单名称变成标签`, csvStart:'开始导入',
     csvProgress:(i,n)=>`正在查位置 ${i} / ${n}`, csvNone:'选的清单都是空的', csvDone:(n,c,s)=>`已导入 ${n} 个地点${c ? `，其中 ${c} 个位置需要确认` : ''}${s ? `（${s} 个已存在，跳过）` : ''}`,
     needsCheck:'这个位置是用店名自动查的，可能不准。请确认一下。', checkOk:'位置正确', checkFix:'调整位置', onlyCheck:n=>`只看待确认（${n}）`, badgeCheck:'待确认', seeCheck:'查看需要确认的地点',
+    gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要准确位置（推荐）</b>：Google 导出的清单<b>没有坐标</b>，App 只能用店名查，可能会跑掉。可以借 Google「我的地图」补上准确位置（建议用电脑）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打开 <b>mymaps.google.com</b> → 创建新地图 → <b>导入</b> → 上传清单的 .csv</li><li>「选择用于放置地标的列」勾 <b>Title</b>；「选择标题列」也选 <b>Title</b> → 完成</li><li>地图名称旁的 ⋮ → <b>导出为 KML/KMZ</b> → 勾「导出为 .KML 文件」→ 下载</li><li>回来选那个 <b>.kml</b>：已导入的「待确认」地点会自动更新成准确位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 个地点的准确位置${a ? `，新增 ${a} 个地点` : ''}`, kmlNone:'KML 文件里没有地点', recheck:'在附近区域重新查位置', recheckDone:n=>`重新查好了，${n} 个地点换了位置，还是请确认一下`,
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -467,6 +470,7 @@ const L10N = {
     csvHow:'How to import', csvAsMaps:'One map per list', csvAsTags:m=>`All into “${m}”, list names become tags`, csvStart:'Start import',
     csvProgress:(i,n)=>`Finding places ${i} / ${n}`, csvNone:'The selected lists are empty', csvDone:(n,c,s)=>`Imported ${n} places${c ? `, ${c} need a location check` : ''}${s ? ` (${s} already there, skipped)` : ''}`,
     needsCheck:'This location was looked up by name and may be off. Please check it.', checkOk:'Location is right', checkFix:'Adjust', onlyCheck:n=>`Only to check (${n})`, badgeCheck:'Check', seeCheck:'Review places to check',
+    gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>Want exact locations? (recommended)</b> Google’s list export has <b>no coordinates</b>, so lookups by name can land in the wrong place. Google My Maps can fill them in (easiest on a computer):<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>Open <b>mymaps.google.com</b> → Create a new map → <b>Import</b> → upload the list’s .csv</li><li>For “columns to position your placemarks” tick <b>Title</b>; for the title column pick <b>Title</b> → Finish</li><li>⋮ next to the map name → <b>Export to KML/KMZ</b> → tick “Export as KML” → Download</li><li>Come back and pick that <b>.kml</b>: imported places marked “Check” are moved to their exact spots</li></ol></div>', kmlDone:(u,a)=>`Updated ${u} places to their exact location${a ? `, added ${a}` : ''}`, kmlNone:'No places in that KML file', recheck:'Look up again nearby only', recheckDone:n=>`Done — ${n} places moved. Please still check them`,
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -843,7 +847,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -1147,7 +1151,8 @@ function showList() {
       ${me ? `<button class="pill${o.kind === 'me' ? ' on' : ''}" onclick="setFrom('me')">${ic('locate')}${t('originMe')}</button>` : `<button class="pill" onclick="locate(false)">${ic('locate')}${t('useMyLoc')}</button>`}
       ${DB.home ? `<button class="pill${o.kind === 'home' ? ' on' : ''}" onclick="setFrom('home')">${ic('home')}${t('originHome')}</button>` : ''}
       ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
-    ${nCheck ? `<div style="margin:0 0 10px"><button class="pill${F.onlyCheck ? ' on' : ''}" onclick="F.onlyCheck=!F.onlyCheck;showList()">⚠️ ${t('onlyCheck', nCheck)}</button></div>` : ''}
+    ${nCheck ? `<div style="margin:0 0 10px"><button class="pill${F.onlyCheck ? ' on' : ''}" onclick="F.onlyCheck=!F.onlyCheck;showList()">⚠️ ${t('onlyCheck', nCheck)}</button>
+      ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t('recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${fmtDist(d)}</span></div>`; }).join('')}</div>`
@@ -1441,7 +1446,7 @@ function showShare() {
   sheet(t('share'), `<p class="hint" style="margin-top:0">${t('shareDesc')}</p>
     <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>
     <div class="row2"><button class="btn" onclick="exportJson()">${ic('dl')}${t('exportB')}</button><button class="btn" onclick="$('#fi').click()">${ic('ul')}${t('importB')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,.csv,application/json,text/csv" multiple hidden onchange="importFiles(this.files)">
+    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,application/json,text/csv,application/vnd.google-earth.kml+xml" multiple hidden onchange="importFiles(this.files)">
     <p class="hint">${t('takeoutHint')}</p>`);
 }
 async function shareLink() {
@@ -1458,7 +1463,8 @@ function exportJson() {
 function showGImport() {
   sheet(t('gImport'), `<div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
     <div class="row2"><button class="btn primary" onclick="$('#fi').click()">${ic('ul')}${t('chooseFiles')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,.csv,application/json,text/csv" multiple hidden onchange="importFiles(this.files)">`);
+    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,application/json,text/csv,application/vnd.google-earth.kml+xml" multiple hidden onchange="importFiles(this.files)">
+    <div class="hint">${t('gImportMyMaps')}</div>`);
 }
 function parseCSV(text) {
   text = text.replace(/^\uFEFF/, ''); const rows = []; let row = [], f = '', q = false;
@@ -1493,9 +1499,13 @@ const listEmoji = n => { n = n.toLowerCase();
     : /favou?rite|最愛|最爱|喜歡|喜欢/.test(n) ? '❤️' : /route|dealer|car|車|车/.test(n) ? '🚗' : '📍'; };
 const hashStr = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function photon(q, bias) {
-  const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ''}`)).json();
-  const f = r.features?.[0]; if (!f) return null; const a = f.properties;
+// Name lookups only search around `region` (≈600 km box) so "Specialty Dealer" can't land in another country.
+const REGION_DEG = 5.5, REGION_KM = 750;
+async function photon(q, bias, region) {
+  const bb = region ? `&bbox=${region.lng - REGION_DEG},${region.lat - REGION_DEG},${region.lng + REGION_DEG},${region.lat + REGION_DEG}` : '';
+  const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ''}${bb}`)).json();
+  const f = (r.features || []).find(f => !region || dist(region, {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0]}) < REGION_KM * 1000);
+  if (!f) return null; const a = f.properties;
   return {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], addr: [a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')};
 }
 // Google list names look like "Chat Hei Claypot @ Bukit Jalil Restaurant (七囍砂锅)" or "Chef V (Puchong)".
@@ -1510,17 +1520,69 @@ function nameQueries(title) {
   const areaOnly = [area, /[a-z]/i.test(paren) ? paren : ''].filter(q => q && q.length > 2);
   return {full: [...new Set(full)], area: [...new Set(areaOnly)]};
 }
-async function geocodeName(title, bias) {
+async function geocodeName(title, bias, region) {
   const {full, area} = nameQueries(title);
-  for (const q of full) { const r = await photon(q, bias).catch(() => null); await sleep(150); if (r) return r; }
-  for (const q of area) { const r = await photon(q, bias).catch(() => null); await sleep(150); if (r) return {...r, addr: r.addr || q, areaOnly: true}; }
+  for (const q of full) { const r = await photon(q, bias, region).catch(() => null); await sleep(150); if (r) return r; }
+  for (const q of area) { const r = await photon(q, bias, region).catch(() => null); await sleep(150); if (r) return {...r, addr: r.addr || q, areaOnly: true}; }
   return null;
+}
+function parseKML(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml'), out = [];
+  doc.querySelectorAll('Placemark').forEach(pm => {
+    const c = (pm.querySelector('Point coordinates')?.textContent || '').trim().split(/[\s,]+/).map(Number);
+    if (!(isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]))) return;
+    const data = {};
+    pm.querySelectorAll('ExtendedData Data').forEach(d => { data[(d.getAttribute('name') || '').toLowerCase()] = (d.querySelector('value')?.textContent || '').trim(); });
+    const folder = pm.closest('Folder')?.querySelector(':scope > name')?.textContent?.trim() || '';
+    out.push({name: (pm.querySelector(':scope > name')?.textContent || data.title || '').trim(), lat: c[1], lng: c[0],
+      url: data.url || '', note: [data.note, data.comment].filter(Boolean).join('\n'), folder});
+  });
+  return out;
+}
+const nameKey = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+// Exact coordinates from My Maps: fix matching "Check" places in any map (by Google link, then name);
+// anything new is added to the current map, tagged with its layer name.
+function applyKML(items) {
+  if (!items.length) return toast(t('kmlNone'));
+  // every place in every map; for each link/name keep a "Check" place over a confirmed one
+  const all = Object.values(DB.maps).flatMap(m => live(m).map(p => ({p, m}))).sort((a, b) => a.p.needsCheck - b.p.needsCheck);
+  const byUrl = new Map(all.filter(x => x.p.gurl).map(x => [x.p.gurl, x])), byName = new Map(all.map(x => [nameKey(x.p.name), x]));
+  const cur = M(), batch = []; let upd = 0;
+  for (const it of items) {
+    const hit = (it.url && byUrl.get(it.url)) || byName.get(nameKey(it.name));
+    if (hit) {   // already have it: fix it if it's still unconfirmed, never touch a location someone confirmed
+      if (hit.p.needsCheck) { patchPlace(hit.p.id, {lat: it.lat, lng: it.lng, addr: '', needsCheck: false}, hit.m); upd++; }
+      continue;
+    }
+    const id = 'gk' + hashStr((it.folder || '') + '|' + (it.url || it.name));
+    if (cur.places.some(p => p.id === id) || live(cur).some(p => nameKey(p.name) === nameKey(it.name) && dist(p, it) < 200)) continue;
+    let tagIds = [];
+    if (it.folder) {
+      let tg = cur.tags.find(c => tagName(c) === it.folder);
+      if (!tg) { tg = normTag({id: uid(), name: it.folder, emoji: listEmoji(it.folder), color: PALETTE[cur.tags.length % PALETTE.length]}); cur.tags.push(tg); saveTags(); }
+      tagIds = [tg.id];
+    }
+    batch.push(normP({id, name: it.name || t('untitled'), lat: it.lat, lng: it.lng, note: it.note, gurl: it.url, tags: tagIds}));
+  }
+  if (batch.length) putPlaces(batch, cur);
+  render(); fitMap(); closeSheet(); toast(t('kmlDone', upd, batch.length));
+}
+async function recheckNearby() {
+  const m = M(), list = live(m).filter(p => p.needsCheck), region = origin().pt; let moved = 0, i = 0;
+  sheet(t('recheck'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>`);
+  for (const p of list) {
+    i++; const el = $('#cprog'); if (el) { el.textContent = t('csvProgress', i, list.length); $('#cname').textContent = p.name; }
+    const r = await geocodeName(p.name, region, region).catch(() => null);
+    if (r && dist(p, r) > 50) { patchPlace(p.id, {lat: r.lat, lng: r.lng, addr: r.addr || ''}, m); moved++; }
+  }
+  render(); fitMap(); F.onlyCheck = true; showList(); toast(t('recheckDone', moved));
 }
 let CSVQ = [];
 async function importFiles(files) {
   files = [...(files || [])]; if (!files.length) return;
-  const csv = files.filter(f => /\.csv$/i.test(f.name));
-  for (const f of files.filter(f => !/\.csv$/i.test(f.name))) await importFile(f);
+  const csv = files.filter(f => /\.csv$/i.test(f.name)), kml = files.filter(f => /\.kml$/i.test(f.name));
+  for (const f of files.filter(f => !/\.(csv|kml)$/i.test(f.name))) await importFile(f);
+  if (kml.length) { const items = []; for (const f of kml) items.push(...parseKML(await f.text())); applyKML(items); }
   if (!csv.length) return;
   const lists = [];
   for (const f of csv) lists.push(parseGoogleList(f.name.replace(/\.csv$/i, ''), await f.text()));
@@ -1563,7 +1625,7 @@ async function runCsvImport(lists, mode) {
       const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false;
       if (!pt) {
         needs = true;
-        const r = await geocodeName(it.title || g.name, near()).catch(() => null);
+        const r = await geocodeName(it.title || g.name, near(), home).catch(() => null);
         if (r) { pt = r; addr = r.addr; } else pt = near();
       }
       if (!needs || (addr && !pt.areaOnly)) found.push({lat: pt.lat, lng: pt.lng});
