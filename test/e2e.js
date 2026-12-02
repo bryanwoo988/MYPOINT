@@ -101,9 +101,7 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  // ---------- UI bits ----------
  await A.evaluate(()=>showAdd());await sleep(300);
  ok('search box is sticky',(await A.$eval('.qsticky',x=>getComputedStyle(x).position))==='sticky');
- const ph=await A.evaluate(()=>{const e=document.querySelector('.sbtn .ph');return [e.textContent,e.scrollWidth<=e.clientWidth]});
- ok('top search placeholder fits',ph[1],ph);
- for(const L of ['en','zh-TW']){await A.evaluate(l=>setLang(l),L);await sleep(200);const f=await A.evaluate(()=>{const e=document.querySelector('.sbtn .ph');return [e.textContent,e.scrollWidth<=e.clientWidth]});ok('placeholder fits ('+L+')',f[1],f);}
+ for(const L of ['zh-CN','en','zh-TW']){await A.evaluate(l=>setLang(l),L);await sleep(200);const f=await A.evaluate(()=>{const e=document.getElementById('mapName');return [e.textContent,e.scrollWidth<=e.clientWidth]});ok('top bar map name fits ('+L+')',f[1],f);}
 
  // ---------- trash purge after 30 days ----------
  await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').update({deleted:true,deletedAt:Date.now()-31*864e5}),mapId);await sleep(2500);

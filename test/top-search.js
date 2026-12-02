@@ -1,0 +1,35 @@
+// Top bar (map name + subtitle, search button) and combined saved/web search. Serve repo on :8766, then: node test/top-search.js
+const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'zh-CN',serviceWorkers:'block',geolocation:{latitude:3.0738,longitude:101.5183},permissions:['geolocation']});
+await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null'}));
+await ctx.route(/photon\.komoot\.io\/api/,r=>r.fulfill({contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[101.7,3.15]},properties:{name:'Ramen Bankara',city:'Kuala Lumpur'}}]})}));
+const p=await ctx.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('http://localhost:8766/');await sleep(3000);
+await p.evaluate(()=>{const m=M();m.meta.name='JOHOR ROUTE (Dealer)';m.meta.emoji='🚗';
+  putPlaces([normP({id:'a',name:'Ramen David',lat:3.12,lng:101.6,tags:['food'],note:'豚骨'}),normP({id:'b',name:'Specialty Dealer',lat:1.49,lng:103.74,tags:['shop']})]);
+  createMap('KL eats','🍜',false,null,[normP({id:'c',name:'Ramen Ikkousha',lat:3.15,lng:101.71,tags:['food']})]);
+  switchMap(Object.values(DB.maps).find(m=>m.meta.name==='JOHOR ROUTE (Dealer)').meta.id);persist();render();});
+await sleep(500);
+const top=await p.evaluate(()=>{const n=document.getElementById('mapName');return {name:n.textContent,fits:n.scrollWidth<=n.clientWidth,sub:document.getElementById('mapSub').textContent,search:!!document.getElementById('qbtn')}});
+ok('top bar shows the full map name',top.name==='JOHOR ROUTE (Dealer)'&&top.fits,top);
+ok('subtitle shows place count and sharing',/2.*地点.*仅此设备/.test(top.sub),top.sub);
+ok('round search button present',top.search);
+await p.screenshot({path:'/tmp/claude-0/test/ts1.png',clip:{x:0,y:0,width:390,height:130}});
+await p.click('#qbtn');await sleep(400);await p.fill('#q','ramen');await sleep(900);
+const secs=await p.$$eval('#sheet .sec',xs=>xs.map(x=>x.textContent.trim()));
+const names=await p.$$eval('#sheet .item b',xs=>xs.map(x=>x.textContent));
+ok('saved places in this map first, then other maps, then web',secs.join('|')==='🚗 这张地图|其他地图|添加地点（网上搜索）'&&names.join('|')==='Ramen David|Ramen Ikkousha|Ramen Bankara',{secs,names});
+await p.screenshot({path:'/tmp/claude-0/test/ts2.png'});
+await p.fill('#q','豚骨');await sleep(200);
+ok('matches notes too',(await p.$$eval('#mine .item b',xs=>xs.map(x=>x.textContent))).includes('Ramen David'));
+await p.fill('#q','ramen');await sleep(900);
+await p.click('text=Ramen Ikkousha');await sleep(600);
+const st=await p.evaluate(()=>({map:M().meta.name,sel:selId,sheet:document.querySelector('#sheet h2')?.textContent}));
+ok('tapping an other-map result switches map and opens the place',st.map==='KL eats'&&st.sel==='c'&&st.sheet==='Ramen Ikkousha',st);
+await p.evaluate(()=>{closeSheet();F.status='been';render();showAdd()});await sleep(300);await p.fill('#q','Ikkousha');await sleep(300);await p.click('#mine .item');await sleep(400);
+ok('opening a filtered-out place clears the filter so its pin shows',await p.evaluate(()=>F.status==='all'&&!!document.querySelector('.mk.sel')));
+await p.evaluate(()=>{closeSheet();showAdd()});await sleep(200);await p.fill('#q','Bankara');await sleep(900);await p.click('text=Ramen Bankara');await sleep(400);
+ok('web result still opens the add form',await p.evaluate(()=>!!FORM&&FORM.name==='Ramen Bankara'&&!!draft));
+for(const L of ['en','zh-TW']){await p.evaluate(l=>{closeSheet();setLang(l)},L);await sleep(200);const f=await p.evaluate(()=>{const n=document.getElementById('mapName'),s=document.getElementById('mapSub');return [n.scrollWidth<=n.clientWidth,s.textContent]});ok('top bar fits ('+L+')',f[0],f[1]);}
+ok('no JS errors',e.length===0,e);console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();})();
