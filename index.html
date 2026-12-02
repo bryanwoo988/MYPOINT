@@ -379,6 +379,7 @@ const L10N = {
     csvProgress:(i,n)=>`正在找位置 ${i} / ${n}`, csvNone:'選的清單都是空的', csvDone:(n,c,s)=>`已匯入 ${n} 個地點${c ? `，其中 ${c} 個位置需要確認` : ''}${s ? `（${s} 個已存在，略過）` : ''}`,
     needsCheck:'這個位置是用店名自動找的，可能不準。請確認一下。', checkOk:'位置正確', checkFix:'調整位置', onlyCheck:n=>`只看待確認（${n}）`, badgeCheck:'待確認', seeCheck:'查看需要確認的地點',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要準確位置（推薦）</b>：Google 匯出的清單<b>沒有座標</b>，App 只能用店名查，可能會跑掉。可以借 Google「我的地圖」補上準確位置（建議用電腦）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打開 <b>mymaps.google.com</b> → 建立新地圖 → <b>匯入</b> → 上傳清單的 .csv</li><li>「選擇用來放置地標的欄」勾 <b>Title</b>；「選擇標題欄」也選 <b>Title</b> → 完成</li><li>地圖名稱旁的 ⋮ → <b>匯出為 KML/KMZ</b> → 勾「匯出為 .KML 檔案」→ 下載</li><li>回來選那個 <b>.kml</b>：已匯入的「待確認」地點會自動更新成準確位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 個地點的準確位置${a ? `，新增 ${a} 個地點` : ''}`, kmlNone:'KML 檔案裡沒有地點', recheck:'在附近區域重新查位置', recheckDone:n=>`重新查好了，${n} 個地點換了位置，還是請確認一下`,
+    shareCopy:'分享一份副本', shareCopyDesc:'產生連結給朋友，他打開後會得到這張地圖的一份副本（之後不會同步）。要一起即時編輯，請用「邀請朋友一起編輯」。', importAny:'匯入地點', importAnySub:'Google Maps 清單、星號地點，或本 App 的備份檔', importBackupHint:'也可以選本 App「匯出全部地圖備份」的檔案來還原。',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -425,6 +426,7 @@ const L10N = {
     csvProgress:(i,n)=>`正在查位置 ${i} / ${n}`, csvNone:'选的清单都是空的', csvDone:(n,c,s)=>`已导入 ${n} 个地点${c ? `，其中 ${c} 个位置需要确认` : ''}${s ? `（${s} 个已存在，跳过）` : ''}`,
     needsCheck:'这个位置是用店名自动查的，可能不准。请确认一下。', checkOk:'位置正确', checkFix:'调整位置', onlyCheck:n=>`只看待确认（${n}）`, badgeCheck:'待确认', seeCheck:'查看需要确认的地点',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要准确位置（推荐）</b>：Google 导出的清单<b>没有坐标</b>，App 只能用店名查，可能会跑掉。可以借 Google「我的地图」补上准确位置（建议用电脑）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打开 <b>mymaps.google.com</b> → 创建新地图 → <b>导入</b> → 上传清单的 .csv</li><li>「选择用于放置地标的列」勾 <b>Title</b>；「选择标题列」也选 <b>Title</b> → 完成</li><li>地图名称旁的 ⋮ → <b>导出为 KML/KMZ</b> → 勾「导出为 .KML 文件」→ 下载</li><li>回来选那个 <b>.kml</b>：已导入的「待确认」地点会自动更新成准确位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 个地点的准确位置${a ? `，新增 ${a} 个地点` : ''}`, kmlNone:'KML 文件里没有地点', recheck:'在附近区域重新查位置', recheckDone:n=>`重新查好了，${n} 个地点换了位置，还是请确认一下`,
+    shareCopy:'分享一份副本', shareCopyDesc:'生成链接给朋友，他打开后会得到这张地图的一份副本（之后不会同步）。要一起实时编辑，请用「邀请朋友一起编辑」。', importAny:'导入地点', importAnySub:'Google Maps 清单、星号地点，或本 App 的备份文件', importBackupHint:'也可以选本 App「导出全部地图备份」的文件来还原。',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -471,6 +473,7 @@ const L10N = {
     csvProgress:(i,n)=>`Finding places ${i} / ${n}`, csvNone:'The selected lists are empty', csvDone:(n,c,s)=>`Imported ${n} places${c ? `, ${c} need a location check` : ''}${s ? ` (${s} already there, skipped)` : ''}`,
     needsCheck:'This location was looked up by name and may be off. Please check it.', checkOk:'Location is right', checkFix:'Adjust', onlyCheck:n=>`Only to check (${n})`, badgeCheck:'Check', seeCheck:'Review places to check',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>Want exact locations? (recommended)</b> Google’s list export has <b>no coordinates</b>, so lookups by name can land in the wrong place. Google My Maps can fill them in (easiest on a computer):<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>Open <b>mymaps.google.com</b> → Create a new map → <b>Import</b> → upload the list’s .csv</li><li>For “columns to position your placemarks” tick <b>Title</b>; for the title column pick <b>Title</b> → Finish</li><li>⋮ next to the map name → <b>Export to KML/KMZ</b> → tick “Export as KML” → Download</li><li>Come back and pick that <b>.kml</b>: imported places marked “Check” are moved to their exact spots</li></ol></div>', kmlDone:(u,a)=>`Updated ${u} places to their exact location${a ? `, added ${a}` : ''}`, kmlNone:'No places in that KML file', recheck:'Look up again nearby only', recheckDone:n=>`Done — ${n} places moved. Please still check them`,
+    shareCopy:'Share a copy', shareCopyDesc:'Create a link: friends who open it get their own copy of this map (it won’t sync). To edit together in real time, use “Invite friends to edit”.', importAny:'Import places', importAnySub:'Google Maps lists, starred places, or a backup from this app', importBackupHint:'You can also pick a file from “Export all maps” to restore it.',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -847,7 +850,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '18';
+const APP_VERSION = '19';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -1341,12 +1344,12 @@ function showSettings() {
     <div class="menu">
       <button onclick="showTags()"><span class="mi">${ic('tag')}</span><span class="lbl">${t('tags')}</span><span class="val">${m.tags.length}</span><span class="chev">${ic('chev')}</span></button>
       <button onclick="showMapSettings('${m.meta.id}')"><span class="mi">${ic('map')}</span><span class="lbl">${t('mapSettings')}</span><span class="val">${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}</span><span class="chev">${ic('chev')}</span></button>
-      <button onclick="showShare()"><span class="mi">${ic('share')}</span><span class="lbl">${t('share')}</span><span class="val">${t('places', live(m).length)}</span><span class="chev">${ic('chev')}</span></button>
+      <button onclick="showShare()"><span class="mi">${ic('share')}</span><span class="lbl">${t('shareCopy')}</span><span class="val">${t('places', live(m).length)}</span><span class="chev">${ic('chev')}</span></button>
       <button onclick="showTrash()"><span class="mi">${ic('trash')}</span><span class="lbl">${t('trash')}</span><span class="val">${m.places.filter(p => p.deleted).length || ''}</span><span class="chev">${ic('chev')}</span></button>
     </div>
     <div class="sec">${t('backup')}</div>
     <div class="menu">
-      <button onclick="showGImport()"><span class="mi">${BRAND.gmaps}</span><span class="lbl">${t('gImport')}<small>${t('gImportSub')}</small></span><span class="chev">${ic('chev')}</span></button>
+      <button onclick="showGImport()"><span class="mi">${ic('ul')}</span><span class="lbl">${t('importAny')}<small>${t('importAnySub')}</small></span><span class="chev">${ic('chev')}</span></button>
       <button onclick="exportAll()"><span class="mi">${ic('dl')}</span><span class="lbl">${t('exportAll')}<small>${t('exportAllDesc')}</small></span></button>
     </div>
     <div class="sec">${t('general')}</div>
@@ -1443,27 +1446,20 @@ async function unpack(tk) {
 }
 const snapshot = () => { const m = M(); return {name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m).map(p => ({...p, by: '', updatedBy: ''}))}; };
 function showShare() {
-  sheet(t('share'), `<p class="hint" style="margin-top:0">${t('shareDesc')}</p>
-    <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>
-    <div class="row2"><button class="btn" onclick="exportJson()">${ic('dl')}${t('exportB')}</button><button class="btn" onclick="$('#fi').click()">${ic('ul')}${t('importB')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,application/json,text/csv,application/vnd.google-earth.kml+xml" multiple hidden onchange="importFiles(this.files)">
-    <p class="hint">${t('takeoutHint')}</p>`);
+  sheet(t('shareCopy'), `<p class="hint" style="margin-top:0">${t('shareCopyDesc')}</p>
+    <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>`);
 }
 async function shareLink() {
   const url = location.href.split('#')[0] + '#d=' + await pack(snapshot());
   if (navigator.share) { try { await navigator.share({title: mapName(M()), url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch (e) { prompt(t('copyPrompt'), url); }
 }
-function exportJson() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 1)], {type: 'application/json'}));
-  a.download = `${(mapName(M()) || 'map').replace(/[\\/:*?"<>|]/g, '')}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-}
 /* ---- Google Maps lists (Takeout › Saved › *.csv) ---- */
 function showGImport() {
-  sheet(t('gImport'), `<div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
+  sheet(t('importAny'), `<div class="sec" style="margin-top:0">Google Maps</div><div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
     <div class="row2"><button class="btn primary" onclick="$('#fi').click()">${ic('ul')}${t('chooseFiles')}</button></div>
     <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,application/json,text/csv,application/vnd.google-earth.kml+xml" multiple hidden onchange="importFiles(this.files)">
+    <p class="hint">${t('importBackupHint')}</p>
     <div class="hint">${t('gImportMyMaps')}</div>`);
 }
 function parseCSV(text) {

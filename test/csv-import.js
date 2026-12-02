@@ -19,7 +19,7 @@ await p.goto('http://localhost:8766/');await sleep(3000);
 const parsed=await p.evaluate(t=>parseGoogleList('x',t),require('fs').readFileSync(D+'MY Restaurant Bucket List.csv','utf8'));
 ok('CSV parser: BOM, empty row, quoted comma/quote/newline',parsed.items.length===4&&parsed.items[1].title==='Restoran Rebung, Chef Ismail'&&parsed.items[1].note.includes('"quotes"\nand newline'),parsed.items.map(i=>i.title));
 // open guide from settings and choose 3 files
-await p.evaluate(()=>showSettings());await sleep(300);await p.click('text=从 Google Maps 导入');await sleep(300);
+await p.evaluate(()=>showSettings());await sleep(300);await p.click('text=导入地点');await sleep(300);
 await p.screenshot({path:'/tmp/claude-0/test/g1.png'});
 await p.setInputFiles('#fi',[D+'MY Restaurant Bucket List.csv',D+'Want to go.csv',D+'Klinik.csv']);await sleep(600);
 ok('empty list (Want to go) left out',(await p.$$eval('#cq button',xs=>xs.length))===2);
