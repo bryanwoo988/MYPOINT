@@ -1013,7 +1013,15 @@ async function checkHash() {
 }
 
 render(); fitMap(); checkHash(); initCloud();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
+  // a new version took over: reload once so the page itself is the new version too
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadSW && !reloadedForSW && !draft) { reloadedForSW = true; location.reload(); }
+  });
+}
+var reloadedForSW = false;
 </script>
 </body>
 </html>

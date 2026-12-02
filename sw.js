@@ -1,4 +1,4 @@
-const V = 'mapnote-v4';
+const V = 'mapnote-v5';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
@@ -13,6 +13,8 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'tile.openstreetmap.org') {
     e.respondWith(fetch(e.request).then(keep('tiles')).catch(() => caches.match(e.request)));
   } else if (u.origin === location.origin && !u.pathname.startsWith('/__/')) {   // app files: network first, offline fallback
-    e.respondWith(fetch(e.request).then(keep(V)).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    // cache: 'no-cache' revalidates with the server, so a new deploy shows up on the next open
+    e.respondWith(fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(keep(V))
+      .catch(() => caches.match(e.request, { ignoreSearch: true })));
   }
 });
