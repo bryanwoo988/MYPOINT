@@ -303,6 +303,7 @@ const L10N = {
     mapStyle:'地圖樣式', styleStd:'標準', styleStreet:'街道', styleTopo:'地形', styleSat:'衛星', inviteCode:'邀請碼', joinTitle:'加入共享地圖', joinByCode:'輸入邀請碼加入', yourName:'你的名字', yourNamePh:'讓朋友知道是誰新增的', joinNow:'直接加入', joinGoogle:'用 Google 登入加入', join:'加入', joinHint:'「直接加入」不需要帳號，但資料只綁在這支手機。之後可在設定裡綁定 Google 帳號。', guest:'訪客', linkGoogle:'綁定 Google 帳號', linkGoogleDesc:'綁定後換手機也能登入，看到同樣的地圖', linkInUse:'這個 Google 帳號已經用過了，請直接用 Google 登入', linked:'已綁定 Google 帳號', guestSignOutWarn:'訪客登出後就無法再回到這個帳號（除非已綁定 Google）。確定登出？', shareLink:'分享連結', copyCode:'複製邀請碼', codeCopied:'邀請碼已複製', customCode:'自訂邀請碼', customCodeHint:'6–12 個英文字母或數字。修改後，舊的連結和邀請碼就會失效。', codeRule:'邀請碼要 6–12 個英文字母或數字', codeTaken:'這個邀請碼已經有人用了，換一個吧', codeSaved:'邀請碼已更新', inviteText:(m,c)=>`一起來編輯「${m}」地圖吧！打開連結就能加入，或在 App 裡輸入邀請碼 ${c}`, inviteDesc2:'朋友打開連結，或在 App 裡「輸入邀請碼」，就能看到這張地圖的所有地點，並一起新增、編輯。', anonOff:'「直接加入」還沒開啟，請先用 Google 登入（管理者可在 Firebase 開啟匿名登入）。', makeShared:'改為共享，邀請朋友',
     removeMember:n=>`把「${n}」移出這張地圖？他將看不到這張地圖。`, removed:'已移除', sortTagsHint:'用 ↑↓ 調整順序，上方的篩選列會照這個順序顯示。',
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
+    movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -339,6 +340,7 @@ const L10N = {
     mapStyle:'地图样式', styleStd:'标准', styleStreet:'街道', styleTopo:'地形', styleSat:'卫星', inviteCode:'邀请码', joinTitle:'加入共享地图', joinByCode:'输入邀请码加入', yourName:'你的名字', yourNamePh:'让朋友知道是谁添加的', joinNow:'直接加入', joinGoogle:'用 Google 登录加入', join:'加入', joinHint:'「直接加入」不需要账号，但数据只绑定这台手机。之后可在设置里绑定 Google 账号。', guest:'访客', linkGoogle:'绑定 Google 账号', linkGoogleDesc:'绑定后换手机也能登录，看到同样的地图', linkInUse:'这个 Google 账号已经用过了，请直接用 Google 登录', linked:'已绑定 Google 账号', guestSignOutWarn:'访客退出后就无法再回到这个账号（除非已绑定 Google）。确定退出？', shareLink:'分享链接', copyCode:'复制邀请码', codeCopied:'邀请码已复制', customCode:'自定义邀请码', customCodeHint:'6–12 个英文字母或数字。修改后，旧的链接和邀请码就会失效。', codeRule:'邀请码要 6–12 个英文字母或数字', codeTaken:'这个邀请码已经有人用了，换一个吧', codeSaved:'邀请码已更新', inviteText:(m,c)=>`一起来编辑「${m}」地图吧！打开链接就能加入，或在 App 里输入邀请码 ${c}`, inviteDesc2:'朋友打开链接，或在 App 里「输入邀请码」，就能看到这张地图的所有地点，并一起添加、编辑。', anonOff:'「直接加入」还没开启，请先用 Google 登录（管理员可在 Firebase 开启匿名登录）。', makeShared:'改为共享，邀请朋友',
     removeMember:n=>`把「${n}」移出这张地图？他将看不到这张地图。`, removed:'已移除', sortTagsHint:'用 ↑↓ 调整顺序，上方的筛选栏会按这个顺序显示。',
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
+    movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -375,6 +377,7 @@ const L10N = {
     mapStyle:'Map style', styleStd:'Standard', styleStreet:'Streets', styleTopo:'Terrain', styleSat:'Satellite', inviteCode:'Invite code', joinTitle:'Join a shared map', joinByCode:'Join with a code', yourName:'Your name', yourNamePh:'So friends know who added what', joinNow:'Join now', joinGoogle:'Join with Google', join:'Join', joinHint:'“Join now” needs no account, but it’s tied to this phone. You can link a Google account later in Settings.', guest:'Guest', linkGoogle:'Link Google account', linkGoogleDesc:'Then you can sign in on any phone and see the same maps', linkInUse:'That Google account is already in use — sign in with Google instead', linked:'Google account linked', guestSignOutWarn:'As a guest you can’t get back into this account after signing out (unless Google is linked). Sign out?', shareLink:'Share link', copyCode:'Copy code', codeCopied:'Code copied', customCode:'Custom invite code', customCodeHint:'6–12 letters or digits. Changing it makes old links and codes stop working.', codeRule:'Codes are 6–12 letters or digits', codeTaken:'That code is taken — try another', codeSaved:'Invite code updated', inviteText:(m,c)=>`Let’s edit the “${m}” map together! Open the link to join, or enter code ${c} in the app`, inviteDesc2:'Friends open the link — or tap “Join with a code” in the app — to see every place on this map and add or edit with you.', anonOff:'“Join now” isn’t enabled yet — sign in with Google (the admin can enable anonymous sign-in in Firebase).', makeShared:'Make it shared & invite',
     removeMember:n=>`Remove “${n}” from this map? They won’t see it anymore.`, removed:'Removed', sortTagsHint:'Use ↑↓ to reorder — the filter bar at the top follows this order.',
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
+    movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -511,6 +514,9 @@ function startSync() {
     for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud && !seen.has(id) && !m.meta.pending) {
       CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id];
     }
+    if (!snap.metadata.fromCache) migrateLocal();   // only once we know the server's list of maps
+    if (CL.migrated && Object.values(DB.maps).some(m => m.meta.cloud))   // drop leftover empty local placeholders
+      for (const [id, m] of Object.entries(DB.maps)) if (!m.meta.cloud && !m.places.length) { delete DB.maps[id]; if (DB.cur === id) DB.cur = Object.keys(DB.maps)[0]; persist(); }
     render(); refreshSheet();
   }, e => toast(e.message));
   handleJoin();
@@ -524,7 +530,25 @@ function listenPlaces(id) {
     setTimeout(() => { if (CL.user && DB.maps[id] && !CL.unsubs[id]) listenPlaces(id); }, 3000);
   });
 }
+// Cloud by default: after sign-in, move local maps that have places to the cloud, drop empty ones,
+// and give a brand-new account its first cloud map.
+function migrateLocal() {
+  if (CL.migrated) return; CL.migrated = true;
+  const wasCur = DB.cur; let newCur = null, moved = 0;
+  for (const [id, m] of Object.entries(DB.maps)) {
+    if (m.meta.cloud) continue;
+    delete DB.maps[id];
+    if (!m.places.length) continue;
+    createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(m.places)); moved++;
+    if (id === wasCur) newCur = DB.cur;
+  }
+  if (!Object.values(DB.maps).some(m => m.meta.cloud) && !pendingJoin() && !CL.joining && !CL.user.isAnonymous) { createMap('', '🗺️', true); newCur = newCur || DB.cur; }
+  DB.cur = newCur || (DB.maps[wasCur] ? wasCur : Object.keys(DB.maps)[0]);
+  F.tags.clear(); persist(); render();
+  if (moved) toast(t('movedToCloud', moved));
+}
 function stopSync() {
+  CL.migrated = false;
   CL.mapsUnsub?.(); CL.mapsUnsub = null;
   Object.values(CL.unsubs).forEach(f => f()); CL.unsubs = {};
   for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud) delete DB.maps[id];
@@ -560,6 +584,7 @@ async function handleJoin() {
   if (!CL.on) { toast(t('joinFail')); return localStorage.removeItem('mapnote.join'); }
   if (!CL.user) return showJoin(j);
   localStorage.removeItem('mapnote.join');
+  CL.joining = true;   // don't auto-create a first map while joining someone else's
   try {
     let id, code;
     if (j.includes('.')) [id, code] = j.split('.');            // old-style link: mapId.secret
@@ -656,7 +681,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
