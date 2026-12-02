@@ -563,8 +563,21 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+const APP_VERSION = '6';
+const TILE_SOURCES = [   // tried in order; switches if most tiles fail to load
+  ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>', 19],
+  ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', 'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap', 19],
+];
+let tileIdx = 0, tileLayer = null;
+function useTiles(i) {
+  if (tileLayer) tileLayer.remove();
+  tileIdx = i; let ok = 0, bad = 0;
+  const [url, attribution, maxZoom] = TILE_SOURCES[i];
+  tileLayer = L.tileLayer(url, {maxZoom, attribution}).addTo(map);
+  tileLayer.on('tileload', () => ok++);
+  tileLayer.on('tileerror', () => { bad++; if (!ok && bad >= 4 && tileIdx + 1 < TILE_SOURCES.length) useTiles(tileIdx + 1); });
+}
+useTiles(0);
 const layer = L.layerGroup().addTo(map);
 let homeMarker = null, meMarker = null, draft = null, selId = null;
 const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);
@@ -892,7 +905,8 @@ function showSettings() {
     <div class="menu">
       <button onclick="showHome()"><span class="mi">${ic('home')}</span><span class="lbl">${t('home')}</span><span class="val">${t(DB.home ? 'homeIsSet' : 'homeNotSet')}</span><span class="chev">${ic('chev')}</span></button>
     </div>
-    ${CL.on ? '' : `<p class="hint">${t('cloudOff')}</p>`}`, () => showSettings());
+    ${CL.on ? '' : `<p class="hint">${t('cloudOff')}</p>`}
+    <p class="hint" style="text-align:center;margin-top:18px">Map Notes v${APP_VERSION} · ${['OSM', 'Esri'][tileIdx]}</p>`, () => showSettings());
 }
 const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) { return 'auto'; } };
 function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
