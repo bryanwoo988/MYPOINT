@@ -139,7 +139,9 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .stars.ro{font-size:12px;color:#ffb400;letter-spacing:-1px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--ink-2);border:0}
-.pill b{color:var(--ink)}.pill svg{width:15px;height:15px}
+.pill b{color:var(--ink)}
+.pill.on{background:var(--accent-soft);color:var(--accent)}
+button.pill{cursor:pointer}.pill svg{width:15px;height:15px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .act{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px;border-radius:18px;background:var(--surface-2);text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;text-align:center}
 .act .ai{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
@@ -304,6 +306,7 @@ const L10N = {
     removeMember:n=>`把「${n}」移出這張地圖？他將看不到這張地圖。`, removed:'已移除', sortTagsHint:'用 ↑↓ 調整順序，上方的篩選列會照這個順序顯示。',
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
+    fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -341,6 +344,7 @@ const L10N = {
     removeMember:n=>`把「${n}」移出这张地图？他将看不到这张地图。`, removed:'已移除', sortTagsHint:'用 ↑↓ 调整顺序，上方的筛选栏会按这个顺序显示。',
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
+    fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -378,6 +382,7 @@ const L10N = {
     removeMember:n=>`Remove “${n}” from this map? They won’t see it anymore.`, removed:'Removed', sortTagsHint:'Use ↑↓ to reorder — the filter bar at the top follows this order.',
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
+    fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -681,7 +686,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -791,8 +796,10 @@ function showPlace(id, pan = true) {
       <div class="seg sm"><button class="want ${p.status === 'want' ? 'on' : ''}" onclick="quick('${p.id}','status','want')">♡ ${t('want')}</button><button class="been ${p.status === 'been' ? 'on' : ''}" onclick="quick('${p.id}','status','been')">✓ ${t('been')}</button></div>
       <div class="stars">${[1,2,3,4,5].map(i => `<button class="${i <= p.rating ? 'on' : ''}" onclick="quick('${p.id}','rating',${i === p.rating ? 0 : i})" aria-label="${i}">★</button>`).join('')}</div>
     </div>
-    <div class="pills">${DB.home ? `<span class="pill">${ic('home')}${t('fromHome', fmtDist(dist(DB.home, p)))}</span>` : `<button class="pill" onclick="showHome()">${ic('home')}${t('noHome')}</button>`}
-      ${meMarker ? `<span class="pill">${ic('locate')}<b>${fmtDist(dist(meMarker.getLatLng(), p))}</b></span>` : ''}</div>
+    <div class="pills">
+      ${meLL() ? `<span class="pill">${ic('locate')}${t('fromMe', fmtDist(dist(meLL(), p)))}</span>` : ''}
+      ${DB.home ? `<span class="pill">${ic('home')}${t('fromHome', fmtDist(dist(DB.home, p)))}</span>` : meLL() ? '' : `<button class="pill" onclick="showHome()">${ic('home')}${t('noHome')}</button>`}
+      ${meLL() || DB.home ? `<span class="pill" id="drv" style="display:none"></span>` : ''}</div>
     <div class="acts">
       <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}"><span class="ai">${ic('star')}</span>${t('info')}</a>
       <a class="act main" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai">${ic('nav')}</span>${t('directions')}</a>
@@ -802,6 +809,13 @@ function showPlace(id, pan = true) {
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, () => showPlace(id, false));
+  const o = origin();
+  if (o.kind !== 'center') {
+    const el = $('#drv'); el.style.display = ''; el.innerHTML = `${ic('car')}${t('driveCalc')}`;
+    driving(o.pt, p).then(r => { const e2 = $('#drv'); if (!e2) return;
+      if (!r) return e2.remove();
+      e2.innerHTML = `${ic('car')}${t('drive', fmtDist(r.distance), fmtDur(r.duration))}${o.kind === 'home' ? ' · 🏠' : ''}`; });
+  }
 }
 function quick(id, k, v) { const p = M().places.find(x => x.id === id); if (!p) return; putPlace({...p, [k]: v}); showPlace(id, false); }
 function delPlace(id) { if (!confirm(t('confirmDel'))) return; selId = null; removePlace(id); closeSheet(); }
@@ -911,15 +925,39 @@ function fromLink(u) {
 }
 map.on('contextmenu', e => editForm({lat: e.latlng.lat, lng: e.latlng.lng, name: ''}));
 
+/* ================= distance origin & driving ================= */
+const meLL = () => meMarker ? (({lat, lng}) => ({lat, lng}))(meMarker.getLatLng()) : null;
+function getFrom() { try { return localStorage.getItem('mapnote.from') || 'me'; } catch (e) { return 'me'; } }
+function setFrom(k) { try { localStorage.setItem('mapnote.from', k); } catch (e) {} refreshSheet(); }
+function origin() {
+  const me = meLL(), pref = getFrom();
+  if (pref === 'home' && DB.home) return {pt: DB.home, kind: 'home'};
+  if (me) return {pt: me, kind: 'me'};
+  if (DB.home) return {pt: DB.home, kind: 'home'};
+  const c = map.getCenter(); return {pt: {lat: c.lat, lng: c.lng}, kind: 'center'};
+}
+const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? t('mins', m) : t('hrs', Math.floor(m / 60), m % 60); };
+const driveCache = {};
+async function driving(from, p) {   // road distance & time via the public OSRM router
+  const k = [from.lat, from.lng, p.lat, p.lng].map(x => x.toFixed(4)).join(',');
+  if (!driveCache[k]) driveCache[k] = fetch(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${p.lng},${p.lat}?overview=false`)
+    .then(r => r.json()).then(d => d.code === 'Ok' ? d.routes[0] : null).catch(() => null);
+  const r = await driveCache[k]; if (!r) delete driveCache[k]; return r;
+}
+
 /* ================= list ================= */
 function showList() {
-  const base = DB.home || map.getCenter();
+  const o = origin(), base = o.pt, me = meLL();
   const items = visible().map(p => ({p, d: dist(base, p)}));
   const sorters = {dist: (a, b) => a.d - b.d, new: (a, b) => b.p.created - a.p.created, rating: (a, b) => b.p.rating - a.p.rating || a.d - b.d};
   items.sort(sorters[F.sort]);
   sheet(`${t('list')} <span class="sub">${t('places', items.length)}</span>`,
     items.length || M().places.length ? `
     <div class="seg sm" style="margin-bottom:10px">${['dist', 'new', 'rating'].map(k => `<button class="${F.sort === k ? 'on' : ''}" onclick="F.sort='${k}';showList()">${t('sort' + {dist: 'Dist', new: 'New', rating: 'Rating'}[k])}</button>`).join('')}</div>
+    <div class="hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px">${t('straightFrom')}
+      ${me ? `<button class="pill${o.kind === 'me' ? ' on' : ''}" onclick="setFrom('me')">${ic('locate')}${t('originMe')}</button>` : `<button class="pill" onclick="locate(false)">${ic('locate')}${t('useMyLoc')}</button>`}
+      ${DB.home ? `<button class="pill${o.kind === 'home' ? ' on' : ''}" onclick="setFrom('home')">${ic('home')}${t('originHome')}</button>` : ''}
+      ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${fmtDist(d)}</span></div>`; }).join('')}</div>`
@@ -1124,14 +1162,17 @@ function setHome(how) {
   if (how === 'center') { const c = map.getCenter(); return done(c.lat, c.lng); }
   navigator.geolocation.getCurrentPosition(p => done(p.coords.latitude, p.coords.longitude), () => toast(t('noGps')));
 }
-function locate() {
+function locate(recenter = true, quiet = false) {
   navigator.geolocation.getCurrentPosition(p => {
     const ll = [p.coords.latitude, p.coords.longitude];
     if (meMarker) meMarker.remove();
-    meMarker = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18]})}).addTo(map);
-    map.setView(ll, 16);
-  }, () => toast(t('noGps')), {enableHighAccuracy: true});
+    meMarker = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18]}), interactive: false}).addTo(map);
+    if (recenter) map.setView(ll, 16);
+    refreshSheet();
+  }, () => quiet || toast(t('noGps')), {enableHighAccuracy: true, maximumAge: 60000, timeout: 15000});
 }
+// if location permission was already granted, quietly find "me" so distances are from where you are
+navigator.permissions?.query({name: 'geolocation'}).then(r => { if (r.state === 'granted') locate(false, true); }).catch(() => {});
 
 function showTags() {
   const m = M();
