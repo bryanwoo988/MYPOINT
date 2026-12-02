@@ -260,7 +260,9 @@ html.dark .bdg.warn{background:#3a2c10;color:#f5c66b}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .styles button{border:2px solid transparent;border-radius:18px;padding:0;background:var(--surface-2);overflow:hidden;text-align:left}
 .styles button.on{border-color:var(--accent)}
+.styles .th{position:relative;display:block}
 .styles img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;background:var(--map-bg)}
+.styles .th img+img{position:absolute;inset:0;background:none}
 .styles span{display:block;padding:8px 12px;font-weight:700;font-size:14px}
 .or{display:flex;align-items:center;gap:10px;color:var(--ink-3);font-size:12px;margin:14px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -366,7 +368,7 @@ const L10N = {
     takeoutHint:'「匯入檔案」支援本 App 的備份檔，以及 Google Takeout 匯出的 Saved Places.json（會匯入目前地圖）。',
     copied:'連結已複製', copyPrompt:'複製這個連結：', imported:(n,s)=>`已匯入 ${n} 個地點`+(s?`，${s} 個沒有座標已略過`:''),
     badFile:'檔案格式不正確', sharedImport:(n,m)=>`朋友分享了「${m}」（${n} 個地點），要加入為你的新地圖嗎？`, badLink:'連結無法讀取',
-    mapStyle:'地圖樣式', styleStd:'標準', styleStreet:'街道', styleTopo:'地形', styleSat:'衛星', inviteCode:'邀請碼', joinTitle:'加入共享地圖', joinByCode:'輸入邀請碼加入', yourName:'你的名字', yourNamePh:'讓朋友知道是誰新增的', joinNow:'直接加入', joinGoogle:'用 Google 登入加入', join:'加入', joinHint:'「直接加入」不需要帳號，但資料只綁在這支手機。之後可在設定裡綁定 Google 帳號。', guest:'訪客', linkGoogle:'綁定 Google 帳號', linkGoogleDesc:'綁定後換手機也能登入，看到同樣的地圖', linkInUse:'這個 Google 帳號已經用過了，請直接用 Google 登入', linked:'已綁定 Google 帳號', guestSignOutWarn:'訪客登出後就無法再回到這個帳號（除非已綁定 Google）。確定登出？', shareLink:'分享連結', copyCode:'複製邀請碼', codeCopied:'邀請碼已複製', customCode:'自訂邀請碼', customCodeHint:'6–12 個英文字母或數字。修改後，舊的連結和邀請碼就會失效。', codeRule:'邀請碼要 6–12 個英文字母或數字', codeTaken:'這個邀請碼已經有人用了，換一個吧', codeSaved:'邀請碼已更新', inviteText:(m,c)=>`一起來編輯「${m}」地圖吧！打開連結就能加入，或在 App 裡輸入邀請碼 ${c}`, inviteDesc2:'朋友打開連結，或在 App 裡「輸入邀請碼」，就能看到這張地圖的所有地點，並一起新增、編輯。', anonOff:'「直接加入」還沒開啟，請先用 Google 登入（管理者可在 Firebase 開啟匿名登入）。', makeShared:'改為共享，邀請朋友',
+    mapStyle:'地圖樣式', styleStd:'標準', styleStreet:'街道', styleTopo:'地形', styleSat:'衛星', styleHybrid:'衛星 + 路名', inviteCode:'邀請碼', joinTitle:'加入共享地圖', joinByCode:'輸入邀請碼加入', yourName:'你的名字', yourNamePh:'讓朋友知道是誰新增的', joinNow:'直接加入', joinGoogle:'用 Google 登入加入', join:'加入', joinHint:'「直接加入」不需要帳號，但資料只綁在這支手機。之後可在設定裡綁定 Google 帳號。', guest:'訪客', linkGoogle:'綁定 Google 帳號', linkGoogleDesc:'綁定後換手機也能登入，看到同樣的地圖', linkInUse:'這個 Google 帳號已經用過了，請直接用 Google 登入', linked:'已綁定 Google 帳號', guestSignOutWarn:'訪客登出後就無法再回到這個帳號（除非已綁定 Google）。確定登出？', shareLink:'分享連結', copyCode:'複製邀請碼', codeCopied:'邀請碼已複製', customCode:'自訂邀請碼', customCodeHint:'6–12 個英文字母或數字。修改後，舊的連結和邀請碼就會失效。', codeRule:'邀請碼要 6–12 個英文字母或數字', codeTaken:'這個邀請碼已經有人用了，換一個吧', codeSaved:'邀請碼已更新', inviteText:(m,c)=>`一起來編輯「${m}」地圖吧！打開連結就能加入，或在 App 裡輸入邀請碼 ${c}`, inviteDesc2:'朋友打開連結，或在 App 裡「輸入邀請碼」，就能看到這張地圖的所有地點，並一起新增、編輯。', anonOff:'「直接加入」還沒開啟，請先用 Google 登入（管理者可在 Firebase 開啟匿名登入）。', makeShared:'改為共享，邀請朋友',
     removeMember:n=>`把「${n}」移出這張地圖？他將看不到這張地圖。`, removed:'已移除', sortTagsHint:'用 ↑↓ 調整順序，上方的篩選列會照這個順序顯示。',
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
@@ -413,7 +415,7 @@ const L10N = {
     takeoutHint:'「导入文件」支持本 App 的备份文件，以及 Google Takeout 导出的 Saved Places.json（会导入当前地图）。',
     copied:'链接已复制', copyPrompt:'复制这个链接：', imported:(n,s)=>`已导入 ${n} 个地点`+(s?`，${s} 个没有坐标已跳过`:''),
     badFile:'文件格式不正确', sharedImport:(n,m)=>`朋友分享了「${m}」（${n} 个地点），要添加为你的新地图吗？`, badLink:'链接无法读取',
-    mapStyle:'地图样式', styleStd:'标准', styleStreet:'街道', styleTopo:'地形', styleSat:'卫星', inviteCode:'邀请码', joinTitle:'加入共享地图', joinByCode:'输入邀请码加入', yourName:'你的名字', yourNamePh:'让朋友知道是谁添加的', joinNow:'直接加入', joinGoogle:'用 Google 登录加入', join:'加入', joinHint:'「直接加入」不需要账号，但数据只绑定这台手机。之后可在设置里绑定 Google 账号。', guest:'访客', linkGoogle:'绑定 Google 账号', linkGoogleDesc:'绑定后换手机也能登录，看到同样的地图', linkInUse:'这个 Google 账号已经用过了，请直接用 Google 登录', linked:'已绑定 Google 账号', guestSignOutWarn:'访客退出后就无法再回到这个账号（除非已绑定 Google）。确定退出？', shareLink:'分享链接', copyCode:'复制邀请码', codeCopied:'邀请码已复制', customCode:'自定义邀请码', customCodeHint:'6–12 个英文字母或数字。修改后，旧的链接和邀请码就会失效。', codeRule:'邀请码要 6–12 个英文字母或数字', codeTaken:'这个邀请码已经有人用了，换一个吧', codeSaved:'邀请码已更新', inviteText:(m,c)=>`一起来编辑「${m}」地图吧！打开链接就能加入，或在 App 里输入邀请码 ${c}`, inviteDesc2:'朋友打开链接，或在 App 里「输入邀请码」，就能看到这张地图的所有地点，并一起添加、编辑。', anonOff:'「直接加入」还没开启，请先用 Google 登录（管理员可在 Firebase 开启匿名登录）。', makeShared:'改为共享，邀请朋友',
+    mapStyle:'地图样式', styleStd:'标准', styleStreet:'街道', styleTopo:'地形', styleSat:'卫星', styleHybrid:'卫星 + 路名', inviteCode:'邀请码', joinTitle:'加入共享地图', joinByCode:'输入邀请码加入', yourName:'你的名字', yourNamePh:'让朋友知道是谁添加的', joinNow:'直接加入', joinGoogle:'用 Google 登录加入', join:'加入', joinHint:'「直接加入」不需要账号，但数据只绑定这台手机。之后可在设置里绑定 Google 账号。', guest:'访客', linkGoogle:'绑定 Google 账号', linkGoogleDesc:'绑定后换手机也能登录，看到同样的地图', linkInUse:'这个 Google 账号已经用过了，请直接用 Google 登录', linked:'已绑定 Google 账号', guestSignOutWarn:'访客退出后就无法再回到这个账号（除非已绑定 Google）。确定退出？', shareLink:'分享链接', copyCode:'复制邀请码', codeCopied:'邀请码已复制', customCode:'自定义邀请码', customCodeHint:'6–12 个英文字母或数字。修改后，旧的链接和邀请码就会失效。', codeRule:'邀请码要 6–12 个英文字母或数字', codeTaken:'这个邀请码已经有人用了，换一个吧', codeSaved:'邀请码已更新', inviteText:(m,c)=>`一起来编辑「${m}」地图吧！打开链接就能加入，或在 App 里输入邀请码 ${c}`, inviteDesc2:'朋友打开链接，或在 App 里「输入邀请码」，就能看到这张地图的所有地点，并一起添加、编辑。', anonOff:'「直接加入」还没开启，请先用 Google 登录（管理员可在 Firebase 开启匿名登录）。', makeShared:'改为共享，邀请朋友',
     removeMember:n=>`把「${n}」移出这张地图？他将看不到这张地图。`, removed:'已移除', sortTagsHint:'用 ↑↓ 调整顺序，上方的筛选栏会按这个顺序显示。',
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
@@ -460,7 +462,7 @@ const L10N = {
     takeoutHint:'“Import file” accepts this app’s backups and Saved Places.json from Google Takeout (imported into the current map).',
     copied:'Link copied', copyPrompt:'Copy this link:', imported:(n,s)=>`Imported ${n} places`+(s?` (${s} without coordinates skipped)`:''),
     badFile:'Unrecognized file', sharedImport:(n,m)=>`A friend shared “${m}” (${n} places). Add it as a new map?`, badLink:'Couldn’t read the link',
-    mapStyle:'Map style', styleStd:'Standard', styleStreet:'Streets', styleTopo:'Terrain', styleSat:'Satellite', inviteCode:'Invite code', joinTitle:'Join a shared map', joinByCode:'Join with a code', yourName:'Your name', yourNamePh:'So friends know who added what', joinNow:'Join now', joinGoogle:'Join with Google', join:'Join', joinHint:'“Join now” needs no account, but it’s tied to this phone. You can link a Google account later in Settings.', guest:'Guest', linkGoogle:'Link Google account', linkGoogleDesc:'Then you can sign in on any phone and see the same maps', linkInUse:'That Google account is already in use — sign in with Google instead', linked:'Google account linked', guestSignOutWarn:'As a guest you can’t get back into this account after signing out (unless Google is linked). Sign out?', shareLink:'Share link', copyCode:'Copy code', codeCopied:'Code copied', customCode:'Custom invite code', customCodeHint:'6–12 letters or digits. Changing it makes old links and codes stop working.', codeRule:'Codes are 6–12 letters or digits', codeTaken:'That code is taken — try another', codeSaved:'Invite code updated', inviteText:(m,c)=>`Let’s edit the “${m}” map together! Open the link to join, or enter code ${c} in the app`, inviteDesc2:'Friends open the link — or tap “Join with a code” in the app — to see every place on this map and add or edit with you.', anonOff:'“Join now” isn’t enabled yet — sign in with Google (the admin can enable anonymous sign-in in Firebase).', makeShared:'Make it shared & invite',
+    mapStyle:'Map style', styleStd:'Standard', styleStreet:'Streets', styleTopo:'Terrain', styleSat:'Satellite', styleHybrid:'Satellite + labels', inviteCode:'Invite code', joinTitle:'Join a shared map', joinByCode:'Join with a code', yourName:'Your name', yourNamePh:'So friends know who added what', joinNow:'Join now', joinGoogle:'Join with Google', join:'Join', joinHint:'“Join now” needs no account, but it’s tied to this phone. You can link a Google account later in Settings.', guest:'Guest', linkGoogle:'Link Google account', linkGoogleDesc:'Then you can sign in on any phone and see the same maps', linkInUse:'That Google account is already in use — sign in with Google instead', linked:'Google account linked', guestSignOutWarn:'As a guest you can’t get back into this account after signing out (unless Google is linked). Sign out?', shareLink:'Share link', copyCode:'Copy code', codeCopied:'Code copied', customCode:'Custom invite code', customCodeHint:'6–12 letters or digits. Changing it makes old links and codes stop working.', codeRule:'Codes are 6–12 letters or digits', codeTaken:'That code is taken — try another', codeSaved:'Invite code updated', inviteText:(m,c)=>`Let’s edit the “${m}” map together! Open the link to join, or enter code ${c} in the app`, inviteDesc2:'Friends open the link — or tap “Join with a code” in the app — to see every place on this map and add or edit with you.', anonOff:'“Join now” isn’t enabled yet — sign in with Google (the admin can enable anonymous sign-in in Firebase).', makeShared:'Make it shared & invite',
     removeMember:n=>`Remove “${n}” from this map? They won’t see it anymore.`, removed:'Removed', sortTagsHint:'Use ↑↓ to reorder — the filter bar at the top follows this order.',
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
@@ -850,22 +852,28 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '19';
+const APP_VERSION = '20';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
+const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
 const STYLES = {
   std:    {url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM_ATTR, max: 19, fallback: 'street'},
   street: {url: ESRI('World_Street_Map'), attr: 'Tiles © Esri', max: 19},
+  sat:    {url: ESRI('World_Imagery'), attr: SAT_ATTR, max: 19, sat: true, fallback: 'street'},
+  // satellite with roads, road names and place names drawn on top (like a "hybrid" map)
+  hybrid: {url: ESRI('World_Imagery'), attr: SAT_ATTR + ', HERE, Garmin', max: 19, sat: true, fallback: 'street',
+           overlays: [ESRI('Reference/World_Transportation'), ESRI('Reference/World_Boundaries_and_Places')]},
   topo:   {url: ESRI('World_Topo_Map'), attr: 'Tiles © Esri', max: 19, fallback: 'street'},
-  sat:    {url: ESRI('World_Imagery'), attr: 'Tiles © Esri — Maxar, Earthstar Geographics', max: 19, sat: true, fallback: 'street'},
 };
 const styleKey = () => { try { const k = localStorage.getItem('mapnote.style'); return STYLES[k] ? k : 'std'; } catch (e) { return 'std'; } };
-let curStyle = null, tileLayer = null;
+let curStyle = null, tileLayer = null, overlayLayer = null;
 function useTiles(key) {
   if (tileLayer) tileLayer.remove();
+  if (overlayLayer) { overlayLayer.remove(); overlayLayer = null; }
   curStyle = key; let ok = 0, bad = 0;
   const st = STYLES[key];
-  tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr}).addTo(map);
+  tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr, zIndex: 1}).addTo(map);
+  if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2}))).addTo(map);
   $('#map').classList.toggle('sat', !!st.sat);
   tileLayer.on('tileload', () => ok++);
   tileLayer.on('tileerror', () => { bad++; if (!ok && bad >= 4 && st.fallback) useTiles(st.fallback); });   // provider down → fallback
@@ -1321,7 +1329,7 @@ function showStyles() {
   const c = map.getCenter(), z = Math.min(Math.max(map.getZoom() - 1, 3), 16), xy = tileXY(c.lat, c.lng, z);
   const thumb = u => u.replace('{z}', xy.z).replace('{x}', xy.x).replace('{y}', xy.y);
   sheet(t('mapStyle'), `<div class="styles">${Object.entries(STYLES).map(([k, st]) =>
-    `<button class="${k === curStyle ? 'on' : ''}" onclick="setStyle('${k}')"><img src="${thumb(st.url)}" alt="" loading="lazy"><span>${t('style' + k[0].toUpperCase() + k.slice(1))}</span></button>`).join('')}</div>`);
+    `<button class="${k === curStyle ? 'on' : ''}" onclick="setStyle('${k}')"><span class="th">${[st.url, ...(st.overlays || [])].map(u => `<img src="${thumb(u)}" alt="" loading="lazy">`).join('')}</span><span>${t('style' + k[0].toUpperCase() + k.slice(1))}</span></button>`).join('')}</div>`);
 }
 function setStyle(k) { try { localStorage.setItem('mapnote.style', k); } catch (e) {} useTiles(k); showStyles(); }
 
