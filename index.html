@@ -167,9 +167,12 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 button.pill{cursor:pointer}.pill svg{width:15px;height:15px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .act{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px;border-radius:18px;background:var(--surface-2);text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;text-align:center}
-.act .ai{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
-.act.main{background:var(--accent);color:#fff}.act.main .ai{background:rgba(255,255,255,.22);color:#fff}
-.act.wz .ai{color:#05c8f7}
+.act .ai{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+.act .ai.brand{width:46px;height:46px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.act .ai.brand svg{width:30px;height:30px}
+.act.gm{background:color-mix(in srgb,#4285f4 10%,var(--surface-2))}
+.act.wz{background:color-mix(in srgb,#33ccff 14%,var(--surface-2))}
+.act:active{transform:scale(.97)}
 .note{white-space:pre-wrap;line-height:1.6;font-size:15px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border-left:4px solid var(--c);margin-bottom:6px}
 .foot{display:flex;gap:6px;align-items:center;margin-top:8px}
 .by{flex:1;font-size:12px;color:var(--ink-3)}
@@ -326,7 +329,7 @@ const L10N = {
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
     want:'想去', been:'去過', rating:'我的評分', fromHome:d=>`離家 <b>${d}</b>`, noHome:'設定家的位置即可顯示距離',
-    info:'評價·營業', directions:'Google 導航', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
+    info:'評價·營業', directions:'Google Maps', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
     addHere:'在地圖中心新增', longPress:'小技巧：長按地圖任一處也能直接新增', useLink:'使用這個 Google 地圖連結',
     notFound:'找不到結果。試試貼上 Google 地圖連結，或在地圖中心新增。', searchFail:'搜尋失敗，請確認網路連線',
     shortLink:'短網址讀不到座標，請把標記拖到正確位置', filterPh:'篩選名稱或備註',
@@ -365,7 +368,7 @@ const L10N = {
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
     want:'想去', been:'去过', rating:'我的评分', fromHome:d=>`离家 <b>${d}</b>`, noHome:'设置家的位置即可显示距离',
-    info:'评价·营业', directions:'Google 导航', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
+    info:'评价·营业', directions:'Google Maps', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
     addHere:'在地图中心添加', longPress:'小技巧：长按地图任意位置也能直接添加', useLink:'使用这个 Google 地图链接',
     notFound:'没有找到结果。试试粘贴 Google 地图链接，或在地图中心添加。', searchFail:'搜索失败，请检查网络',
     shortLink:'短链接读不到坐标，请把标记拖到正确位置', filterPh:'筛选名称或备注',
@@ -404,7 +407,7 @@ const L10N = {
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
     want:'Want to go', been:'Been there', rating:'My rating', fromHome:d=>`<b>${d}</b> from home`, noHome:'Set your home to see distances',
-    info:'Reviews & hours', directions:'Directions', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
+    info:'Reviews', directions:'Google Maps', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
     addHere:'Add at map center', longPress:'Tip: long-press anywhere on the map to add a place', useLink:'Use this Google Maps link',
     notFound:'No results. Try pasting a Google Maps link or adding at the map center.', searchFail:'Search failed — check your connection',
     shortLink:'Short links have no coordinates — drag the pin to the right spot', filterPh:'Filter by name or note',
@@ -476,6 +479,15 @@ const ICONS = {
   key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',
   up:'<path d="m6 15 6-6 6 6"/>',
   out:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/>',
+};
+const BRAND = {
+  gmaps: `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="gmc"><path d="M12 1.5c-4.1 0-7.4 3.3-7.4 7.4 0 5.4 7.4 13.6 7.4 13.6s7.4-8.2 7.4-13.6c0-4.1-3.3-7.4-7.4-7.4z"/></clipPath></defs>
+    <g clip-path="url(#gmc)"><rect x="0" y="0" width="12" height="9" fill="#4285F4"/><rect x="12" y="0" width="12" height="9" fill="#EA4335"/>
+    <rect x="0" y="9" width="12" height="6" fill="#FBBC04"/><rect x="12" y="9" width="12" height="6" fill="#EA4335"/><rect x="0" y="15" width="24" height="9" fill="#34A853"/>
+    <path d="M4 17 20 5v4L4 21z" fill="#4285F4" opacity=".0"/></g><circle cx="12" cy="8.9" r="2.7" fill="#fff"/></svg>`,
+  waze: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 3.2c4.6 0 8.2 3.4 8.2 7.6 0 2.9-1.7 5.2-4.1 6.5H9.1c-1.6 0-3-.6-3.9-1.7-1 .1-2.1-.5-2.6-1.6 1.2-.2 1.8-1 1.8-2.4v-1.1c0-4.2 3.6-7.3 8.2-7.3z" fill="#fff" stroke="#1c1c1e" stroke-width="1.3" stroke-linejoin="round"/>
+    <circle cx="10.4" cy="9.4" r="1" fill="#1c1c1e"/><circle cx="15.2" cy="9.4" r="1" fill="#1c1c1e"/><path d="M9.8 12.2c.9 1.3 3.9 1.4 5 0" fill="none" stroke="#1c1c1e" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="8.8" cy="18.6" r="2" fill="#1c1c1e"/><circle cx="16.4" cy="18.6" r="2" fill="#1c1c1e"/><circle cx="8.8" cy="18.6" r=".8" fill="#fff"/><circle cx="16.4" cy="18.6" r=".8" fill="#fff"/></svg>`,
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 const GLOGO = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
@@ -801,7 +813,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -929,9 +941,9 @@ function showPlace(id, pan = true) {
       ${DB.home ? `<span class="pill">${ic('home')}${t('fromHome', fmtDist(dist(DB.home, p)))}</span>` : meLL() ? '' : `<button class="pill" onclick="showHome()">${ic('home')}${t('noHome')}</button>`}
       ${meLL() || DB.home ? `<span class="pill" id="drv" style="display:none"></span>` : ''}</div>
     <div class="acts">
-      <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}"><span class="ai">${ic('star')}</span>${t('info')}</a>
-      <a class="act main" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai">${ic('nav')}</span>${t('directions')}</a>
-      <a class="act wz" target="_blank" rel="noopener" href="${waze(p)}"><span class="ai">${ic('car')}</span>${t('waze')}</a>
+      <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}"><span class="ai brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" fill="#FBBC04" stroke="#F29900" stroke-width="1" stroke-linejoin="round"/></svg></span>${t('info')}</a>
+      <a class="act gm" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
+      <a class="act wz" target="_blank" rel="noopener" href="${waze(p)}"><span class="ai brand" style="background:#33ccff">${BRAND.waze}</span>${t('waze')}</a>
     </div>
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
