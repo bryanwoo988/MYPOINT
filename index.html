@@ -32,6 +32,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #map{position:fixed;inset:0;background:var(--map-bg)}
 .leaflet-control-attribution{font-size:9px;background:transparent!important;color:var(--ink-3)}
 .leaflet-control-attribution a{color:inherit}
+.leaflet-tile-pane{filter:saturate(.85) contrast(.97)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}}
 
 /* ---- top ---- */
 #top{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
@@ -544,10 +546,9 @@ function createMap(name, emoji, cloud, tags, places) {
 }
 
 /* ================= map ================= */
-const dark = matchMedia('(prefers-color-scheme: dark)').matches;
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark ? 'dark_all' : 'voyager'}/{z}/{x}/{y}{r}.png`,
-  {maxZoom: 20, attribution: '© OpenStreetMap © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
 const layer = L.layerGroup().addTo(map);
 let homeMarker = null, meMarker = null, draft = null, selId = null;
 const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);
