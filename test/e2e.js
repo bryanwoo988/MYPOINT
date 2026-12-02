@@ -1,0 +1,113 @@
+const {chromium}=require('playwright');
+const CFG=`window.FIREBASE_CONFIG={apiKey:"demo-key",authDomain:"demo-mapnote.firebaseapp.com",projectId:"demo-mapnote",appId:"1:1:web:1",emulatorHost:"127.0.0.1"};`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{console.log((cond?'PASS ':'FAIL ')+name+(extra?'  '+JSON.stringify(extra):''));if(!cond)fails++;};
+(async()=>{const b=await chromium.launch();
+ async function open(url='http://localhost:8765/',opts={},pre){
+  const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',acceptDownloads:true,...opts});
+  await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:CFG}));
+  const p=await ctx.newPage();p.ctx=ctx;p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());
+  if(pre){await p.goto(url);await p.evaluate(pre);}
+  await p.goto(url);await p.waitForFunction(()=>typeof CL!=='undefined'&&CL.on,null,{timeout:15000});return p;}
+ const google=(p,n,u)=>p.evaluate(([n,u])=>CL.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify({sub:u,email:u+'@ex.com',name:n,email_verified:true}))),[n,u+RUN]);
+ const err=(p,fn,arg)=>p.evaluate(async([src,a])=>{try{await (eval(src))(a);return 'ALLOWED'}catch(e){return /permission/i.test(e.code+e.message)?'denied':'ERR '+e.code+' '+e.message}},[fn.toString(),arg]);
+
+ // ---------- setup ----------
+ const A=await open();await google(A,'Alice','alice');await sleep(2500);
+ const mapId=await A.evaluate(()=>DB.cur);
+ await A.evaluate(()=>{putPlaces([normP({id:'p1',name:'Village Park',lat:3.15,lng:101.6,tags:['food']}),normP({id:'p2',name:'Jalan Alor',lat:3.14,lng:101.7,tags:['food']})]);});await sleep(1500);
+ const code=await A.evaluate(()=>M().meta.joinCode);
+ ok('owner got a first cloud map with invite code',!!code && await A.evaluate(()=>M().meta.cloud),code);
+ const B=await open();await google(B,'Bob','bob');await sleep(1500);
+ await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},code);await sleep(2500);
+ ok('friend joined by code and sees places',(await B.evaluate(id=>live(DB.maps[id]||{places:[]}).length,mapId))===2);
+ const G=await open(`http://localhost:8765/#join=${code}`);await sleep(1500);await G.fill('#j-name','Guest');await G.click('text=直接加入');await sleep(3000);
+ ok('guest joined via link',(await G.evaluate(()=>M().meta.id))===mapId);
+ const gUid=await G.evaluate(()=>CL.user.uid), aUid=await A.evaluate(()=>CL.user.uid), bUid=await B.evaluate(()=>CL.user.uid);
+
+ // ---------- concurrent edits don't overwrite each other ----------
+ await Promise.all([A.evaluate(()=>patchPlace('p1',{rating:5})), B.evaluate(id=>{DB.cur=id;patchPlace('p1',{note:'必吃'})},mapId)]);await sleep(2000);
+ const p1=await A.evaluate(()=>M().places.find(p=>p.id==='p1'));
+ ok('two people editing different fields: both kept',p1.rating===5&&p1.note==='必吃',{rating:p1.rating,note:p1.note});
+
+ // ---------- soft delete, trash, undo ----------
+ await B.evaluate(()=>removePlace('p2'));await sleep(1500);
+ ok('friend delete → hidden for owner',!(await A.evaluate(()=>live(M()).some(p=>p.id==='p2'))));
+ ok('… but kept in trash with who deleted it',await A.evaluate(()=>{const p=M().places.find(p=>p.id==='p2');return p&&p.deleted&&p.deletedBy==='Bob'}));
+ await A.evaluate(()=>showTrash());await sleep(300);await A.screenshot({path:'/tmp/claude-0/test/f-trash.png'});
+ await A.evaluate(()=>restorePlace('p2'));await sleep(1500);
+ ok('owner restores → friend sees it again',await B.evaluate(()=>live(M()).some(p=>p.id==='p2')));
+ await B.evaluate(()=>removePlace('p2'));await sleep(300);
+ await B.click('#toast button');await sleep(1200);
+ ok('undo button right after delete',await B.evaluate(()=>live(M()).some(p=>p.id==='p2')));
+
+ // ---------- rules: what a member must NOT be able to do ----------
+ ok('member cannot hard-delete a place',(await err(B,id=>CL.db.collection('maps').doc(id).collection('places').doc('p1').delete(),mapId))==='denied');
+ ok('member cannot remove the owner',(await err(B,([id,u])=>CL.db.collection('maps').doc(id).update({members:firebase.firestore.FieldValue.arrayRemove(u)}),[mapId,aUid]))==='denied');
+ ok('member cannot kick another member',(await err(B,([id,u])=>CL.db.collection('maps').doc(id).update({members:firebase.firestore.FieldValue.arrayRemove(u)}),[mapId,gUid]))==='denied');
+ ok('member cannot take ownership',(await err(B,([id,u])=>CL.db.collection('maps').doc(id).update({owner:u}),[mapId,bUid]))==='denied');
+ ok('member cannot delete the map',(await err(B,id=>CL.db.collection('maps').doc(id).delete(),mapId))==='denied');
+ const X=await open();await google(X,'Mallory','mallory');await sleep(1500);
+ ok('stranger cannot read map',(await err(X,id=>CL.db.collection('maps').doc(id).get(),mapId))==='denied');
+ ok('stranger cannot read places',(await err(X,id=>CL.db.collection('maps').doc(id).collection('places').get(),mapId))==='denied');
+ ok('stranger cannot join with wrong code',(await err(X,id=>CL.db.collection('maps').doc(id).update({members:firebase.firestore.FieldValue.arrayUnion(CL.user.uid),lastJoinCode:'WRONG1'}),mapId))==='denied');
+ ok('stranger cannot list invite codes',(await err(X,()=>CL.db.collection('codes').get()))==='denied');
+
+ // ---------- malicious content from a member is neutralized ----------
+ await B.evaluate(id=>{const r=CL.db.collection('maps').doc(id);
+   r.update({tags:[{id:"x');window.__x1=1;('",name:'<img src=x onerror="window.__x2=1">',emoji:'<img src=x onerror="window.__x3=1">',color:'red;" onmouseover="window.__x4=1'}]});
+   r.collection('places').doc('evil').set({id:"e');window.__x5=1;('",name:'<b>x</b>',lat:3.1,lng:101.6,tags:[],gurl:'javascript:window.__x6=1',note:'<script>window.__x7=1</script>'});},mapId);
+ await sleep(2000);
+ await A.evaluate(()=>{render();showList();});await sleep(300);
+ await A.evaluate(()=>{const p=M().places.find(p=>p.name==='<b>x</b>');showPlace(p.id)});await sleep(300);
+ const hrefInfo=await A.$eval('.acts a',a=>a.getAttribute('href'));
+ ok('no script ran from hostile data',await A.evaluate(()=>!window.__x1&&!window.__x2&&!window.__x3&&!window.__x4&&!window.__x5&&!window.__x6&&!window.__x7));
+ ok('javascript: link replaced by a Google search',hrefInfo.startsWith('https://www.google.com/'),hrefInfo);
+ await B.evaluate(id=>CL.db.collection('maps').doc(id).update({tags:defaultTags()}),mapId);await sleep(800);
+
+ // ---------- membership management ----------
+ await A.evaluate(([id,u])=>kick(id,u),[mapId,gUid]);await sleep(2000);
+ ok('owner can remove a member',!(await G.evaluate(id=>!!DB.maps[id],mapId)));
+ await B.evaluate(id=>leaveMap(id),mapId);await sleep(1500);
+ ok('member can leave',!(await A.evaluate(id=>DB.maps[id].meta.members,mapId)).includes(bUid));
+ await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},code);await sleep(2500);
+ await A.evaluate(id=>leaveMap(id),mapId);await sleep(2000);
+ const after=await B.evaluate(id=>DB.maps[id]&&{owner:DB.maps[id].meta.owner,members:DB.maps[id].meta.members,places:live(DB.maps[id]).length},mapId);
+ ok('owner leaving hands the map to a friend, data kept',after&&after.owner===bUid&&after.places>=2,after);
+
+ // ---------- offline ----------
+ await B.ctx.setOffline(true);await B.evaluate(()=>dispatchEvent(new Event('offline')));
+ await B.evaluate(id=>{DB.cur=id;putPlace(normP({id:'off1',name:'Offline add',lat:3.2,lng:101.6,tags:[]}))},mapId);await sleep(500);
+ ok('offline banner shown',(await B.$eval('#sync',x=>x.classList.contains('on')&&x.textContent)) ,await B.$eval('#sync',x=>x.textContent));
+ await B.ctx.setOffline(false);await B.evaluate(()=>dispatchEvent(new Event('online')));await sleep(4000);
+ ok('offline edit synced after reconnect',await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').get({source:'server'}).then(d=>d.exists),mapId));
+ ok('banner hidden again',!(await B.$eval('#sync',x=>x.classList.contains('on'))));
+
+ // ---------- local → cloud keeps the local copy until saved ----------
+ const C=await open('http://localhost:8765/',{},()=>localStorage.setItem('mapnote.v2',JSON.stringify({cur:'L',home:null,maps:{L:{meta:{id:'L',name:'本机',emoji:'🍜',cloud:false},tags:[{id:'food',emoji:'🍜',color:'#f0563a',name:''}],places:[{id:'l1',name:'本机店',lat:3.1,lng:101.6,tags:['food']}]}}})));
+ await google(C,'Carol','carol');await sleep(4000);
+ const cs=await C.evaluate(()=>({maps:Object.values(DB.maps).map(m=>m.meta.name+(m.meta.cloud?'☁':'📱')),local:JSON.parse(localStorage.getItem('mapnote.v2')).maps}));
+ ok('local map moved to cloud, local copy removed after confirm',cs.maps.join()==='本机☁'&&!cs.local.L,cs);
+
+ // ---------- backup export / import ----------
+ const [dl]=await Promise.all([A.waitForEvent('download').catch(()=>null),B.evaluate(()=>exportAll())]).catch(()=>[null]);
+ const [d2]=await Promise.all([B.waitForEvent('download'),B.evaluate(()=>exportAll())]);
+ const path=await d2.path();const backup=JSON.parse(require('fs').readFileSync(path,'utf8'));
+ ok('export all contains maps+places',backup.maps.some(m=>m.places.length>=2),{maps:backup.maps.length});
+ const D=await open();await google(D,'Dan','dan');await sleep(2500);
+ await D.evaluate(async t=>{const f=new File([t],'b.json');await importFile(f)},JSON.stringify(backup));await sleep(2500);
+ ok('import backup restores as cloud maps',await D.evaluate(()=>Object.values(DB.maps).filter(m=>m.meta.cloud&&live(m).length>=2).length>=1));
+
+ // ---------- UI bits ----------
+ await A.evaluate(()=>showAdd());await sleep(300);
+ ok('search box is sticky',(await A.$eval('.qsticky',x=>getComputedStyle(x).position))==='sticky');
+ const ph=await A.evaluate(()=>{const e=document.querySelector('.sbtn .ph');return [e.textContent,e.scrollWidth<=e.clientWidth]});
+ ok('top search placeholder fits',ph[1],ph);
+ for(const L of ['en','zh-TW']){await A.evaluate(l=>setLang(l),L);await sleep(200);const f=await A.evaluate(()=>{const e=document.querySelector('.sbtn .ph');return [e.textContent,e.scrollWidth<=e.clientWidth]});ok('placeholder fits ('+L+')',f[1],f);}
+
+ // ---------- trash purge after 30 days ----------
+ await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').update({deleted:true,deletedAt:Date.now()-31*864e5}),mapId);await sleep(2500);
+ ok('trash older than 30 days purged',!(await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').get({source:'server'}).then(d=>d.exists),mapId)));
+
+ const all=[A,B,G,X,C,D].flatMap(p=>p.errs);ok('no JS errors',all.length===0,all);
+ console.log(fails?`\n${fails} FAILED`:'\nALL PASSED');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

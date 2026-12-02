@@ -74,7 +74,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 #top{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 #bar{display:flex;gap:10px;pointer-events:auto;max-width:560px}
 .search{flex:1;min-width:0;display:flex;align-items:center;height:52px;padding:0 4px;border-radius:26px;background:var(--surface);box-shadow:var(--shadow)}
-.mapsw{display:flex;align-items:center;gap:8px;border:0;background:none;height:44px;padding:0 8px 0 4px;border-radius:22px;max-width:52%;min-width:0}
+.mapsw{display:flex;align-items:center;gap:8px;border:0;background:none;height:44px;padding:0 8px 0 4px;border-radius:22px;max-width:46%;min-width:0}
 .mapsw .mi2{width:34px;height:34px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:18px;flex:none}
 .mapsw b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapsw .cv svg{width:15px;height:15px;color:var(--ink-3)}
@@ -103,7 +103,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 .fab{width:62px;height:62px;border:0;border-radius:22px;background:var(--accent);color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 45%,transparent);display:grid;place-items:center}
 .fab svg{width:28px;height:28px;stroke-width:2.5}
 .fab:active,.round:active,.chip:active,.listbtn:active{transform:scale(.95)}
-#sync{position:fixed;z-index:999;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 30px);font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface);padding:6px 12px;border-radius:12px;box-shadow:var(--shadow-sm);display:none}
+#sync{position:fixed;z-index:999;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 124px);font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface);padding:6px 12px;border-radius:12px;box-shadow:var(--shadow-sm);display:none;max-width:86vw;text-align:center}
 
 /* ---- sheet ---- */
 #scrim{position:fixed;inset:0;z-index:1090;background:rgba(10,8,20,.2);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -270,6 +270,10 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
 #splash .bb{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:14px;letter-spacing:.3em;opacity:.8;font-weight:600}
 #toast{position:fixed;z-index:1200;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translate(-50%,-10px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
+#toast button{border:0;background:none;color:#ff8a6b;font-weight:800;font-size:14px;padding:0}
+#sync.on{display:block}
+.qsticky{position:sticky;top:-8px;z-index:2;background:var(--surface);padding:8px 0 6px;margin-top:-8px}
 </style>
 </head>
 <body>
@@ -304,6 +308,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 </div>
 <div id="scrim" onclick="closeSheet()"></div>
 <div id="sheet"></div>
+<div id="sync" role="status"></div>
 <div id="toast"></div>
 
 <script src="vendor/leaflet.js"></script>
@@ -312,7 +317,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
-    app:'地圖筆記', searchShort:'搜尋或新增地點', searchPh:'搜尋店名、地址，或貼上 Google 地圖連結', list:'清單', all:'全部',
+    app:'地圖筆記', searchPh:'搜尋店名、地址，或貼上 Google 地圖連結', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'可拖曳地圖上的標記微調位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
@@ -346,11 +351,12 @@ const L10N = {
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
+    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
-    app:'地图笔记', searchShort:'搜索或添加地点', searchPh:'搜索店名、地址，或粘贴 Google 地图链接', list:'列表', all:'全部',
+    app:'地图笔记', searchPh:'搜索店名、地址，或粘贴 Google 地图链接', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'可拖动地图上的标记微调位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
@@ -384,11 +390,12 @@ const L10N = {
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
+    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
-    app:'Map Notes', searchShort:'Search or add', searchPh:'Search a place or paste a Google Maps link', list:'List', all:'All',
+    app:'Map Notes', searchPh:'Search a place or paste a Google Maps link', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Drag the pin on the map to fine-tune', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
@@ -422,6 +429,7 @@ const L10N = {
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
+    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -469,6 +477,7 @@ const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 const GLOGO = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
 
 /* ================= state ================= */
+var reloadedForSW = false, reloadWhenIdle = false;
 const LKEY = 'mapnote.v2';
 const DEFAULT_TAGS = [
   {id:'food', emoji:'🍜', color:'#f0563a'}, {id:'drink', emoji:'🧋', color:'#e0952a'},
@@ -482,14 +491,32 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 18);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = o => JSON.parse(JSON.stringify(o));
-const normP = (p, fallbackTag) => ({id: p.id || uid(), name: p.name || t('untitled'), lat: +p.lat, lng: +p.lng,
-  tags: p.tags || (p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []), status: p.status === 'been' ? 'been' : 'want',
-  rating: +p.rating || 0, note: p.note || '', gurl: p.gurl || '', addr: p.addr || '', created: p.created || Date.now(), by: p.by || ''});
+// Everything read from storage, the cloud or a file is normalized here. Shared maps are written by
+// other people, so ids/colors/emoji/links are sanitized before they ever reach HTML.
+const safeId = v => String(v ?? '').replace(/[^\w.-]/g, '').slice(0, 80);
+const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#8b8794';
+const safeEmoji = e => String(e ?? '').replace(/[<>&"'`\\]/g, '').slice(0, 16);
+const safeUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; return /^[\w-]+(\.[\w-]+)+\//.test(u) ? 'https://' + u : ''; };
+const normTag = c => ({...c, id: safeId(c.id) || uid(), name: String(c.name ?? ''), emoji: safeEmoji(c.emoji) || '🏷️', color: safeColor(c.color)});
+const normP = (p, fallbackTag) => ({...p, id: safeId(p.id) || uid(), name: String(p.name || t('untitled')), lat: +p.lat, lng: +p.lng,
+  tags: (Array.isArray(p.tags) ? p.tags : p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []).map(safeId),
+  status: p.status === 'been' ? 'been' : 'want', rating: Math.min(5, Math.max(0, Math.round(+p.rating || 0))),
+  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted});
+const TRASH_DAYS = 30;
+const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
 let DB = loadLocal();
 function loadLocal() {
   let d = null; try { d = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
-  if (d && d.maps && Object.keys(d.maps).length) return d;
+  if (d && d.maps && Object.keys(d.maps).length) {
+    const cutoff = Date.now() - TRASH_DAYS * 864e5;
+    for (const m of Object.values(d.maps)) {
+      m.tags = (m.tags || []).map(normTag);
+      m.places = (m.places || []).map(p => normP(p)).filter(p => !(p.deleted && (p.deletedAt || 0) < cutoff));
+      m.meta.emoji = safeEmoji(m.meta.emoji) || '🗺️';
+    }
+    return d;
+  }
   let old = null; try { old = JSON.parse(localStorage.getItem('mapnote.v1')); } catch (e) {}   // migrate v1
   d = {maps: {}, cur: 'local', home: old?.home || null};
   d.maps.local = {meta: {id: 'local', name: '', emoji: '🗺️', cloud: false},
@@ -499,7 +526,7 @@ function loadLocal() {
 function persist() {
   const out = {cur: DB.cur, home: DB.home, maps: {}};
   for (const [k, m] of Object.entries(DB.maps)) if (!m.meta.cloud) out.maps[k] = m;
-  try { localStorage.setItem(LKEY, JSON.stringify(out)); } catch (e) {}
+  try { localStorage.setItem(LKEY, JSON.stringify(out)); } catch (e) { toast(t('storageFull')); }
 }
 function ensureMap() {
   if (!Object.keys(DB.maps).length) DB.maps.local = {meta: {id: 'local', name: '', emoji: '🗺️', cloud: false}, tags: defaultTags(), places: []};
@@ -514,11 +541,15 @@ const mainTag = p => {
   const ids = (p.tags || []).filter(tagOf);
   return tagOf((F.tags.size && ids.find(x => F.tags.has(x))) || ids[0]) || NOTAG();
 };
-const visible = () => M().places.filter(p => (F.status === 'all' || p.status === F.status) && (!F.tags.size || (p.tags || []).some(x => F.tags.has(x))));
-function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const visible = () => live(M()).filter(p => (F.status === 'all' || p.status === F.status) && (!F.tags.size || (p.tags || []).some(x => F.tags.has(x))));
+function toast(m, action) {
+  const el = $('#toast'); el.textContent = m; el.classList.toggle('act', !!action);
+  if (action) { const b = document.createElement('button'); b.textContent = action.label; b.onclick = () => { el.classList.remove('on'); action.fn(); }; el.append(b); }
+  el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), action ? 5000 : 2600);
+}
 
 /* ================= cloud (Firebase, optional) ================= */
-const CL = {on: false, user: null, db: null, auth: null, unsubs: {}, mapsUnsub: null};
+const CL = {on: false, user: null, db: null, auth: null, unsubs: {}, mapsUnsub: null, pend: {}};
 const mapRef = id => CL.db.collection('maps').doc(id);
 const placesRef = id => mapRef(id).collection('places');
 const nick = () => { try { return localStorage.getItem('mapnote.nick') || ''; } catch (e) { return ''; } };
@@ -549,9 +580,10 @@ function startSync() {
     snap.forEach(doc => {
       const d = doc.data(); seen.add(doc.id);
       const m = DB.maps[doc.id] || (DB.maps[doc.id] = {places: []});
-      m.meta = {id: doc.id, name: d.name || '', emoji: d.emoji || '🗺️', cloud: true, owner: d.owner,
+      m.meta = {id: doc.id, name: String(d.name || ''), emoji: safeEmoji(d.emoji) || '🗺️', cloud: true, owner: d.owner,
                 members: d.members || [], memberInfo: d.memberInfo || {}, joinCode: d.joinCode};
-      m.tags = d.tags || [];
+      if (!tagFlush || tagFlush.id !== doc.id) m.tags = (d.tags || []).map(normTag);   // keep my unsent tag edits
+      CL.pend['m' + doc.id] = doc.metadata.hasPendingWrites;
       // listen to places only once the map exists on the server (security rules check membership there)
       if (!CL.unsubs[doc.id] && !doc.metadata.hasPendingWrites) listenPlaces(doc.id);
     });
@@ -560,15 +592,20 @@ function startSync() {
     }
     if (!snap.metadata.fromCache) migrateLocal();   // only once we know the server's list of maps
     if (CL.migrated && Object.values(DB.maps).some(m => m.meta.cloud))   // drop leftover empty local placeholders
-      for (const [id, m] of Object.entries(DB.maps)) if (!m.meta.cloud && !m.places.length) { delete DB.maps[id]; if (DB.cur === id) DB.cur = Object.keys(DB.maps)[0]; persist(); }
-    render(); refreshSheet();
+      for (const [id, m] of Object.entries(DB.maps)) if (!m.meta.cloud && !m.places.length && !m.meta.uploading) { delete DB.maps[id]; if (DB.cur === id) DB.cur = Object.keys(DB.maps)[0]; persist(); }
+    render(); refreshSheet(); syncStatus();
   }, e => toast(e.message));
   handleJoin();
 }
 function listenPlaces(id) {
-  CL.unsubs[id] = placesRef(id).onSnapshot(ps => {
+  CL.unsubs[id] = placesRef(id).onSnapshot({includeMetadataChanges: true}, ps => {
     const m = DB.maps[id]; if (!m) return;
-    m.places = ps.docs.map(x => normP(x.data())); render(); refreshSheet();
+    m.places = ps.docs.map(x => normP({...x.data(), id: x.id}));
+    CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus();
+    // trash older than 30 days is removed for good
+    const cutoff = Date.now() - TRASH_DAYS * 864e5;
+    m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; placesRef(id).doc(p.id).delete().catch(() => {}); });
+    render(); refreshSheet();
   }, e => {   // e.g. permission race right after joining: retry while still a member
     console.warn(e); delete CL.unsubs[id];
     setTimeout(() => { if (CL.user && DB.maps[id] && !CL.unsubs[id]) listenPlaces(id); }, 3000);
@@ -581,9 +618,12 @@ function migrateLocal() {
   const wasCur = DB.cur; let newCur = null, moved = 0;
   for (const [id, m] of Object.entries(DB.maps)) {
     if (m.meta.cloud) continue;
-    delete DB.maps[id];
-    if (!m.places.length) continue;
-    createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(m.places)); moved++;
+    if (!live(m).length) { delete DB.maps[id]; continue; }
+    moved++; m.meta.uploading = true;
+    // the local copy is only removed after the server has confirmed every write
+    createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m)))
+      .then(() => { delete DB.maps[id]; persist(); render(); })
+      .catch(e => { m.meta.uploading = false; toast(e.message); });
     if (id === wasCur) newCur = DB.cur;
   }
   if (!Object.values(DB.maps).some(m => m.meta.cloud) && !pendingJoin() && !CL.joining && !CL.user.isAnonymous) { createMap('', '🗺️', true); newCur = newCur || DB.cur; }
@@ -591,7 +631,14 @@ function migrateLocal() {
   F.tags.clear(); persist(); render();
   if (moved) toast(t('movedToCloud', moved));
 }
+function syncStatus() {
+  const el = $('#sync'); if (!el) return;
+  const msg = !navigator.onLine && CL.user ? t('offline') : Object.values(CL.pend).some(Boolean) ? t('syncing') : '';
+  el.textContent = msg; el.classList.toggle('on', !!msg);
+}
+addEventListener('online', syncStatus); addEventListener('offline', syncStatus);
 function stopSync() {
+  CL.pend = {};
   CL.migrated = false;
   CL.mapsUnsub?.(); CL.mapsUnsub = null;
   Object.values(CL.unsubs).forEach(f => f()); CL.unsubs = {};
@@ -673,59 +720,84 @@ async function joinFlow(mode) {
 function showSignInPrompt() { showJoin(pendingJoin() || ''); }
 
 /* ================= data mutations (local or cloud) ================= */
-function putPlaces(list) {
-  const m = M();
+// Create or fully replace places (new places, imports, uploads). Returns a promise that resolves
+// once the server has every write (immediately for local maps).
+function putPlaces(list, m = M()) {
   list.forEach(p => { p.updated = Date.now(); if (CL.user && m.meta.cloud && !p.by) p.by = me().name;
     const i = m.places.findIndex(x => x.id === p.id); i < 0 ? m.places.push(p) : m.places[i] = p; });
+  let done = Promise.resolve();
   if (m.meta.cloud) {
+    const commits = [];
     for (let i = 0; i < list.length; i += 400) {
       const b = CL.db.batch(); list.slice(i, i + 400).forEach(p => b.set(placesRef(m.meta.id).doc(p.id), clean(p)));
-      b.commit().catch(e => toast(e.message));
+      commits.push(b.commit());
     }
+    done = Promise.all(commits); done.catch(e => toast(e.message));
   } else persist();
   render();
+  return done;
 }
 const putPlace = p => putPlaces([p]);
-function removePlace(id) {
-  const m = M(); m.places = m.places.filter(p => p.id !== id);
-  if (m.meta.cloud) placesRef(m.meta.id).doc(id).delete().catch(e => toast(e.message)); else persist();
+// Change only some fields, so two people editing different things don't overwrite each other.
+function patchPlace(id, fields, m = M()) {
+  const p = m.places.find(x => x.id === id); if (!p) return;
+  fields = {...fields, updated: Date.now()};
+  if (m.meta.cloud && CL.user) fields.updatedBy = me().name;
+  Object.assign(p, fields);
+  if (m.meta.cloud) placesRef(m.meta.id).doc(id).update(clean(fields)).catch(e => toast(e.message)); else persist();
   render();
 }
-let tagTimer;
+// Deleting only moves a place to "Recently deleted" for 30 days.
+function removePlace(id) {
+  const m = M();
+  patchPlace(id, {deleted: true, deletedAt: Date.now(), deletedBy: CL.user && m.meta.cloud ? me().name : ''}, m);
+  toast(t('deletedToast'), {label: t('undo'), fn: () => restorePlace(id, m)});
+}
+function restorePlace(id, m = M()) { patchPlace(id, {deleted: false}, m); toast(t('restored')); }
+let tagTimer, tagFlush = null;
 function saveTags() {
   const m = M(); render();
-  if (m.meta.cloud) { clearTimeout(tagTimer); const id = m.meta.id, tags = clean(m.tags);
-    tagTimer = setTimeout(() => mapRef(id).update({tags}).catch(e => toast(e.message)), 400); }
-  else persist();
+  if (m.meta.cloud) {
+    clearTimeout(tagTimer); const id = m.meta.id, tags = clean(m.tags);
+    tagFlush = () => { tagFlush = null; return mapRef(id).update({tags}).catch(e => toast(e.message)); };
+    tagFlush.id = id;
+    tagTimer = setTimeout(() => tagFlush?.(), 400);
+  } else persist();
 }
+function flushTags() { clearTimeout(tagTimer); tagFlush?.(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushTags(); });
 function saveMeta(m) {
   if (m.meta.cloud) mapRef(m.meta.id).update({name: m.meta.name, emoji: m.meta.emoji}).catch(e => toast(e.message));
   else persist();
   render();
 }
+// Returns a promise that resolves when the new map (and its places) are safely stored.
 function createMap(name, emoji, cloud, tags, places) {
-  tags = tags || defaultTags(); places = places || [];
-  if (cloud) {
+  tags = (tags || defaultTags()).map(normTag); places = (places || []).map(p => normP(p)); emoji = safeEmoji(emoji) || '🗺️';
+  let done = Promise.resolve();
+  if (cloud && CL.user) {
     const ref = CL.db.collection('maps').doc(), u = CL.user.uid;
-    DB.maps[ref.id] = {meta: {id: ref.id, name, emoji, cloud: true, pending: true, owner: u, members: [u], memberInfo: {[u]: me()}}, tags, places: places.slice()};
+    DB.maps[ref.id] = {meta: {id: ref.id, name, emoji, cloud: true, pending: true, owner: u, members: [u], memberInfo: {[u]: me()}}, tags, places: []};
     const code = genCode(), b = CL.db.batch();
     DB.maps[ref.id].meta.joinCode = code;
     b.set(ref, {name, emoji, owner: u, members: [u], memberInfo: {[u]: me()}, joinCode: code, tags: clean(tags), created: Date.now()});
     b.set(codeRef(code), {mapId: ref.id, created: Date.now()});
-    b.commit().catch(e => toast(e.message));
+    const mapDone = b.commit();
     DB.cur = ref.id;
-    if (places.length) putPlaces(places);
+    done = Promise.all([mapDone, places.length ? putPlaces(places, DB.maps[ref.id]) : null]);
+    done.catch(e => toast(e.message));
   } else {
     const id = uid();
     DB.maps[id] = {meta: {id, name, emoji, cloud: false}, tags, places};
     DB.cur = id;
   }
   F.tags.clear(); persist(); render();
+  return done;
 }
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '12';
+const APP_VERSION = '13';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -751,7 +823,7 @@ let homeMarker = null, meMarker = null, draft = null, selId = null;
 const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);
 map.on('zoomend', syncLabels); syncLabels();
 function fitMap() {
-  const ps = M().places; if (!ps.length) return;
+  const ps = live(M()); if (!ps.length) return;
   const b = L.latLngBounds(ps.map(p => [p.lat, p.lng])); map.fitBounds(b, {padding: [80, 60], maxZoom: 16});
 }
 const pinIcon = (c, name = '', sel = false, been = false) => L.divIcon({className: '',
@@ -778,7 +850,7 @@ function render() {
   const sc = (k, sym) => `<button class="chip st ${F.status === k ? 'sel' : ''}" style="--c:${k === 'been' ? 'var(--good)' : 'var(--accent)'}" onclick="F.status=F.status==='${k}'?'all':'${k}';render()">${sym} ${t(k)}</button>`;
   $('#chips').innerHTML = sc('want', '♡') + sc('been', '✓') + '<span class="sep"></span>' +
     m.tags.map(c => {
-      const n = m.places.filter(p => (p.tags || []).includes(c.id)).length;
+      const n = live(m).filter(p => (p.tags || []).includes(c.id)).length;
       return `<button class="chip ${F.tags.has(c.id) ? 'sel' : ''}" style="--c:${c.color}" onclick="toggleTag('${c.id}')"><span class="e">${c.emoji}</span>${esc(tagName(c))}<span class="n">${n}</span></button>`;
     }).join('');
   if (homeMarker) homeMarker.remove();
@@ -793,7 +865,7 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const fmtDist = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
-const gInfo = p => p.gurl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}`;
+const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}`;
 const gNav = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const waze = p => `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
 const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : '';
@@ -810,11 +882,16 @@ function sheet(title, body, view = null) {
 }
 function closeSheet() {
   openView = null;
+  if (reloadWhenIdle && !reloadedForSW) { reloadedForSW = true; flushTags(); setTimeout(() => location.reload(), 300); }
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (draft) { draft.remove(); draft = null; }
   if (selId) { selId = null; render(); }
 }
-function refreshSheet() { if (openView && $('#sheet').classList.contains('open')) openView(); }
+function refreshSheet() {
+  const a = document.activeElement;
+  if (a && $('#sheet').contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;   // don't wipe what you're typing
+  if (openView && $('#sheet').classList.contains('open')) openView();
+}
 (() => { let y0 = null; const sh = $('#sheet');
   sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true});
   sh.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90 && !draft) closeSheet(); y0 = null; });
@@ -822,7 +899,7 @@ function refreshSheet() { if (openView && $('#sheet').classList.contains('open')
 
 /* ================= place detail ================= */
 function showPlace(id, pan = true) {
-  const p = M().places.find(x => x.id === id); if (!p) return closeSheet();
+  const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   if (selId !== id) { selId = id; render(); }
   if (pan) map.panTo([p.lat, p.lng]);
@@ -856,8 +933,8 @@ function showPlace(id, pan = true) {
       e2.innerHTML = `${ic('car')}${t('drive', fmtDist(r.distance), fmtDur(r.duration))}${o.kind === 'home' ? ' · 🏠' : ''}`; });
   }
 }
-function quick(id, k, v) { const p = M().places.find(x => x.id === id); if (!p) return; putPlace({...p, [k]: v}); showPlace(id, false); }
-function delPlace(id) { if (!confirm(t('confirmDel'))) return; selId = null; removePlace(id); closeSheet(); }
+function quick(id, k, v) { patchPlace(id, {[k]: v}); showPlace(id, false); }
+function delPlace(id) { selId = null; removePlace(id); closeSheet(); }
 function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
 
 /* ================= add / edit form ================= */
@@ -893,7 +970,7 @@ function editForm(p) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.new) {
       const name = prompt(t('newTagPrompt')); if (!name?.trim()) return;
-      const m = M(), c = {id: uid(), name: name.trim(), emoji: '🏷️', color: PALETTE[m.tags.length % PALETTE.length]};
+      const m = M(), c = normTag({id: uid(), name: name.trim(), emoji: '🏷️', color: PALETTE[m.tags.length % PALETTE.length]});
       m.tags.push(c); saveTags(); FORM.tags.push(c.id);
     } else {
       const id = b.dataset.id; FORM.tags = FORM.tags.includes(id) ? FORM.tags.filter(x => x !== id) : [...FORM.tags, id];
@@ -908,7 +985,10 @@ function editForm(p) {
     const p2 = normP(FORM); const isNew = !FORM.id; if (isNew) p2.created = Date.now();
     FORM.tags.forEach(x => F.tags.size && F.tags.add(x));
     if (F.status !== 'all' && F.status !== p2.status) F.status = 'all';
-    draft.remove(); draft = null; putPlace(p2); showPlace(p2.id);
+    draft.remove(); draft = null;
+    if (isNew || !M().places.some(x => x.id === p2.id)) putPlace(p2);
+    else patchPlace(p2.id, {name: p2.name, note: p2.note, gurl: p2.gurl, tags: p2.tags, status: p2.status, rating: p2.rating, lat: p2.lat, lng: p2.lng});
+    showPlace(p2.id);
     if (!p2.addr) reverse(p2.id);
   };
   if (!p.name) setTimeout(() => $('#f-name')?.focus(), 350);
@@ -919,13 +999,13 @@ async function reverse(id) {
     const r = await (await fetch(`https://photon.komoot.io/reverse?lat=${p.lat}&lon=${p.lng}`)).json();
     const a = r.features?.[0]?.properties; if (!a) return;
     const addr = [a.city || a.county, a.district, a.street].filter(Boolean).join(' ');
-    if (addr) putPlace({...p, addr});
+    if (addr) patchPlace(id, {addr});
   } catch (e) {}
 }
 
 function showAdd() {
   sheet(t('addTitle'), `
-    <div class="inwrap">${ic('search')}<input id="q" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div>
+    <div class="qsticky"><div class="inwrap">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div></div>
     <div id="results"></div>
     <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="const c=map.getCenter();editForm({lat:c.lat,lng:c.lng,name:''})">${ic('target')}${t('addHere')}</button></div>
     <p class="hint" style="text-align:center">${t('longPress')}</p>`);
@@ -940,15 +1020,17 @@ async function search(q) {
     return;
   }
   if (q.length < 2) return out.innerHTML = '';
-  const c = map.getCenter();
+  const c = map.getCenter(), from = origin().pt;
   try {
-    const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=8`)).json();
+    const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=10`)).json();
+    if ($('#q')?.value.trim() !== q) return;   // a newer search is on its way
+    const seen = new Set();
     search.items = r.features.map(f => {
       const a = f.properties;
       return {name: a.name || q, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
               addr: [a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')};
-    });
-    out.innerHTML = search.items.map((x, i) => `<div class="item" onclick="editForm({...search.items[${i}]})"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(c, x))}</span></div>`).join('')
+    }).filter(x => { const k = x.name + '|' + x.addr; return !seen.has(k) && seen.add(k); }).slice(0, 8);
+    out.innerHTML = search.items.map((x, i) => `<div class="item" onclick="editForm({...search.items[${i}]})"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
       || `<p class="hint">${t('notFound')}</p>`;
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
 }
@@ -991,18 +1073,19 @@ function showList() {
   const sorters = {dist: (a, b) => a.d - b.d, new: (a, b) => b.p.created - a.p.created, rating: (a, b) => b.p.rating - a.p.rating || a.d - b.d};
   items.sort(sorters[F.sort]);
   sheet(`${t('list')} <span class="sub">${t('places', items.length)}</span>`,
-    items.length || M().places.length ? `
+    items.length || live(M()).length ? `
     <div class="seg sm" style="margin-bottom:10px">${['dist', 'new', 'rating'].map(k => `<button class="${F.sort === k ? 'on' : ''}" onclick="F.sort='${k}';showList()">${t('sort' + {dist: 'Dist', new: 'New', rating: 'Rating'}[k])}</button>`).join('')}</div>
     <div class="hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px">${t('straightFrom')}
       ${me ? `<button class="pill${o.kind === 'me' ? ' on' : ''}" onclick="setFrom('me')">${ic('locate')}${t('originMe')}</button>` : `<button class="pill" onclick="locate(false)">${ic('locate')}${t('useMyLoc')}</button>`}
       ${DB.home ? `<button class="pill${o.kind === 'home' ? ' on' : ''}" onclick="setFrom('home')">${ic('home')}${t('originHome')}</button>` : ''}
       ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
-    <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" placeholder="${esc(t('filterPh'))}"></div>
+    <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${fmtDist(d)}</span></div>`; }).join('')}</div>`
     : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList());
   const lf = $('#lf');
-  if (lf) lf.oninput = () => document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(lf.value.toLowerCase()) ? '' : 'none');
+  const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
+  if (lf) { lf.oninput = applyF; if (F.q) applyF(); }
 }
 
 /* ================= maps ================= */
@@ -1034,7 +1117,7 @@ function showMaps() {
   const maps = Object.values(DB.maps);
   sheet(t('maps'), `<div>${maps.map(m => `<div class="item ${m === M() ? 'cur' : ''}" onclick="switchMap('${m.meta.id}')">
       <div class="dot" style="--c:var(--surface-2)">${esc(m.meta.emoji || '🗺️')}</div>
-      <div class="t"><b>${esc(mapName(m))}</b><small>${mapBadge(m)}${t('places', m.places.length)}</small>
+      <div class="t"><b>${esc(mapName(m))}</b><small>${mapBadge(m)}${t('places', live(m).length)}</small>
         ${m.meta.cloud ? `<small><span class="avs">${(m.meta.members || []).slice(0, 5).map(u => avatar(m.meta.memberInfo?.[u])).join('')}</span>${esc(memberNames(m))}</small>` : ''}</div>
       ${m.meta.cloud ? `<button class="more" onclick="event.stopPropagation();showInvite('${m.meta.id}')" aria-label="invite">${ic('users')}</button>` : ''}
       <button class="more" onclick="event.stopPropagation();showMapSettings('${m.meta.id}')">${ic('more')}</button></div>`).join('')}</div>
@@ -1076,9 +1159,9 @@ function showMapSettings(id) {
       <div class="sec">${t('members')}</div><div class="menu">${members}</div>`
     : CL.user ? `<div class="row2"><button class="btn soft" onclick="uploadMap('${id}')">${ic('cloud')}${t('upload')}</button></div><p class="hint">${t('uploadDesc')}</p>`
     : CL.on ? `<p class="hint">${t('uploadDesc')}</p><button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button>` : ''}
-    <div class="row2" style="margin-top:22px">${m.meta.cloud && !isOwner
-      ? `<button class="btn danger" onclick="leaveMap('${id}')">${ic('out')}${t('leave')}</button>`
-      : `<button class="btn danger" onclick="deleteMap('${id}')">${ic('trash')}${t('deleteMap')}</button>`}</div>`);
+    ${m.meta.cloud && !isOwner ? `<div class="row2" style="margin-top:22px"><button class="btn danger" onclick="leaveMap('${id}')">${ic('out')}${t('leave')}</button></div>`
+      : `${m.meta.cloud && nextOwner(m) ? `<div class="row2" style="margin-top:22px"><button class="btn" onclick="leaveMap('${id}')">${ic('out')}${esc(t('leaveTransfer', memberName(m, nextOwner(m))))}</button></div>` : ''}
+         <div class="row2" style="margin-top:${m.meta.cloud && nextOwner(m) ? 10 : 22}px"><button class="btn danger" onclick="deleteMap('${id}')">${ic('trash')}${t('deleteMap')}</button></div>`}`);
   const dirty = () => { $('#ms-save').disabled = $('#ms-n').value.trim() === (m.meta.name || '') && ($('#ms-e').value.trim() || '🗺️') === (m.meta.emoji || '🗺️'); };
   $('#ms-n').oninput = dirty; $('#ms-e').oninput = dirty;
   const save = () => { if ($('#ms-save').disabled) return; m.meta.name = $('#ms-n').value.trim(); m.meta.emoji = $('#ms-e').value.trim() || '🗺️'; saveMeta(m); dirty(); $('#ms-n').blur(); toast(t('saved')); };
@@ -1097,7 +1180,7 @@ async function showInvite(id) {
     <div class="sec">${t('customCode')}</div>
     <div class="namerow"><input id="ic" class="codein" maxlength="12" value="${esc(code || '')}" autocapitalize="characters" autocomplete="off"><button class="btn" style="width:auto;flex:none" onclick="setCode('${id}', $('#ic').value)">${t('save')}</button></div>
     <p class="hint" style="margin-top:-4px">${t('customCodeHint')}</p>
-    <div class="sec">${t('members')}</div><div class="menu">${memberRows(id)}</div>`, () => showInvite(id));
+    <div class="sec">${t('members')}</div><div class="menu">${memberRows(id)}</div>`);
 }
 async function setCode(id, code, quiet) {
   code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1120,18 +1203,25 @@ async function copyCode(id) {
   try { await navigator.clipboard.writeText(DB.maps[id].meta.joinCode); toast(t('codeCopied')); } catch (e) { prompt(t('copyPrompt'), DB.maps[id].meta.joinCode); }
 }
 function uploadMap(id) {
-  const m = DB.maps[id];
-  createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(m.places));
-  delete DB.maps[id]; persist(); render(); toast(t('uploadDone')); showInvite(DB.cur);
+  const m = DB.maps[id]; m.meta.uploading = true;
+  createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m)))
+    .then(() => { delete DB.maps[id]; persist(); render(); toast(t('uploadDone')); })   // local copy kept until the cloud has it all
+    .catch(e => { m.meta.uploading = false; toast(e.message); });
+  showInvite(DB.cur);
 }
+const nextOwner = m => (m.meta.members || []).find(u => u !== CL.user?.uid);
+const memberName = (m, u) => m.meta.memberInfo?.[u]?.name || '?';
 function leaveMap(id) {
-  if (!confirm(t('leaveConfirm'))) return;
-  mapRef(id).update({members: firebase.firestore.FieldValue.arrayRemove(CL.user.uid)}).catch(e => toast(e.message));
+  const m = DB.maps[id], FV = firebase.firestore.FieldValue, isOwner = m.meta.owner === CL.user.uid, heir = nextOwner(m);
+  if (!confirm(isOwner ? t('transferConfirm', memberName(m, heir)) : t('leaveConfirm'))) return;
+  const upd = {members: FV.arrayRemove(CL.user.uid), [`memberInfo.${CL.user.uid}`]: FV.delete()};
+  if (isOwner) upd.owner = heir;   // the map never ends up without an owner
+  mapRef(id).update(upd).catch(e => toast(e.message));
   CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id]; afterRemoveMap();
 }
 function deleteMap(id) {
-  if (!confirm(t('deleteMapConfirm'))) return;
-  const m = DB.maps[id];
+  const m = DB.maps[id], others = m.meta.cloud ? (m.meta.members || []).length - 1 : 0;
+  if (!confirm(others > 0 ? t('deleteSharedConfirm', others) : t('deleteMapConfirm'))) return;
   if (m.meta.cloud) {
     CL.unsubs[id]?.(); delete CL.unsubs[id];
     const ids = m.places.map(p => p.id);
@@ -1173,11 +1263,16 @@ function showSettings() {
     <div class="seg">${[['auto', ''], ['light', '☀︎ '], ['dark', '☾ ']].map(([k, sym]) => `<button class="${k === themeMode() ? 'on' : ''}" onclick="setTheme('${k}')">${sym}${t('theme' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
     <div class="sec">${esc(m.meta.emoji)} ${esc(mapName(m))}</div>
     ${m.meta.cloud ? `<div class="row2" style="margin:0 0 10px"><button class="btn primary" onclick="showInvite('${m.meta.id}')">${ic('users')}${t('invite')}</button></div>`
-      : CL.user ? `<div class="row2" style="margin:0 0 10px"><button class="btn soft" onclick="uploadMap('${m.meta.id}');showInvite(DB.cur)">${ic('users')}${t('makeShared')}</button></div>` : ''}
+      : CL.user ? `<div class="row2" style="margin:0 0 10px"><button class="btn soft" onclick="uploadMap('${m.meta.id}')">${ic('users')}${t('makeShared')}</button></div>` : ''}
     <div class="menu">
       <button onclick="showTags()"><span class="mi">${ic('tag')}</span><span class="lbl">${t('tags')}</span><span class="val">${m.tags.length}</span><span class="chev">${ic('chev')}</span></button>
       <button onclick="showMapSettings('${m.meta.id}')"><span class="mi">${ic('map')}</span><span class="lbl">${t('mapSettings')}</span><span class="val">${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}</span><span class="chev">${ic('chev')}</span></button>
-      <button onclick="showShare()"><span class="mi">${ic('share')}</span><span class="lbl">${t('share')}</span><span class="val">${t('places', m.places.length)}</span><span class="chev">${ic('chev')}</span></button>
+      <button onclick="showShare()"><span class="mi">${ic('share')}</span><span class="lbl">${t('share')}</span><span class="val">${t('places', live(m).length)}</span><span class="chev">${ic('chev')}</span></button>
+      <button onclick="showTrash()"><span class="mi">${ic('trash')}</span><span class="lbl">${t('trash')}</span><span class="val">${m.places.filter(p => p.deleted).length || ''}</span><span class="chev">${ic('chev')}</span></button>
+    </div>
+    <div class="sec">${t('backup')}</div>
+    <div class="menu">
+      <button onclick="exportAll()"><span class="mi">${ic('dl')}</span><span class="lbl">${t('exportAll')}<small>${t('exportAllDesc')}</small></span></button>
     </div>
     <div class="sec">${t('general')}</div>
     <div class="menu">
@@ -1225,7 +1320,8 @@ function showTags() {
     <div class="row2"><button class="btn soft" onclick="addTag()">${ic('plus')}${t('newTag')}</button></div>`);
   $('#cl').oninput = e => {
     const row = e.target.closest('.catrow'), c = M().tags.find(x => x.id === row.dataset.id), k = e.target.dataset.k;
-    if (!c) return; c[k] = e.target.value; if (k === 'color') row.style.setProperty('--c', c.color); saveTags();
+    if (!c) return; c[k] = k === 'emoji' ? safeEmoji(e.target.value) : k === 'color' ? safeColor(e.target.value) : e.target.value;
+    if (k === 'color') row.style.setProperty('--c', c.color); saveTags();
   };
 }
 function moveTag(i, d) {
@@ -1237,8 +1333,25 @@ function delTag(id) {
   const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
   if (used.length && !confirm(t('delTagConfirm', used.length))) return;
   m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
-  if (used.length) putPlaces(used.map(p => ({...p, tags: p.tags.filter(x => x !== id)})));
+  used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
   showTags();
+}
+
+/* ================= recently deleted ================= */
+function showTrash() {
+  const m = M(), items = m.places.filter(p => p.deleted).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+  sheet(t('trash'), `<p class="hint" style="margin-top:0">${t('trashDesc')}</p>
+    ${items.length ? items.map(p => { const c = mainTag(p), days = Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() - (p.deletedAt || 0)) / 864e5));
+      return `<div class="item"><div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${esc(t('deletedInfo', p.deletedBy, days))}</small></div>
+        <button class="btn soft" style="width:auto;min-height:38px;padding:0 14px" onclick="restorePlace('${p.id}');showTrash()">${t('restore')}</button></div>`; }).join('')
+    : `<div class="empty"><div class="big">🗑️</div>${t('trashEmpty')}</div>`}`, () => showTrash());
+}
+function exportAll() {
+  const data = {app: 'map-notes', version: 1, exported: new Date().toISOString(),
+    maps: Object.values(DB.maps).map(m => ({name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m)}))};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+  a.download = `map-notes-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
 }
 
 /* ================= snapshot share / import / export ================= */
@@ -1253,7 +1366,7 @@ async function unpack(tk) {
   const st = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(st).text());
 }
-const snapshot = () => { const m = M(); return {name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: m.places.map(p => ({...p, by: ''}))}; };
+const snapshot = () => { const m = M(); return {name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m).map(p => ({...p, by: '', updatedBy: ''}))}; };
 function showShare() {
   sheet(t('share'), `<p class="hint" style="margin-top:0">${t('shareDesc')}</p>
     <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>
@@ -1276,6 +1389,10 @@ async function importFile(f) {
   try {
     const d = JSON.parse(await f.text());
     const m = M(), first = m.tags[0]?.id;
+    if (Array.isArray(d.maps)) {   // full backup → each map comes back as its own map
+      for (const x of d.maps) await createMap(x.name || '', x.emoji, !!CL.user, x.tags, x.places);
+      toast(t('importedMaps', d.maps.length)); closeSheet(); fitMap(); return;
+    }
     if (d.type === 'FeatureCollection') {  // Google Takeout "Saved Places"
       let skip = 0;
       const places = d.features.map(ft => {
@@ -1287,7 +1404,7 @@ async function importFile(f) {
       putPlaces(places); toast(t('imported', places.length, skip));
     } else {
       const tags = d.tags || d.cats || [];
-      tags.forEach(c => { if (!m.tags.find(x => x.id === c.id)) m.tags.push(c); });
+      tags.map(normTag).forEach(c => { if (!m.tags.find(x => x.id === c.id)) m.tags.push(c); });
       saveTags();
       const places = (d.places || []).map(p => normP(p, first));
       putPlaces(places); toast(t('imported', places.length, 0));
@@ -1325,10 +1442,11 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
   // a new version took over: reload once so the page itself is the new version too
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadSW && !reloadedForSW && !draft) { reloadedForSW = true; location.reload(); }
+    if (!hadSW || reloadedForSW) return;
+    if ($('#sheet').classList.contains('open')) { reloadWhenIdle = true; return; }   // wait until you close what you're editing
+    reloadedForSW = true; flushTags(); location.reload();
   });
 }
-var reloadedForSW = false;
 </script>
 </body>
 </html>

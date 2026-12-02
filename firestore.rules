@@ -20,8 +20,16 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.members == [request.auth.uid];
-      // members can edit; anyone signed in may join with the correct invite code
-      allow update: if isMember(resource.data)
+      allow update: if
+        // members edit the map. The owner always stays a member, only the owner can hand
+        // ownership over or remove other people, and anyone may remove themselves.
+        (isMember(resource.data)
+          && request.resource.data.owner in request.resource.data.members
+          && (request.resource.data.owner == resource.data.owner || request.auth.uid == resource.data.owner)
+          && (request.resource.data.members.hasAll(resource.data.members)
+              || request.auth.uid == resource.data.owner
+              || resource.data.members.removeAll(request.resource.data.members).hasOnly([request.auth.uid])))
+        // anyone signed in may add themselves with the correct invite code
         || (signedIn()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberInfo', 'lastJoinCode'])
             && request.resource.data.lastJoinCode == resource.data.joinCode
@@ -30,8 +38,11 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
 
       match /places/{placeId} {
-        allow read, write: if signedIn()
-          && request.auth.uid in get(/databases/$(db)/documents/maps/$(mapId)).data.members;
+        function mapData() { return get(/databases/$(db)/documents/maps/$(mapId)).data; }
+        allow read, create, update: if signedIn() && request.auth.uid in mapData().members;
+        // places are only erased for good from the trash (or by the owner deleting the whole map)
+        allow delete: if signedIn() && request.auth.uid in mapData().members
+          && (resource.data.get('deleted', false) == true || request.auth.uid == mapData().owner);
       }
     }
   }
