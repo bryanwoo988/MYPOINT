@@ -242,6 +242,18 @@ html.dark .bdg.cl{background:#1c2a44;color:#8db4ff}
 .store.warn{background:#fff4e0;color:#8a5a00}
 html.dark .store.warn{background:#3a2c10;color:#f5c66b}
 .btn:disabled{opacity:.45}
+.bdg.warn{background:#fff4e0;color:#8a5a00}
+html.dark .bdg.warn{background:#3a2c10;color:#f5c66b}
+.mk.unsure .pin{opacity:.8;border-style:dashed}
+.mk .q{position:absolute;right:-1px;top:-5px;width:17px;height:17px;border-radius:50%;background:#e0952a;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;border:2px solid #fff;font-weight:800}
+.ck{color:var(--accent);font-weight:800;font-size:18px}
+.menu button.off .ck{opacity:0}
+.menu button.off .lbl{opacity:.5}
+.radio{display:flex;flex-direction:column;gap:8px}
+.radio button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid transparent;background:var(--surface-2);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px}
+.radio button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-3);flex:none}
+.radio button.on{border-color:var(--accent)}
+.radio button.on::before{border:6px solid var(--accent)}
 .codebox{font-size:34px;font-weight:800;letter-spacing:.22em;text-align:center;padding:18px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin:4px 0 12px;font-variant-numeric:tabular-nums;user-select:all}
 .codein{text-transform:uppercase;letter-spacing:.25em;font-weight:800!important;text-align:center;font-size:22px!important}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -359,6 +371,12 @@ const L10N = {
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
     searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
+    gImport:'從 Google Maps 匯入', gImportSub:'匯入你在 Google Maps 存的清單和星號地點',
+    gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打開 <b>takeout.google.com</b>，先按「取消全選」，只勾選 <b>已儲存 (Saved)</b> 和 <b>地圖（你的地點）</b> → 建立匯出。</li><li>收到 Email 後下載 zip，在「檔案」App 點一下解壓縮。</li><li>回來按下面的「選擇檔案」：清單在 <b>Takeout › Saved</b>（可以一次選多個 .csv）；星號地點在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
+    chooseFiles:'選擇檔案', csvTitle:'匯入 Google Maps 清單', csvDesc:'Google 匯出的清單沒有座標，App 會用店名自動找位置。找到的位置會標「待確認」，請檢查一下。',
+    csvHow:'匯入方式', csvAsMaps:'每個清單變成一張地圖', csvAsTags:m=>`全部放進「${m}」，清單名稱變成標籤`, csvStart:'開始匯入',
+    csvProgress:(i,n)=>`正在找位置 ${i} / ${n}`, csvNone:'選的清單都是空的', csvDone:(n,c,s)=>`已匯入 ${n} 個地點${c ? `，其中 ${c} 個位置需要確認` : ''}${s ? `（${s} 個已存在，略過）` : ''}`,
+    needsCheck:'這個位置是用店名自動找的，可能不準。請確認一下。', checkOk:'位置正確', checkFix:'調整位置', onlyCheck:n=>`只看待確認（${n}）`, badgeCheck:'待確認', seeCheck:'查看需要確認的地點',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -398,6 +416,12 @@ const L10N = {
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
     searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
+    gImport:'从 Google Maps 导入', gImportSub:'导入你在 Google Maps 存的清单和星号地点',
+    gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打开 <b>takeout.google.com</b>，先按「取消全选」，只勾选 <b>已保存 (Saved)</b> 和 <b>地图（您的地点）</b> → 创建导出。</li><li>收到邮件后下载 zip，在「文件」App 点一下解压。</li><li>回来按下面的「选择文件」：清单在 <b>Takeout › Saved</b>（可以一次选多个 .csv）；星号地点在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
+    chooseFiles:'选择文件', csvTitle:'导入 Google Maps 清单', csvDesc:'Google 导出的清单没有坐标，App 会用店名自动查位置。查到的位置会标「待确认」，请检查一下。',
+    csvHow:'导入方式', csvAsMaps:'每个清单变成一张地图', csvAsTags:m=>`全部放进「${m}」，清单名称变成标签`, csvStart:'开始导入',
+    csvProgress:(i,n)=>`正在查位置 ${i} / ${n}`, csvNone:'选的清单都是空的', csvDone:(n,c,s)=>`已导入 ${n} 个地点${c ? `，其中 ${c} 个位置需要确认` : ''}${s ? `（${s} 个已存在，跳过）` : ''}`,
+    needsCheck:'这个位置是用店名自动查的，可能不准。请确认一下。', checkOk:'位置正确', checkFix:'调整位置', onlyCheck:n=>`只看待确认（${n}）`, badgeCheck:'待确认', seeCheck:'查看需要确认的地点',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -437,6 +461,12 @@ const L10N = {
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
     searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
+    gImport:'Import from Google Maps', gImportSub:'Bring in your Google Maps lists and starred places',
+    gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>Open <b>takeout.google.com</b>, tap “Deselect all”, then tick only <b>Saved</b> and <b>Maps (your places)</b> → Create export.</li><li>When the email arrives, download the zip and tap it in the Files app to unzip.</li><li>Come back and tap “Choose files” below: lists are in <b>Takeout › Saved</b> (pick several .csv at once); starred places are <b>Maps (your places) › Saved Places.json</b>.</li></ol>',
+    chooseFiles:'Choose files', csvTitle:'Import Google Maps lists', csvDesc:'Google’s list export has no coordinates, so the app looks places up by name. Found locations are marked “Check” — please review them.',
+    csvHow:'How to import', csvAsMaps:'One map per list', csvAsTags:m=>`All into “${m}”, list names become tags`, csvStart:'Start import',
+    csvProgress:(i,n)=>`Finding places ${i} / ${n}`, csvNone:'The selected lists are empty', csvDone:(n,c,s)=>`Imported ${n} places${c ? `, ${c} need a location check` : ''}${s ? ` (${s} already there, skipped)` : ''}`,
+    needsCheck:'This location was looked up by name and may be off. Please check it.', checkOk:'Location is right', checkFix:'Adjust', onlyCheck:n=>`Only to check (${n})`, badgeCheck:'Check', seeCheck:'Review places to check',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -517,7 +547,7 @@ const normTag = c => ({...c, id: safeId(c.id) || uid(), name: String(c.name ?? '
 const normP = (p, fallbackTag) => ({...p, id: safeId(p.id) || uid(), name: String(p.name || t('untitled')), lat: +p.lat, lng: +p.lng,
   tags: (Array.isArray(p.tags) ? p.tags : p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []).map(safeId),
   status: p.status === 'been' ? 'been' : 'want', rating: Math.min(5, Math.max(0, Math.round(+p.rating || 0))),
-  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted});
+  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted, needsCheck: !!p.needsCheck});
 const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
@@ -813,7 +843,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -842,8 +872,8 @@ function fitMap() {
   const ps = live(M()); if (!ps.length) return;
   const b = L.latLngBounds(ps.map(p => [p.lat, p.lng])); map.fitBounds(b, {padding: [80, 60], maxZoom: 16});
 }
-const pinIcon = (c, name = '', sel = false, been = false) => L.divIcon({className: '',
-  html: `<div class="mk${sel ? ' sel' : ''}" style="--c:${c.color}"><div class="pin"><span>${c.emoji}</span></div>${been ? '<i class="ok">✓</i>' : ''}${name ? `<em>${esc(name)}</em>` : ''}</div>`,
+const pinIcon = (c, name = '', sel = false, been = false, unsure = false) => L.divIcon({className: '',
+  html: `<div class="mk${sel ? ' sel' : ''}${unsure ? ' unsure' : ''}" style="--c:${c.color}"><div class="pin"><span>${c.emoji}</span></div>${unsure ? '<i class="q">?</i>' : been ? '<i class="ok">✓</i>' : ''}${name ? `<em>${esc(name)}</em>` : ''}</div>`,
   iconSize: [38, 46], iconAnchor: [19, 42]});
 
 function render() {
@@ -859,7 +889,7 @@ function render() {
 
   layer.clearLayers();
   const vis = visible();
-  vis.forEach(p => L.marker([p.lat, p.lng], {icon: pinIcon(mainTag(p), p.name, p.id === selId, p.status === 'been'), title: p.name, zIndexOffset: p.id === selId ? 500 : 0})
+  vis.forEach(p => L.marker([p.lat, p.lng], {icon: pinIcon(mainTag(p), p.name, p.id === selId, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: p.id === selId ? 500 : 0})
     .on('click', () => showPlace(p.id)).addTo(layer));
   $('#count').textContent = vis.length;
 
@@ -882,8 +912,9 @@ function dist(a, b) {
 }
 const fmtDist = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
 const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}`;
-const gNav = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
-const waze = p => `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+// a looked-up (unconfirmed) location might be off, so send people to the real Google place instead
+const gNav = p => p.needsCheck && safeUrl(p.gurl) ? safeUrl(p.gurl) : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+const waze = p => p.needsCheck ? `https://waze.com/ul?q=${encodeURIComponent(p.name)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
 const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : '';
 
 /* ================= sheet ================= */
@@ -945,6 +976,8 @@ function showPlace(id, pan = true) {
       <a class="act gm" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
       <a class="act wz" target="_blank" rel="noopener" href="${waze(p)}"><span class="ai brand" style="background:#33ccff">${BRAND.waze}</span>${t('waze')}</a>
     </div>
+    ${p.needsCheck ? `<div class="store warn" style="margin-top:0">${t('needsCheck')}
+      <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
@@ -1014,7 +1047,7 @@ function editForm(p) {
     if (F.status !== 'all' && F.status !== p2.status) F.status = 'all';
     draft.remove(); draft = null;
     if (isNew || !M().places.some(x => x.id === p2.id)) putPlace(p2);
-    else patchPlace(p2.id, {name: p2.name, note: p2.note, gurl: p2.gurl, tags: p2.tags, status: p2.status, rating: p2.rating, lat: p2.lat, lng: p2.lng});
+    else patchPlace(p2.id, {name: p2.name, note: p2.note, gurl: p2.gurl, tags: p2.tags, status: p2.status, rating: p2.rating, lat: p2.lat, lng: p2.lng, needsCheck: false});
     showPlace(p2.id);
     if (!p2.addr) reverse(p2.id);
   };
@@ -1062,7 +1095,8 @@ async function search(q) {
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
 }
 function parseG(u) {
-  const m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  const m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+    || u.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/);   // dropped pins: /maps/search/3.139,101.68
   const n = u.match(/\/place\/([^/@?]+)/);
   return {coords: m ? {lat: +m[1], lng: +m[2]} : null, name: n ? decodeURIComponent(n[1].replace(/\+/g, ' ')) : ''};
 }
@@ -1102,7 +1136,8 @@ async function driving(from, p) {   // road distance & time via the public OSRM 
 /* ================= list ================= */
 function showList() {
   const o = origin(), base = o.pt, me = meLL();
-  const items = visible().map(p => ({p, d: dist(base, p)}));
+  const nCheck = visible().filter(p => p.needsCheck).length; if (!nCheck) F.onlyCheck = false;
+  const items = visible().filter(p => !F.onlyCheck || p.needsCheck).map(p => ({p, d: dist(base, p)}));
   const sorters = {dist: (a, b) => a.d - b.d, new: (a, b) => b.p.created - a.p.created, rating: (a, b) => b.p.rating - a.p.rating || a.d - b.d};
   items.sort(sorters[F.sort]);
   sheet(`${t('list')} <span class="sub">${t('places', items.length)}</span>`,
@@ -1112,9 +1147,10 @@ function showList() {
       ${me ? `<button class="pill${o.kind === 'me' ? ' on' : ''}" onclick="setFrom('me')">${ic('locate')}${t('originMe')}</button>` : `<button class="pill" onclick="locate(false)">${ic('locate')}${t('useMyLoc')}</button>`}
       ${DB.home ? `<button class="pill${o.kind === 'home' ? ' on' : ''}" onclick="setFrom('home')">${ic('home')}${t('originHome')}</button>` : ''}
       ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
+    ${nCheck ? `<div style="margin:0 0 10px"><button class="pill${F.onlyCheck ? ' on' : ''}" onclick="F.onlyCheck=!F.onlyCheck;showList()">⚠️ ${t('onlyCheck', nCheck)}</button></div>` : ''}
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
-      return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${fmtDist(d)}</span></div>`; }).join('')}</div>`
+      return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${fmtDist(d)}</span></div>`; }).join('')}</div>`
     : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList());
   const lf = $('#lf');
   const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
@@ -1305,6 +1341,7 @@ function showSettings() {
     </div>
     <div class="sec">${t('backup')}</div>
     <div class="menu">
+      <button onclick="showGImport()"><span class="mi">${BRAND.gmaps}</span><span class="lbl">${t('gImport')}<small>${t('gImportSub')}</small></span><span class="chev">${ic('chev')}</span></button>
       <button onclick="exportAll()"><span class="mi">${ic('dl')}</span><span class="lbl">${t('exportAll')}<small>${t('exportAllDesc')}</small></span></button>
     </div>
     <div class="sec">${t('general')}</div>
@@ -1404,7 +1441,7 @@ function showShare() {
   sheet(t('share'), `<p class="hint" style="margin-top:0">${t('shareDesc')}</p>
     <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>
     <div class="row2"><button class="btn" onclick="exportJson()">${ic('dl')}${t('exportB')}</button><button class="btn" onclick="$('#fi').click()">${ic('ul')}${t('importB')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,application/json" hidden onchange="importFile(this.files[0])">
+    <input type="file" id="fi" accept=".json,.geojson,.csv,application/json,text/csv" multiple hidden onchange="importFiles(this.files)">
     <p class="hint">${t('takeoutHint')}</p>`);
 }
 async function shareLink() {
@@ -1416,6 +1453,128 @@ function exportJson() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 1)], {type: 'application/json'}));
   a.download = `${(mapName(M()) || 'map').replace(/[\\/:*?"<>|]/g, '')}-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+}
+/* ---- Google Maps lists (Takeout › Saved › *.csv) ---- */
+function showGImport() {
+  sheet(t('gImport'), `<div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
+    <div class="row2"><button class="btn primary" onclick="$('#fi').click()">${ic('ul')}${t('chooseFiles')}</button></div>
+    <input type="file" id="fi" accept=".json,.geojson,.csv,application/json,text/csv" multiple hidden onchange="importFiles(this.files)">`);
+}
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, ''); const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function parseGoogleList(name, text) {
+  const rows = parseCSV(text); if (!rows.length) return {name, items: []};
+  const h = rows[0].map(x => x.trim().toLowerCase()), hasHead = h.includes('title') || h.includes('url');
+  const col = (k, d) => hasHead ? h.indexOf(k) : d;
+  const ti = col('title', 0), ni = col('note', 1), ui = col('url', 2), ci = col('comment', 4);
+  const items = rows.slice(hasHead ? 1 : 0).map(r => {
+    // an unquoted "…/search/3.13,101.68" gets split at the comma: glue it back together
+    if (ui >= 0 && /\/-?\d+\.\d+$/.test(r[ui] || '') && /^\s*-?\d+\.\d+\s*$/.test(r[ui + 1] || '')) r = [...r.slice(0, ui), r[ui] + ',' + r[ui + 1].trim(), ...r.slice(ui + 2)];
+    return r; }).map(r => ({
+    title: (r[ti] || '').trim(), url: (ui >= 0 ? r[ui] || '' : '').trim(),
+    note: [ni >= 0 ? r[ni] : '', ci >= 0 ? r[ci] : ''].map(x => (x || '').trim()).filter(Boolean).join('\n'),
+  })).filter(x => x.title || x.url);
+  return {name, items};
+}
+const listEmoji = n => { n = n.toLowerCase();
+  return /restaurant|food|eat|吃|美食|餐|cafe|coffee|咖啡/.test(n) ? '🍜' : /klinik|clinic|hospital|doctor|醫|医/.test(n) ? '🏥'
+    : /work|office|公司|工作/.test(n) ? '💼' : /vacation|trip|travel|holiday|旅/.test(n) ? '🏖️' : /want to go|想去/.test(n) ? '🚩'
+    : /favou?rite|最愛|最爱|喜歡|喜欢/.test(n) ? '❤️' : /route|dealer|car|車|车/.test(n) ? '🚗' : '📍'; };
+const hashStr = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function photon(q, bias) {
+  const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ''}`)).json();
+  const f = r.features?.[0]; if (!f) return null; const a = f.properties;
+  return {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], addr: [a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')};
+}
+// Google list names look like "Chat Hei Claypot @ Bukit Jalil Restaurant (七囍砂锅)" or "Chef V (Puchong)".
+// Try a few spellings, best first; as a last resort land in the area after "@" / in brackets.
+function nameQueries(title) {
+  const t0 = title.replace(/\s+/g, ' ').trim();
+  const noParen = t0.replace(/\s*[(（][^)）]*[)）]\s*/g, ' ').trim();
+  const ascii = noParen.replace(/[^\x00-\x7F]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const [name, area = ''] = noParen.split(/\s*[@•|]\s*|\s+-\s+/);
+  const paren = (t0.match(/[(（]([^)）]+)[)）]/) || [])[1] || '';
+  const full = [t0, noParen, ascii, area && `${name} ${area}`, name].filter(q => q && q.length > 1);
+  const areaOnly = [area, /[a-z]/i.test(paren) ? paren : ''].filter(q => q && q.length > 2);
+  return {full: [...new Set(full)], area: [...new Set(areaOnly)]};
+}
+async function geocodeName(title, bias) {
+  const {full, area} = nameQueries(title);
+  for (const q of full) { const r = await photon(q, bias).catch(() => null); await sleep(150); if (r) return r; }
+  for (const q of area) { const r = await photon(q, bias).catch(() => null); await sleep(150); if (r) return {...r, addr: r.addr || q, areaOnly: true}; }
+  return null;
+}
+let CSVQ = [];
+async function importFiles(files) {
+  files = [...(files || [])]; if (!files.length) return;
+  const csv = files.filter(f => /\.csv$/i.test(f.name));
+  for (const f of files.filter(f => !/\.csv$/i.test(f.name))) await importFile(f);
+  if (!csv.length) return;
+  const lists = [];
+  for (const f of csv) lists.push(parseGoogleList(f.name.replace(/\.csv$/i, ''), await f.text()));
+  CSVQ = lists.filter(l => l.items.length);
+  if (!CSVQ.length) return toast(t('csvNone'));
+  showCsvImport();
+}
+function showCsvImport() {
+  const sel = new Set(CSVQ.map((_, i) => i)); let mode = 'maps';
+  sheet(t('csvTitle'), `<p class="hint" style="margin-top:0">${t('csvDesc')}</p>
+    <div class="menu" id="cq">${CSVQ.map((l, i) => `<button data-i="${i}"><span class="mi">${listEmoji(l.name)}</span><span class="lbl">${esc(l.name)}<small>${t('places', l.items.length)}</small></span><span class="ck">✓</span></button>`).join('')}</div>
+    <div class="sec">${t('csvHow')}</div>
+    <div class="radio" id="cm"><button data-v="maps" class="on">${t('csvAsMaps')}</button><button data-v="tags">${esc(t('csvAsTags', mapName(M())))}</button></div>
+    <div class="row2"><button class="btn primary" id="cgo">${t('csvStart')}</button></div>`);
+  $('#cq').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+    sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('off', !sel.has(i)); $('#cgo').disabled = !sel.size; };
+  $('#cm').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; [...$('#cm').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('#cgo').onclick = () => runCsvImport(CSVQ.filter((_, i) => sel.has(i)), mode);
+}
+async function runCsvImport(lists, mode) {
+  const total = lists.reduce((n, l) => n + l.items.length, 0);
+  let done = 0, added = 0, check = 0, skipped = 0;
+  const progress = name => { const el = $('#cprog'); if (el) { el.textContent = t('csvProgress', done, total); $('#cname').textContent = name; } };
+  sheet(t('csvTitle'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>`);
+  const home = origin().pt, intoMap = M();
+  for (const l of lists) {
+    let target = intoMap, tagId = null;
+    if (mode === 'maps') { createMap(l.name, listEmoji(l.name), !!CL.user); target = M(); }
+    // the list name becomes a tag (first in its own map), so pins get the list's icon and color
+    let tg = target.tags.find(c => tagName(c) === l.name);
+    if (!tg) { tg = normTag({id: uid(), name: l.name, emoji: listEmoji(l.name), color: PALETTE[(lists.indexOf(l) + 3) % PALETTE.length]});
+      mode === 'maps' ? target.tags.unshift(tg) : target.tags.push(tg); saveTags(); }
+    tagId = tg.id;
+    const found = [], batch = [];
+    const near = () => found.length ? {lat: found.reduce((s, x) => s + x.lat, 0) / found.length, lng: found.reduce((s, x) => s + x.lng, 0) / found.length} : home;
+    for (const it of l.items) {
+      progress(it.title); done++;
+      const id = 'gs' + hashStr(l.name + '|' + (it.url || it.title));
+      if (target.places.some(p => p.id === id)) { skipped++; continue; }   // re-importing never duplicates or overwrites
+      const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false;
+      if (!pt) {
+        needs = true;
+        const r = await geocodeName(it.title || g.name, near()).catch(() => null);
+        if (r) { pt = r; addr = r.addr; } else pt = near();
+      }
+      if (!needs || (addr && !pt.areaOnly)) found.push({lat: pt.lat, lng: pt.lng});
+      batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: tagId ? [tagId] : [], needsCheck: needs}));
+      added++; if (needs) check++;
+    }
+    if (batch.length) putPlaces(batch, target);
+  }
+  F.tags.clear(); render(); fitMap();
+  sheet(t('csvTitle'), `<div class="empty"><div class="big">✅</div><b>${t('csvDone', added, check, skipped)}</b></div>
+    ${check ? `<div class="row2"><button class="btn primary" onclick="F.onlyCheck=true;showList()">⚠️ ${t('seeCheck')}</button></div>` : ''}`);
 }
 async function importFile(f) {
   if (!f) return;
