@@ -4,6 +4,17 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isMember(data) { return signedIn() && request.auth.uid in data.members; }
 
+    // short invite codes → map id. Anyone signed in may look up one code (no listing).
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['mapId', 'created'])
+        && request.auth.uid in getAfter(/databases/$(db)/documents/maps/$(request.resource.data.mapId)).data.members
+        && getAfter(/databases/$(db)/documents/maps/$(request.resource.data.mapId)).data.joinCode == code;
+      allow delete: if signedIn()
+        && request.auth.uid in get(/databases/$(db)/documents/maps/$(resource.data.mapId)).data.members;
+    }
+
     match /maps/{mapId} {
       allow read: if isMember(resource.data);
       allow create: if signedIn()
