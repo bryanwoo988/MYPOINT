@@ -75,16 +75,18 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 
 /* ---- top ---- */
 #top{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
-#bar{display:flex;gap:10px;pointer-events:auto;max-width:560px}
-.search{flex:1;min-width:0;display:flex;align-items:center;height:52px;padding:0 4px;border-radius:26px;background:var(--surface);box-shadow:var(--shadow)}
-.mapsw{display:flex;align-items:center;gap:8px;border:0;background:none;height:44px;padding:0 8px 0 4px;border-radius:22px;max-width:46%;min-width:0}
+#bar{display:flex;gap:8px;pointer-events:auto;max-width:560px}
+.search{flex:1;min-width:0;display:flex;align-items:center;height:56px;padding:0 4px;border-radius:26px;background:var(--surface);box-shadow:var(--shadow)}
+.mapsw{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;height:46px;padding:0 6px 0 4px;border-radius:22px;min-width:0;text-align:left}
 .mapsw .mi2{width:34px;height:34px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:18px;flex:none}
+.mapsw .mt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 .mapsw b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapsw small{font-size:12px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .mapsw .cv svg{width:15px;height:15px;color:var(--ink-3)}
 .vdiv{width:1px;height:24px;background:var(--line);flex:none}
 .sbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;height:44px;padding:0 12px;color:var(--ink-3);font-size:14px;text-align:left}
 .sbtn .ph{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.round{width:52px;height:52px;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);flex:none;padding:0;overflow:hidden}
+.round{width:48px;height:48px;align-self:center;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);flex:none;padding:0;overflow:hidden}
 .round img{width:100%;height:100%;object-fit:cover}
 #chips{display:flex;gap:8px;overflow-x:auto;pointer-events:auto;padding:2px 12px 8px;margin:0 -12px;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
@@ -312,10 +314,9 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 <div id="top">
   <div id="bar">
     <div class="search">
-      <button class="mapsw" onclick="showMaps()"><span class="mi2" id="mapEmoji"></span><b id="mapName"></b><span class="cv" data-icon="down"></span></button>
-      <span class="vdiv"></span>
-      <button class="sbtn" onclick="showAdd()"><span data-icon="search"></span><span class="ph" data-i="searchShort"></span></button>
+      <button class="mapsw" onclick="showMaps()"><span class="mi2" id="mapEmoji"></span><span class="mt"><b id="mapName"></b><small id="mapSub"></small></span><span class="cv" data-icon="down"></span></button>
     </div>
+    <button class="round" id="qbtn" onclick="showAdd()" data-icon="search" aria-label="search"></button>
     <button class="round" id="acct" onclick="showSettings()" aria-label="settings"></button>
   </div>
   <div id="chips"></div>
@@ -339,7 +340,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
-    app:'地圖筆記', searchPh:'搜尋店名、地址或貼上連結', list:'清單', all:'全部',
+    app:'地圖筆記', searchPh:'搜尋已存的地點或新店家', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
@@ -386,7 +387,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
-    app:'地图笔记', searchPh:'搜索店名、地址或粘贴链接', list:'列表', all:'全部',
+    app:'地图笔记', searchPh:'搜索已存的地点或新店家', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
@@ -433,7 +434,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
-    app:'Map Notes', searchPh:'Search a place or paste a link', list:'List', all:'All',
+    app:'Map Notes', searchPh:'Search saved or new places', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
@@ -857,7 +858,7 @@ const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat,
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -904,6 +905,7 @@ function render() {
   document.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild) el.innerHTML = ic(el.dataset.icon); });
   $('#mapEmoji').textContent = m.meta.emoji || '🗺️';
   $('#mapName').textContent = mapName(m);
+  $('#mapSub').textContent = `${t('places', live(m).length)} · ${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}`;
   $('#acct').innerHTML = CL.user?.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
   for (const id of F.tags) if (!tagOf(id)) F.tags.delete(id);
 
@@ -1084,13 +1086,33 @@ async function reverse(id) {
 }
 
 function showAdd() {
-  sheet(t('addTitle'), `
+  sheet(t('searchTitle'), `
     <div class="qsticky"><div class="inwrap">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div></div>
+    <div id="mine"></div>
     <div id="results"></div>
     <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="addAtMe()">${ic('locate')}${t('addHere')}</button></div>
     <p class="hint" style="text-align:center">${t('longPress')}</p>`);
-  let tm; $('#q').oninput = e => { clearTimeout(tm); tm = setTimeout(() => search(e.target.value.trim()), 350); };
+  let tm; $('#q').oninput = e => { const q = e.target.value.trim(); searchMine(q); clearTimeout(tm); tm = setTimeout(() => search(q), 350); };
   setTimeout(() => $('#q')?.focus(), 350);
+}
+// Saved places matching the text (name, note, address, tag names): this map first, then the others.
+function searchMine(q) {
+  const out = $('#mine'); if (!out) return;
+  if (!q || /^https?:\/\//i.test(q)) return out.innerHTML = '';
+  const k = q.toLowerCase(), from = origin().pt;
+  const hit = (p, m) => [p.name, p.note, p.addr, ...(p.tags || []).map(id => { const c = m.tags.find(x => x.id === id); return c ? tagName(c) : ''; })]
+    .join(' ').toLowerCase().includes(k);
+  const row = (p, m) => { const c = m.tags.find(x => (p.tags || []).includes(x.id)) || NOTAG();
+    return `<div class="item" onclick="openPlaceIn('${m.meta.id}','${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${m === M() ? '' : esc((m.meta.emoji || '') + ' ' + mapName(m)) + ' · '}${esc(p.addr || tagName(c))}</small></div><span class="d">${fmtDist(dist(from, p))}</span></div>`; };
+  const cur = M(), mine = live(cur).filter(p => hit(p, cur)).sort((a, b) => dist(from, a) - dist(from, b)).slice(0, 10);
+  const other = Object.values(DB.maps).filter(m => m !== cur).flatMap(m => live(m).filter(p => hit(p, m)).map(p => ({p, m}))).slice(0, 6);
+  out.innerHTML = (mine.length ? `<div class="sec" style="margin-top:12px">${esc((cur.meta.emoji || '') + ' ' + t('secMine'))}</div>${mine.map(p => row(p, cur)).join('')}` : '')
+    + (other.length ? `<div class="sec">${t('secOther')}</div>${other.map(x => row(x.p, x.m)).join('')}` : '');
+}
+function openPlaceIn(mapId, id) {
+  if (DB.cur !== mapId && DB.maps[mapId]) { DB.cur = mapId; F.tags.clear(); persist(); }
+  if (!visible().some(p => p.id === id)) { F.tags.clear(); F.status = 'all'; }   // make sure its pin is shown
+  render(); showPlace(id);
 }
 async function search(q) {
   const out = $('#results'); if (!out) return;
@@ -1110,8 +1132,9 @@ async function search(q) {
       return {name: a.name || q, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
               addr: [a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')};
     }).filter(x => { const k = x.name + '|' + x.addr; return !seen.has(k) && seen.add(k); }).slice(0, 8);
-    out.innerHTML = search.items.map((x, i) => `<div class="item" onclick="editForm({...search.items[${i}]})"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
-      || `<p class="hint">${t('notFound')}</p>`;
+    out.innerHTML = search.items.length
+      ? `<div class="sec">${t('secNew')}</div>` + search.items.map((x, i) => `<div class="item" onclick="editForm({...search.items[${i}]})"><div class="dot plain">${ic('plus')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
+      : $('#mine')?.innerHTML ? '' : `<p class="hint">${t('notFound')}</p>`;
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
 }
 function parseG(u) {
