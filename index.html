@@ -6,9 +6,28 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="地图笔记">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
+<!-- iOS launch screens (shown while the home-screen app starts) -->
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-2048x2732.png">
+<link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1668x2388.png">
+<link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1640x2360.png">
+<link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-1536x2048.png">
 <title>Map Notes</title>
 <script>
 (function(){
@@ -238,11 +257,31 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .homemk svg{width:18px;height:18px}
 .me{width:18px;height:18px;border-radius:50%;background:#2a7cff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,124,255,.2)}
+#splash{position:fixed;inset:0;z-index:5000;background:radial-gradient(120% 80% at 50% 38%,#ff7a52 0%,#ff5a36 55%,#f0472a 100%);color:#fff;overflow:hidden;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .rings{position:absolute;left:50%;top:42%}
+#splash .rings i{position:absolute;left:0;top:0;border:1.5px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%);animation:sp-pulse 2.4s ease-in-out infinite}
+#splash .rings i:nth-child(2){animation-delay:.2s}#splash .rings i:nth-child(3){animation-delay:.4s}#splash .rings i:nth-child(4){animation-delay:.6s}
+@keyframes sp-pulse{50%{border-color:rgba(255,255,255,.24)}}
+#splash .c{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+#splash .logo{width:104px;height:104px;border-radius:30px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px rgba(120,20,0,.28)}
+#splash .tt{margin-top:26px;font-size:30px;font-weight:800;letter-spacing:.06em}
+#splash .ss{margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
+#splash .bb{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:14px;letter-spacing:.3em;opacity:.8;font-weight:600}
 #toast{position:fixed;z-index:1200;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translate(-50%,-10px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="rings"><i style="width:220px;height:220px"></i><i style="width:340px;height:340px"></i><i style="width:470px;height:470px"></i><i style="width:620px;height:620px"></i></div>
+  <div class="c"><div class="logo"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#ff5a36" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="#ff5a36" fill-opacity=".12"/><circle cx="12" cy="10" r="2.6" fill="#ff5a36"/></svg></div>
+    <div class="tt" id="sp-t">地图笔记</div><div class="ss">Map Notes</div></div>
+  <div class="bb" id="sp-b">收藏 · 分享 · 出发</div>
+</div>
+<script>(function(){var l;try{l=localStorage.getItem('mapnote.lang')}catch(e){}if(!l){var n=(navigator.language||'').toLowerCase();l=n.indexOf('zh')===0?(/cn|sg|hans/.test(n)?'zh-CN':'zh-TW'):'en'}
+var T={'zh-TW':['地圖筆記','收藏 · 分享 · 出發'],'zh-CN':['地图笔记','收藏 · 分享 · 出发'],en:['Map Notes','SAVE · SHARE · GO']}[l]||['地图笔记','收藏 · 分享 · 出发'];
+document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b').textContent=T[1];if(l==='en')document.querySelector('#splash .ss').style.display='none';})();</script>
 <div id="map"></div>
 <div id="top">
   <div id="bar">
@@ -686,7 +725,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '10';
+const APP_VERSION = '11';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -1274,6 +1313,13 @@ async function checkHash() {
 }
 
 render(); fitMap(); checkHash(); initCloud();
+// fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.6s
+(() => {
+  const t0 = performance.now();
+  const hide = () => { const sp = $('#splash'); if (!sp || sp.classList.contains('out')) return;
+    setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 600 - (performance.now() - t0))); };
+  tileLayer.once('load', hide); setTimeout(hide, 2500);
+})();
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
