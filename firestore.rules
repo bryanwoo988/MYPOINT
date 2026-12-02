@@ -4,6 +4,11 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isMember(data) { return signedIn() && request.auth.uid in data.members; }
 
+    // personal settings (frequent places, travel mode): only you can read or write your own
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
     // short invite codes → map id. Anyone signed in may look up one code (no listing).
     match /codes/{code} {
       allow get: if signedIn();
