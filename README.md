@@ -28,7 +28,7 @@
    ```bash
    npm install -g firebase-tools
    firebase login
-   firebase use --add          # 选刚才的项目
+   firebase use mypoint-c315e
    firebase deploy             # 会同时发布网站和安全规则
    ```
    完成后网址是 `https://<项目ID>.web.app`。
