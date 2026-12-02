@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <style>html:not(.ready),html:not(.ready) body{background:#ff5a36!important}</style>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -62,6 +62,8 @@ html.dark{color-scheme:dark;
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--map-bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
+button,a,.item,.chip{touch-action:manipulation}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #map{position:fixed;inset:0;background:var(--map-bg)}
 .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
@@ -111,6 +113,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 #scrim.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:84vh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:8px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
 #sheet.open{transform:none}
+#sheet.compact{max-height:56vh}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
@@ -125,7 +128,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 .hint{color:var(--ink-3);font-size:13px;line-height:1.5;margin:8px 0}
 .field{display:block;margin:0 0 14px}
 .field>span{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
-input[type=text],input:not([type]),textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid transparent;border-radius:14px;background:var(--surface-2);color:var(--ink);outline:none;transition:border-color .15s,background .15s}
+input[type=text],input[type=search],input:not([type]),textarea{-webkit-appearance:none;appearance:none;width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid transparent;border-radius:14px;background:var(--surface-2);color:var(--ink);outline:none;transition:border-color .15s,background .15s}
 input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
 .inwrap{position:relative}
@@ -321,7 +324,7 @@ const L10N = {
     app:'地圖筆記', searchPh:'搜尋店名、地址，或貼上 Google 地圖連結', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
-    dragHint:'可拖曳地圖上的標記微調位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
+    dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
     want:'想去', been:'去過', rating:'我的評分', fromHome:d=>`離家 <b>${d}</b>`, noHome:'設定家的位置即可顯示距離',
     info:'評價·營業', directions:'Google 導航', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
     addHere:'在地圖中心新增', longPress:'小技巧：長按地圖任一處也能直接新增', useLink:'使用這個 Google 地圖連結',
@@ -360,7 +363,7 @@ const L10N = {
     app:'地图笔记', searchPh:'搜索店名、地址，或粘贴 Google 地图链接', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
-    dragHint:'可拖动地图上的标记微调位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
+    dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
     want:'想去', been:'去过', rating:'我的评分', fromHome:d=>`离家 <b>${d}</b>`, noHome:'设置家的位置即可显示距离',
     info:'评价·营业', directions:'Google 导航', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
     addHere:'在地图中心添加', longPress:'小技巧：长按地图任意位置也能直接添加', useLink:'使用这个 Google 地图链接',
@@ -399,7 +402,7 @@ const L10N = {
     app:'Map Notes', searchPh:'Search a place or paste a Google Maps link', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
-    dragHint:'Drag the pin on the map to fine-tune', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
+    dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
     want:'Want to go', been:'Been there', rating:'My rating', fromHome:d=>`<b>${d}</b> from home`, noHome:'Set your home to see distances',
     info:'Reviews & hours', directions:'Directions', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
     addHere:'Add at map center', longPress:'Tip: long-press anywhere on the map to add a place', useLink:'Use this Google Maps link',
@@ -798,7 +801,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '14';
+const APP_VERSION = '15';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const STYLES = {
@@ -873,13 +876,22 @@ const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : ''
 
 /* ================= sheet ================= */
 let openView = null;
-function sheet(title, body, view = null) {
+function sheet(title, body, view = null, opts = {}) {
   openView = view;
+  $('#sheet').classList.toggle('compact', !!opts.compact);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
     (title ? `<div class="sh-h"><h3>${title}</h3><button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
            : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body;
   const sh = $('#sheet'); if (!sh.classList.contains('open')) sh.scrollTop = 0;
-  sh.classList.add('open'); $('#scrim').classList.add('on');
+  sh.classList.add('open'); $('#scrim').classList.toggle('on', !opts.noScrim);
+}
+// Move the map so a point sits in the part of the screen the sheet doesn't cover.
+function focusOn(ll, zoom = map.getZoom()) {
+  const sh = $('#sheet'), wide = innerWidth >= 760;
+  const h = sh.classList.contains('open') && !wide ? Math.min(sh.scrollHeight, sh.offsetHeight) : 0;
+  const top = 120, targetY = top + Math.max(60, innerHeight - h - top) / 2;
+  const pt = map.project(L.latLng(ll), zoom).add([0, innerHeight / 2 - targetY]);
+  map.setView(map.unproject(pt, zoom), zoom);
 }
 function closeSheet() {
   openView = null;
@@ -903,7 +915,6 @@ function showPlace(id, pan = true) {
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   if (selId !== id) { selId = id; render(); }
-  if (pan) map.panTo([p.lat, p.lng]);
   const tags = (p.tags || []).map(tagOf).filter(Boolean);
   sheet('', `<div style="--c:${c.color}">
     <div class="ph"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
@@ -926,6 +937,7 @@ function showPlace(id, pan = true) {
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, () => showPlace(id, false));
+  if (pan) focusOn([p.lat, p.lng]);
   const o = origin();
   if (o.kind !== 'center') {
     const el = $('#drv'); el.style.display = ''; el.innerHTML = `${ic('car')}${t('driveCalc')}`;
@@ -945,7 +957,7 @@ function editForm(p) {
   if (draft) draft.remove();
   draft = L.marker([p.lat, p.lng], {draggable: true, icon: pinIcon(mainTag(FORM)), zIndexOffset: 1000}).addTo(map)
     .on('dragend', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; $('#f-ll').textContent = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`; });
-  map.setView([p.lat, p.lng], Math.max(map.getZoom(), 16));
+  document.activeElement?.blur();   // close the search keyboard
   sheet(t(p.id ? 'editTitle' : 'addTitle'), `
     <label class="field"><span>${t('name')}</span><input id="f-name" value="${esc(p.name)}" placeholder="${esc(t('namePh'))}"></label>
     <div class="coord">${ic('target')}<span id="f-ll">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span> · ${t('dragHint')}</div>
@@ -956,7 +968,9 @@ function editForm(p) {
     </div>
     <label class="field"><span>${t('note')}</span><textarea id="f-note" placeholder="${esc(t('notePh'))}">${esc(p.note)}</textarea></label>
     <label class="field"><span>${t('gurl')}</span><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…"><div class="hint">${t('gurlHint')}</div></label>
-    <div class="row2"><button class="btn" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`);
+    <div class="row2"><button class="btn" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`, null, {compact: true, noScrim: true});
+  // only zoom in when the map is too far out to place a pin precisely
+  focusOn([p.lat, p.lng], map.getZoom() < 14 ? 16 : map.getZoom());
   const paintTags = () => {
     $('#f-tags').innerHTML = M().tags.map(c => `<button type="button" data-id="${c.id}" style="--c:${c.color}" class="${FORM.tags.includes(c.id) ? 'on' : ''}"><span class="e">${c.emoji}</span>${esc(tagName(c))}</button>`).join('')
       + `<button type="button" class="add" data-new="1">＋ ${t('newTag')}</button>`;
@@ -1045,7 +1059,13 @@ function fromLink(u) {
   if (!g.coords) toast(t('shortLink'));
   editForm({name: g.name, lat: c.lat, lng: c.lng, gurl: u});
 }
-map.on('contextmenu', e => editForm({lat: e.latlng.lat, lng: e.latlng.lng, name: ''}));
+map.on('contextmenu', e => { if (!draft) editForm({lat: e.latlng.lat, lng: e.latlng.lng, name: ''}); });
+// while adding/editing, tapping the map moves the pin there
+map.on('click', e => {
+  if (!draft || !FORM) return;
+  draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng;
+  const el = $('#f-ll'); if (el) el.textContent = `${FORM.lat.toFixed(5)}, ${FORM.lng.toFixed(5)}`;
+});
 
 /* ================= distance origin & driving ================= */
 const meLL = () => meMarker ? (({lat, lng}) => ({lat, lng}))(meMarker.getLatLng()) : null;
