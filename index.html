@@ -858,7 +858,7 @@ const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat,
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '23';
+const APP_VERSION = '24';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -990,9 +990,7 @@ function showPlace(id, pan = true) {
       <div class="stars">${[1,2,3,4,5].map(i => `<button class="${i <= p.rating ? 'on' : ''}" onclick="quick('${p.id}','rating',${i === p.rating ? 0 : i})" aria-label="${i}">★</button>`).join('')}</div>
     </div>
     <div class="pills">
-      ${meLL() ? `<span class="pill">${ic('locate')}${t('fromMe', fmtDist(dist(meLL(), p)))}</span>` : ''}
-      ${DB.home ? `<span class="pill">${ic('home')}${t('fromHome', fmtDist(dist(DB.home, p)))}</span>` : meLL() ? '' : `<button class="pill" onclick="showHome()">${ic('home')}${t('noHome')}</button>`}
-      ${meLL() || DB.home ? `<span class="pill" id="drv" style="display:none"></span>` : ''}</div>
+      ${meLL() || DB.home ? `<span class="pill" id="drv" style="display:none"></span>` : `<button class="pill" onclick="showHome()">${ic('home')}${t('noHome')}</button>`}</div>
     <div class="acts">
       <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}"><span class="ai brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" fill="#FBBC04" stroke="#F29900" stroke-width="1" stroke-linejoin="round"/></svg></span>${t('info')}</a>
       <a class="act gm" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
