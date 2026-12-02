@@ -3,13 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff5a36">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Map Notes</title>
+<script>
+(function(){
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  function apply(){
+    var m = 'auto'; try { m = localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) {}
+    var d = m === 'dark' || (m === 'auto' && mq.matches);
+    document.documentElement.classList.toggle('dark', d);
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = d ? '#1e1d22' : '#ffffff';
+  }
+  window.applyTheme = apply; apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -21,10 +34,11 @@
   --shadow-sm:0 2px 10px rgba(20,16,30,.10); --map-bg:#eceae6;
   --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang SC","Noto Sans TC","Noto Sans SC",sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{
+html{color-scheme:light}
+html.dark{color-scheme:dark;
   --accent-soft:#3a2019; --surface:#1e1d22; --surface-2:#2a2930; --ink:#f3f1f5; --ink-2:#b9b6c0; --ink-3:#7d7a85;
   --line:rgba(255,255,255,.08); --shadow:0 8px 28px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.4); --map-bg:#1a1a1d;
-}}
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--map-bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -33,7 +47,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .leaflet-control-attribution{font-size:9px;background:transparent!important;color:var(--ink-3)}
 .leaflet-control-attribution a{color:inherit}
 .leaflet-tile-pane{filter:saturate(.85) contrast(.97)}
-@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}}
+html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
 
 /* ---- top ---- */
 #top{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
@@ -159,7 +173,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .item .more{border:0;background:none;color:var(--ink-3);padding:8px}
 .bdg{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--surface-2);color:var(--ink-2)}
 .bdg.cl{background:#e6efff;color:#2f6fe4}
-@media (prefers-color-scheme:dark){.bdg.cl{background:#1c2a44;color:#8db4ff}}
+html.dark .seg button.on{background:#45434d}
+html.dark .bdg.cl{background:#1c2a44;color:#8db4ff}
 .empty{text-align:center;padding:30px 10px;color:var(--ink-3)}
 .empty .big{font-size:44px;margin-bottom:8px}
 
@@ -190,6 +205,7 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .mk .ok{position:absolute;right:-1px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--good);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;border:2px solid #fff;font-weight:800}
 .mk em{display:none;position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-family:var(--font);font-weight:700;font-size:12px;color:#222;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 #map.labels .mk em{display:block}
+html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
 .mk.sel .pin{transform:rotate(-45deg) scale(1.2)}
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .homemk svg{width:18px;height:18px}
@@ -257,7 +273,7 @@ const L10N = {
     takeoutHint:'「匯入檔案」支援本 App 的備份檔，以及 Google Takeout 匯出的 Saved Places.json（會匯入目前地圖）。',
     copied:'連結已複製', copyPrompt:'複製這個連結：', imported:(n,s)=>`已匯入 ${n} 個地點`+(s?`，${s} 個沒有座標已略過`:''),
     badFile:'檔案格式不正確', sharedImport:(n,m)=>`朋友分享了「${m}」（${n} 個地點），要加入為你的新地圖嗎？`, badLink:'連結無法讀取',
-    language:'語言', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
+    language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
@@ -290,7 +306,7 @@ const L10N = {
     takeoutHint:'「导入文件」支持本 App 的备份文件，以及 Google Takeout 导出的 Saved Places.json（会导入当前地图）。',
     copied:'链接已复制', copyPrompt:'复制这个链接：', imported:(n,s)=>`已导入 ${n} 个地点`+(s?`，${s} 个没有坐标已跳过`:''),
     badFile:'文件格式不正确', sharedImport:(n,m)=>`朋友分享了「${m}」（${n} 个地点），要添加为你的新地图吗？`, badLink:'链接无法读取',
-    language:'语言', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
+    language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
@@ -323,7 +339,7 @@ const L10N = {
     takeoutHint:'“Import file” accepts this app’s backups and Saved Places.json from Google Takeout (imported into the current map).',
     copied:'Link copied', copyPrompt:'Copy this link:', imported:(n,s)=>`Imported ${n} places`+(s?` (${s} without coordinates skipped)`:''),
     badFile:'Unrecognized file', sharedImport:(n,m)=>`A friend shared “${m}” (${n} places). Add it as a new map?`, badLink:'Couldn’t read the link',
-    language:'Language', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
+    language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
 };
@@ -864,6 +880,8 @@ function showSettings() {
       : `<button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button><p class="hint">${t('signInDesc')}</p>`}` : ''}
     <div class="sec" ${CL.on ? '' : 'style="margin-top:0"'}>${t('language')}</div>
     <div class="seg">${LANGS.map(([k, l]) => `<button class="${k === lang ? 'on' : ''}" onclick="setLang('${k}')">${l}</button>`).join('')}</div>
+    <div class="sec">${t('theme')}</div>
+    <div class="seg">${[['auto', ''], ['light', '☀︎ '], ['dark', '☾ ']].map(([k, sym]) => `<button class="${k === themeMode() ? 'on' : ''}" onclick="setTheme('${k}')">${sym}${t('theme' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
     <div class="sec">${esc(m.meta.emoji)} ${esc(mapName(m))}</div>
     <div class="menu">
       <button onclick="showTags()"><span class="mi">${ic('tag')}</span><span class="lbl">${t('tags')}</span><span class="val">${m.tags.length}</span><span class="chev">${ic('chev')}</span></button>
@@ -876,6 +894,8 @@ function showSettings() {
     </div>
     ${CL.on ? '' : `<p class="hint">${t('cloudOff')}</p>`}`, () => showSettings());
 }
+const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) { return 'auto'; } };
+function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
 function setLang(l) { lang = l; try { localStorage.setItem('mapnote.lang', l); } catch (e) {} render(); showSettings(); }
 
 function showHome() {
