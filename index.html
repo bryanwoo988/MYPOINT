@@ -339,13 +339,13 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
-    app:'地圖筆記', searchPh:'搜尋店名、地址，或貼上 Google 地圖連結', list:'清單', all:'全部',
+    app:'地圖筆記', searchPh:'搜尋店名、地址或貼上連結', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
     want:'想去', been:'去過', rating:'我的評分', fromHome:d=>`離家 <b>${d}</b>`, noHome:'設定家的位置即可顯示距離',
     info:'評價·營業', directions:'Google Maps', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
-    addHere:'在地圖中心新增', longPress:'小技巧：長按地圖任一處也能直接新增', useLink:'使用這個 Google 地圖連結',
+    addHere:'在我目前的位置新增', homeSearchPh:'輸入地址、社區或大樓名稱', homeNow:'目前：', homeLinkUse:'使用這個連結的位置', locating:'正在取得你的位置…', longPress:'小技巧：長按地圖任一處也能直接新增', useLink:'使用這個 Google 地圖連結',
     notFound:'找不到結果。試試貼上 Google 地圖連結，或在地圖中心新增。', searchFail:'搜尋失敗，請確認網路連線',
     shortLink:'短網址讀不到座標，請把標記拖到正確位置', filterPh:'篩選名稱或備註',
     sortDist:'距離', sortNew:'最新', sortRating:'評分',
@@ -386,13 +386,13 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
-    app:'地图笔记', searchPh:'搜索店名、地址，或粘贴 Google 地图链接', list:'列表', all:'全部',
+    app:'地图笔记', searchPh:'搜索店名、地址或粘贴链接', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
     want:'想去', been:'去过', rating:'我的评分', fromHome:d=>`离家 <b>${d}</b>`, noHome:'设置家的位置即可显示距离',
     info:'评价·营业', directions:'Google Maps', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
-    addHere:'在地图中心添加', longPress:'小技巧：长按地图任意位置也能直接添加', useLink:'使用这个 Google 地图链接',
+    addHere:'在我当前的位置添加', homeSearchPh:'输入地址、小区或大楼名称', homeNow:'目前：', homeLinkUse:'使用这个链接的位置', locating:'正在获取你的位置…', longPress:'小技巧：长按地图任意位置也能直接添加', useLink:'使用这个 Google 地图链接',
     notFound:'没有找到结果。试试粘贴 Google 地图链接，或在地图中心添加。', searchFail:'搜索失败，请检查网络',
     shortLink:'短链接读不到坐标，请把标记拖到正确位置', filterPh:'筛选名称或备注',
     sortDist:'距离', sortNew:'最新', sortRating:'评分',
@@ -433,13 +433,13 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
-    app:'Map Notes', searchPh:'Search a place or paste a Google Maps link', list:'List', all:'All',
+    app:'Map Notes', searchPh:'Search a place or paste a link', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
     want:'Want to go', been:'Been there', rating:'My rating', fromHome:d=>`<b>${d}</b> from home`, noHome:'Set your home to see distances',
     info:'Reviews', directions:'Google Maps', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
-    addHere:'Add at map center', longPress:'Tip: long-press anywhere on the map to add a place', useLink:'Use this Google Maps link',
+    addHere:'Add at my location', homeSearchPh:'Type your address, area or building', homeNow:'Now: ', homeLinkUse:'Use this link’s location', locating:'Finding your location…', longPress:'Tip: long-press anywhere on the map to add a place', useLink:'Use this Google Maps link',
     notFound:'No results. Try pasting a Google Maps link or adding at the map center.', searchFail:'Search failed — check your connection',
     shortLink:'Short links have no coordinates — drag the pin to the right spot', filterPh:'Filter by name or note',
     sortDist:'Distance', sortNew:'Newest', sortRating:'Rating',
@@ -852,7 +852,7 @@ function createMap(name, emoji, cloud, tags, places) {
 
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '20';
+const APP_VERSION = '21';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -1082,7 +1082,7 @@ function showAdd() {
   sheet(t('addTitle'), `
     <div class="qsticky"><div class="inwrap">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div></div>
     <div id="results"></div>
-    <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="const c=map.getCenter();editForm({lat:c.lat,lng:c.lng,name:''})">${ic('target')}${t('addHere')}</button></div>
+    <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="addAtMe()">${ic('locate')}${t('addHere')}</button></div>
     <p class="hint" style="text-align:center">${t('longPress')}</p>`);
   let tm; $('#q').oninput = e => { clearTimeout(tm); tm = setTimeout(() => search(e.target.value.trim()), 350); };
   setTimeout(() => $('#q')?.focus(), 350);
@@ -1371,16 +1371,53 @@ const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 
 function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
 function setLang(l) { lang = l; try { localStorage.setItem('mapnote.lang', l); } catch (e) {} render(); showSettings(); }
 
-function showHome() {
-  sheet(t('home'), `<p class="hint" style="margin-top:0">${t('homeDesc')}</p>
-    <div class="row2"><button class="btn primary" onclick="setHome('gps')">${ic('locate')}${t('useGps')}</button></div>
-    <div class="row2"><button class="btn" onclick="setHome('center')">${ic('target')}${t('useCenter')}</button></div>
-    ${DB.home ? `<div class="row2"><button class="btn" onclick="map.setView([DB.home.lat,DB.home.lng],16);closeSheet()">${ic('home')}${t('goHome')}</button><button class="btn danger" onclick="DB.home=null;persist();render();showSettings()">${t('clear')}</button></div>` : ''}`);
+// current GPS position (uses the one we already have if it's fresh)
+function hereNow(ok) {
+  const me = meLL(); if (me) return ok(me);
+  toast(t('locating'));
+  navigator.geolocation.getCurrentPosition(p => { const ll = {lat: p.coords.latitude, lng: p.coords.longitude}; ok(ll); locate(false, true); },
+    () => toast(t('noGps')), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
 }
-function setHome(how) {
-  const done = (lat, lng) => { DB.home = {lat, lng}; persist(); render(); toast(t('homeSet')); closeSheet(); };
-  if (how === 'center') { const c = map.getCenter(); return done(c.lat, c.lng); }
-  navigator.geolocation.getCurrentPosition(p => done(p.coords.latitude, p.coords.longitude), () => toast(t('noGps')));
+function addAtMe() { hereNow(ll => editForm({lat: ll.lat, lng: ll.lng, name: ''})); }
+async function findPlaces(q) {   // Photon search near you / the map
+  const c = origin().pt;
+  const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=10`)).json();
+  const seen = new Set();
+  return r.features.map(f => { const a = f.properties;
+    return {name: a.name || [a.street, a.housenumber].filter(Boolean).join(' ') || q, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
+            addr: [a.postcode, a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')}; })
+    .filter(x => { const k = x.name + '|' + x.addr; return !seen.has(k) && seen.add(k); }).slice(0, 8);
+}
+function showHome() {
+  const h = DB.home;
+  sheet(t('home'), `<p class="hint" style="margin-top:0">${t('homeDesc')}</p>
+    ${h?.label ? `<div class="pill" style="margin-bottom:10px">${ic('home')}${t('homeNow')}<b>${esc(h.label)}</b></div>` : ''}
+    <div class="qsticky"><div class="inwrap">${ic('search')}<input id="hq" type="search" enterkeyhint="search" placeholder="${esc(t('homeSearchPh'))}" autocomplete="off"></div></div>
+    <div id="hres"></div>
+    <div class="row2"><button class="btn primary" onclick="setHome('gps')">${ic('locate')}${t('useGps')}</button></div>
+    ${DB.home ? `<div class="row2"><button class="btn" onclick="map.setView([DB.home.lat,DB.home.lng],16);closeSheet()">${ic('home')}${t('goHome')}</button><button class="btn danger" onclick="DB.home=null;persist();render();showSettings()">${t('clear')}</button></div>` : ''}`);
+  let tm; $('#hq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => homeSearch(e.target.value.trim()), 350); };
+}
+function setHome(how) { hereNow(ll => setHomeAt(ll.lat, ll.lng, '')); }
+function setHomeAt(lat, lng, label) {
+  DB.home = {lat, lng, label: String(label || '').slice(0, 120)}; persist(); render();
+  closeSheet(); map.setView([lat, lng], 16); toast(t('homeSet'));
+}
+async function homeSearch(q) {
+  const out = $('#hres'); if (!out) return;
+  if (/^https?:\/\//i.test(q)) {
+    const g = parseG(q);
+    out.innerHTML = g.coords ? `<div class="item" onclick="setHomeAt(${g.coords.lat},${g.coords.lng},'')"><div class="dot plain">${ic('link')}</div><div class="t"><b>${t('homeLinkUse')}</b><small>${esc(q)}</small></div></div>`
+      : `<p class="hint">${t('shortLink')}</p>`;
+    return;
+  }
+  if (q.length < 2) return out.innerHTML = '';
+  try {
+    const items = await findPlaces(q); if ($('#hq')?.value.trim() !== q) return;
+    homeSearch.items = items;
+    out.innerHTML = items.map((x, i) => `<div class="item" onclick="const x=homeSearch.items[${i}];setHomeAt(x.lat,x.lng,x.addr||x.name)"><div class="dot plain">${ic('home')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div></div>`).join('')
+      || `<p class="hint">${t('notFound')}</p>`;
+  } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
 }
 function locate(recenter = true, quiet = false) {
   navigator.geolocation.getCurrentPosition(p => {
