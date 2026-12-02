@@ -851,8 +851,13 @@ function createMap(name, emoji, cloud, tags, places) {
 }
 
 /* ================= map ================= */
-const map = L.map('map', {zoomControl: false}).setView(DB.home ? [DB.home.lat, DB.home.lng] : [25.0418, 121.5438], 14);
-const APP_VERSION = '21';
+// Start where you were last time (then jump to your current location once GPS answers); first run: home, else Kuala Lumpur.
+const lastView = (() => { try { const v = JSON.parse(localStorage.getItem('mapnote.view')); return v && isFinite(v.lat) && isFinite(v.lng) ? v : null; } catch (e) { return null; } })();
+const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat, lastView.lng] : DB.home ? [DB.home.lat, DB.home.lng] : [3.139, 101.6869], lastView?.z || 14);
+map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
+let userMovedMap = false;
+map.once('dragstart', () => { userMovedMap = true; });
+const APP_VERSION = '22';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -1419,17 +1424,28 @@ async function homeSearch(q) {
       || `<p class="hint">${t('notFound')}</p>`;
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
 }
+function showMe(ll) {
+  if (meMarker) meMarker.setLatLng(ll);
+  else meMarker = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18]}), interactive: false, zIndexOffset: 300}).addTo(map);
+}
 function locate(recenter = true, quiet = false) {
   navigator.geolocation.getCurrentPosition(p => {
     const ll = [p.coords.latitude, p.coords.longitude];
-    if (meMarker) meMarker.remove();
-    meMarker = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18]}), interactive: false}).addTo(map);
+    showMe(ll);
     if (recenter) map.setView(ll, 16);
     refreshSheet();
   }, () => quiet || toast(t('noGps')), {enableHighAccuracy: true, maximumAge: 60000, timeout: 15000});
 }
-// if location permission was already granted, quietly find "me" so distances are from where you are
-navigator.permissions?.query({name: 'geolocation'}).then(r => { if (r.state === 'granted') locate(false, true); }).catch(() => {});
+// On launch: center on where you are now (unless you've already started moving the map or opened a place).
+function locateOnLaunch() {
+  if (!navigator.geolocation || pendingJoin() || location.hash) return locate(false, true);
+  navigator.geolocation.getCurrentPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    showMe(ll);
+    if (!userMovedMap && !draft && !selId && !$('#sheet').classList.contains('open')) map.setView(ll, Math.max(map.getZoom(), 15));
+    refreshSheet();
+  }, () => {}, {enableHighAccuracy: true, maximumAge: 30000, timeout: 12000});
+}
 
 function showTags() {
   const m = M();
@@ -1724,7 +1740,7 @@ async function checkHash() {
   else if (j) setTimeout(() => { if (CL.on && !CL.user && pendingJoin()) showSignInPrompt(); }, 1500);
 }
 
-render(); fitMap(); checkHash(); initCloud();
+render(); checkHash(); initCloud(); locateOnLaunch();
 // fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.6s
 (() => {
   const t0 = performance.now();
