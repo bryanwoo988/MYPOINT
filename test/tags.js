@@ -82,5 +82,10 @@ await p.fill('#cl .catrow:nth-child(1) .nm','新名字');await p.press('#cl .cat
 const tt=await p.$eval('#toast',x=>x.textContent).catch(()=>'');
 ok('renaming shows "saved"',tt.includes('已保存'),tt);
 ok('… and the name is kept',await p.evaluate(()=>tagName(M().tags[0])==='新名字'));
+// a tag used only by places in the trash: plain "delete?" (nothing to move), and those places drop it too
+await p.evaluate(()=>{const m=M();m.tags.push({id:'tz',name:'垃圾',emoji:'🗑️',color:'#999'});saveTags();putPlaces([normP({id:'z',name:'Z',lat:3.1,lng:101.6,tags:['tz'],deleted:true,deletedAt:Date.now()})]);showTags();});await sleep(300);
+await p.click('#cl .catrow:last-child .del');await sleep(300);
+ok('tag used only in the trash: simple confirm, then gone from the trashed place too',asked.at(-1)==='删除「垃圾」标签？'&&await p.evaluate(()=>!M().tags.some(c=>c.id==='tz')&&!M().places.find(x=>x.id==='z').tags.length),asked.at(-1));
+ok('"syncing" ignores maps you no longer have',await p.evaluate(()=>{CL.pend={gone:true,mgone:true};const a=pending();CL.pend={};return a===false;}));
 ok('no page errors',!errs.length,errs);
 await b.close();console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);})();
