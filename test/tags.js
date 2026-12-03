@@ -15,8 +15,43 @@ ok('deleting an unused tag asks first',asked[0]===`删除「${unused}」标签�
 ok('… "cancel" keeps it',(await names()).join()===before.join());
 answer=true;await p.click('#cl .catrow:nth-child(2) .del');await sleep(300);
 ok('… "OK" deletes it',!(await names()).includes(unused));
+// a tag in use: offer to move its places to another tag first
+await p.evaluate(()=>{const m=M();putPlaces([normP({id:'b',name:'B',lat:3.1,lng:101.6,tags:['food','cafe']}),normP({id:'c',name:'C',lat:3.1,lng:101.6,tags:['cafe']})]);});
+await p.evaluate(()=>showTags());await sleep(200);
 await p.click('#cl .catrow:nth-child(1) .del');await sleep(300);
-ok('a tag in use says how many places use it',asked[2]&&asked[2].includes('有 1 个地点'),asked[2]);
+ok('deleting a tag in use opens "move them to…"',(await p.$eval('#sheet',x=>x.textContent)).includes('有 2 个地点使用这个标签'));
+answer=false;await p.click('#sheet .item:has-text("咖啡")');await sleep(200);
+ok('… picking a tag asks first; "cancel" changes nothing',asked.at(-1).includes('把 2 间从「美食」移到「咖啡」')&&await p.evaluate(()=>M().tags.some(c=>c.id==='food')));
+answer=true;await p.click('#sheet .item:has-text("咖啡")');await sleep(300);
+const mv=await p.evaluate(()=>({tags:M().tags.map(c=>c.id),a:M().places.find(x=>x.id==='a').tags,b:M().places.find(x=>x.id==='b').tags}));
+ok('… "OK" moves the places and deletes the tag',!mv.tags.includes('food')&&mv.a.join()==='cafe'&&mv.b.join()==='cafe',mv);
+ok('… and says so',(await p.$eval('#toast',x=>x.textContent)).includes('已把 2 间移到「咖啡」'));
+// "just delete" path
+await p.click('#cl .catrow:nth-child(1) .del');await sleep(300);
+await p.click('#sheet .btn.danger');await sleep(300);
+ok('"just delete" asks with the count, then places become uncategorized',asked.at(-1).includes('有 3 个地点')&&await p.evaluate(()=>M().places.every(p=>!p.tags.length)));
+await p.evaluate(()=>{const m=M();m.tags.push({id:'t1',name:'日本',emoji:'🍣',color:'#f00'},{id:'t2',name:'中餐',emoji:'🥢',color:'#0f0'});saveTags();
+  patchPlace('a',{tags:['t1']});patchPlace('b',{tags:['t1','t2']});patchPlace('c',{tags:[]});});
+// bulk: list → select → Tags
+await p.evaluate(()=>{closeSheet();showList();});await sleep(500);
+await p.click('#sheet .selbtn');await p.click('#ls .item:has-text("A")');await p.click('#ls .item:has-text("B")');await sleep(150);
+ok('list selection shows "Tags" next to "Share"',(await p.$eval('#selbar',x=>x.textContent)).includes('改标签'));
+await p.click('#selbar button:has-text("改标签")');await sleep(300);
+const st=await p.$$eval('#bt .item',xs=>xs.map(x=>x.textContent.trim()+':'+x.querySelector('.tck').className));
+ok('tag sheet shows ✓ for all / – for some',st.some(x=>x.includes('日本')&&x.endsWith(' on'))&&st.some(x=>x.includes('中餐')&&x.endsWith(' mix')),st);
+await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-bulk.png'});await p.click('#sheet .btn.soft');await sleep(300);await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-list.png'});
+ok('"cancel" goes back to the list with the ticks kept',(await p.$$eval('#ls .pick.on',x=>x.length))===2);
+await p.click('#selbar button:has-text("改标签")');await sleep(300);
+await p.click('#bt .item:has-text("日本")');await p.click('#bt .item:has-text("中餐")');await sleep(150);   // 日本 off, 中餐 mix→all
+answer=false;await p.click('#sheet .btn.primary');await sleep(200);
+ok('"Done" asks first, listing what changes',asked.at(-1).includes('这 2 间')&&asked.at(-1).includes('加上「中餐」')&&asked.at(-1).includes('拿掉「日本」'),asked.at(-1));
+ok('… "cancel" changes nothing',await p.evaluate(()=>M().places.find(x=>x.id==='a').tags.join()==='t1'));
+answer=true;await p.click('#sheet .btn.primary');await sleep(300);
+const bt=await p.evaluate(()=>['a','b','c'].map(id=>M().places.find(x=>x.id===id).tags.join()));
+ok('… "OK" moves both to 中餐; the unticked one is untouched',bt.join('|')==='t2|t2|',bt);
+ok('… back on the list with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('已更新 2 间')&&!!(await p.$('#ls')));
+await p.click('#toast button');await sleep(300);
+ok('undo puts the old tags back',(await p.evaluate(()=>['a','b'].map(id=>M().places.find(x=>x.id===id).tags.join()))).join('|')==='t1|t1,t2');
 await p.evaluate(()=>showTags());await sleep(300);
 await p.fill('#cl .catrow:nth-child(1) .nm','新名字');await p.press('#cl .catrow:nth-child(1) .nm','Enter');await p.click('#sheet .hint');await sleep(300);
 const tt=await p.$eval('#toast',x=>x.textContent).catch(()=>'');
