@@ -69,6 +69,7 @@ await p.screenshot({path:SHOT+'/n2.png'});
 await p.click('#selbar button');await sleep(800);
 const sh=await p.evaluate(()=>window.__shared&&window.__shared.text);
 ok('shared text: heading, names, Google rating, Google Maps links',sh&&sh.startsWith('SS2 附近，想去哪一间？')&&sh.includes('1. In One ⭐4.6')&&sh.includes('https://maps.google.com/?cid=1')&&sh.includes('2. Cafe In SS2')&&sh.includes('google.com/maps/search'),sh);
+const L1=sh.split('\n')[1]||'';ok('several places: the app link comes first (so WhatsApp shows the app card)',L1.startsWith('用「地图笔记」整理 👉 http://localhost:8766/')&&sh.indexOf('localhost:8766')<sh.indexOf('maps.google.com'),L1);
 ok('after sharing, selecting ends',!(await p.$('#sheet.selmode'))&&(await p.$eval('#sheet .selbtn',x=>x.textContent))==='选择');
 // search: select saved places, ticks kept across searches, Google results can't be ticked
 await p.evaluate(()=>{closeSheet();showAdd()});await sleep(300);await p.fill('#q','In ');await sleep(1200);
@@ -86,6 +87,10 @@ ok('search share: generic heading, both places',sh2.startsWith('想去哪一间�
 await p.evaluate(()=>{closeSheet();showList()});await sleep(600);
 await p.click('#sheet .selbtn');await sleep(200);await p.click('#ls .item:has-text("Far Away")');await sleep(150);
 ok('list: select + tick works',(await p.$eval('#selbar',x=>x.textContent)).includes('分享 1 间'));
+await p.click('#selbar button');await sleep(800);
+const sh3=await p.evaluate(()=>window.__shared.text);
+ok('one place: no app link (WhatsApp keeps the Google Maps card)',sh3.includes('Far Away')&&!sh3.includes('地图笔记')&&!sh3.includes('localhost'),sh3);
+await p.click('#sheet .selbtn');await sleep(200);await p.click('#ls .item:has-text("Far Away")');await sleep(150);
 await p.click('#sheet .selbtn');await sleep(150);
 ok('list: "Cancel" clears ticks and hides circles',!(await p.$('#sheet.selmode'))&&(await p.$$eval('#ls .pick.on',x=>x.length))===0);
 await p.click('#ls .item:has-text("Far Away")');await sleep(500);
