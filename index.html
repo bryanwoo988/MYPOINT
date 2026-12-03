@@ -916,7 +916,7 @@ const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat,
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '27';
+const APP_VERSION = '28';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -995,6 +995,26 @@ const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1
 // a looked-up (unconfirmed) location might be off, so send people to the real Google place instead
 const gNav = p => p.needsCheck && safeUrl(p.gurl) ? safeUrl(p.gurl) : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}${PREFS.mode === 'transit' ? '&travelmode=transit' : ''}`;
 const waze = p => p.needsCheck ? `https://waze.com/ul?q=${encodeURIComponent(p.name)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+// On iPhone, links from a home-screen app open in an in-app browser that never hands off to the
+// Google Maps / Waze apps, so open the apps with their own URL schemes; fall back to the web page
+// if the app isn't installed (we're still visible after 1.5 s).
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const gApp = web => 'comgooglemapsurl://' + String(web).replace(/^https?:\/\//, '');
+const gNavApp = p => p.needsCheck && safeUrl(p.gurl) ? gApp(safeUrl(p.gurl))
+  : `comgooglemaps://?daddr=${p.lat},${p.lng}&directionsmode=${PREFS.mode === 'transit' ? 'transit' : 'driving'}`;
+const gTransitApp = (from, p) => p.needsCheck ? gApp(gTransit(from, p)) : `comgooglemaps://?saddr=${from.lat},${from.lng}&daddr=${p.lat},${p.lng}&directionsmode=transit`;
+const wazeApp = p => p.needsCheck ? `waze://?q=${encodeURIComponent(p.name)}&navigate=yes` : `waze://?ll=${p.lat},${p.lng}&navigate=yes`;
+let goApp = url => { location.href = url; };   // (replaceable in tests)
+function openExt(ev) {
+  const a = ev.currentTarget, app = a.dataset.app;
+  if (!IOS || !app) return true;          // other phones/computers: the normal link works
+  ev.preventDefault();
+  let left = false; const hid = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', hid);
+  goApp(app);
+  setTimeout(() => { document.removeEventListener('visibilitychange', hid); if (!left && !document.hidden) window.open(a.href, '_blank'); }, 1500);
+  return false;
+}
 const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : '';
 
 /* ================= sheet ================= */
@@ -1049,16 +1069,16 @@ function showPlace(id, pan = true) {
     </div>
     ${startPoints().length ? `<div class="origin"><span class="olbl">${t('fromLbl')}</span>${originChips()}</div>
     <div class="pills">${PREFS.mode === 'transit'
-      ? `<a class="pill" target="_blank" rel="noopener" href="${gTransit(origin().pt, p)}">🚌 ${t('transitOpen')}</a>`
+      ? `<a class="pill" target="_blank" rel="noopener" href="${gTransit(origin().pt, p)}" data-app="${esc(gTransitApp(origin().pt, p))}" onclick="return openExt(event)">🚌 ${t('transitOpen')}</a>`
       : `<span class="pill" id="drv" style="display:none"></span>`}
       <button class="pill${F.cmp ? ' on' : ''}" onclick="F.cmp=!F.cmp;showPlace('${p.id}',false)">⇄ ${t('compare')}</button></div>
     ${F.cmp ? `<div class="cmp" id="cmp">${startPoints().map(x => `<div class="cmpr" data-k="${x.id}"><span class="ci">${x.icon}</span><span class="cl">${esc(x.label)}</span>${PREFS.mode === 'transit'
-        ? `<a class="cv2" target="_blank" rel="noopener" href="${gTransit(x.pt, p)}">🚌 Google Maps ›</a>` : `<span class="cv2">…</span>`}</div>`).join('')}</div>` : ''}`
+        ? `<a class="cv2" target="_blank" rel="noopener" href="${gTransit(x.pt, p)}" data-app="${esc(gTransitApp(x.pt, p))}" onclick="return openExt(event)">🚌 Google Maps ›</a>` : `<span class="cv2">…</span>`}</div>`).join('')}</div>` : ''}`
     : `<div class="pills"><button class="pill" onclick="showSpots()">${ic('home')}${t('setSpots')}</button></div>`}
     <div class="acts${PREFS.mode === 'transit' ? ' two' : ''}">
-      <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}"><span class="ai brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" fill="#FBBC04" stroke="#F29900" stroke-width="1" stroke-linejoin="round"/></svg></span>${t('info')}</a>
-      <a class="act gm" target="_blank" rel="noopener" href="${gNav(p)}"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
-      ${PREFS.mode === 'transit' ? '' : `<a class="act wz" target="_blank" rel="noopener" href="${waze(p)}"><span class="ai brand" style="background:#33ccff">${BRAND.waze}</span>${t('waze')}</a>`}
+      <a class="act" target="_blank" rel="noopener" href="${esc(gInfo(p))}" data-app="${esc(gApp(gInfo(p)))}" onclick="return openExt(event)"><span class="ai brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" fill="#FBBC04" stroke="#F29900" stroke-width="1" stroke-linejoin="round"/></svg></span>${t('info')}</a>
+      <a class="act gm" target="_blank" rel="noopener" href="${esc(gNav(p))}" data-app="${esc(gNavApp(p))}" onclick="return openExt(event)"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
+      ${PREFS.mode === 'transit' ? '' : `<a class="act wz" target="_blank" rel="noopener" href="${esc(waze(p))}" data-app="${esc(wazeApp(p))}" onclick="return openExt(event)"><span class="ai brand" style="background:#33ccff">${BRAND.waze}</span>${t('waze')}</a>`}
     </div>
     ${p.needsCheck ? `<div class="store warn" style="margin-top:0">${t('needsCheck')}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
