@@ -24,5 +24,15 @@ const r3=await p.evaluate(()=>{const q=$('#q').getBoundingClientRect(),s=$('#she
 ok('Safari scrolled the page: the sheet still ends at the keyboard',Math.abs(r3.sBot-680)<2&&r3.qTop>=200,r3);
 await p.evaluate(()=>__kb(844));await sleep(100);
 ok('keyboard closed: back to normal',!(await p.evaluate(()=>document.documentElement.classList.contains('kb')))&&Math.abs((await p.evaluate(()=>$('#sheet').getBoundingClientRect().bottom))-844)<2);
+// iPhone home-screen app: the page itself gets shorter instead (no part of it is covered)
+await p.click('#sheet .x');await sleep(300);await p.click('#qbtn');await sleep(400);
+await p.setViewportSize({width:390,height:430});await p.evaluate(()=>__kb(430));await p.fill('#q','Gombak');await sleep(1200);
+const r4=await p.evaluate(()=>{const q=$('#q').getBoundingClientRect(),s=$('#sheet').getBoundingClientRect();return {qTop:q.top,qBot:q.bottom,sTop:s.top,sBot:s.bottom,kb:document.documentElement.classList.contains('kb')};});
+ok('page got shorter: the sheet fits it and the search box is on screen',r4.kb&&r4.sTop>=0&&r4.sBot<=431&&r4.qTop>=0&&r4.qBot<=430,r4);
+await p.evaluate(()=>{$('#sheet').scrollTop=500;});await sleep(100);
+const r5=await p.evaluate(()=>$('#q').getBoundingClientRect().top);
+ok('… and stays there while scrolling the results',r5>=0&&r5<100,r5);
+await p.setViewportSize({width:390,height:844});await p.evaluate(()=>__kb(844));await sleep(100);
+ok('keyboard closed again: normal',!(await p.evaluate(()=>document.documentElement.classList.contains('kb'))));
 ok('no page errors',!errs.length,errs);
 await b.close();console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);})();

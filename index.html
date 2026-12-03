@@ -1002,7 +1002,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '45';
+const APP_VERSION = '46';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2579,8 +2579,13 @@ async function checkHash() {
 // the box you're typing in, pushing it off the top). Follow the visible area instead.
 if (window.visualViewport) {
   const vv = visualViewport, root = document.documentElement;
+  // Two ways a phone shows the keyboard: the page keeps its size and the keyboard covers its bottom (kb > 0),
+  // or the page itself gets shorter (iPhone home-screen app). Either way the visible height drops a lot.
+  let full = vv.height, wide = innerWidth;
   const fit = () => {
-    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), open = kb > 80;
+    if (innerWidth !== wide) { wide = innerWidth; full = vv.height; }   // turned the phone: start over
+    full = Math.max(full, vv.height);
+    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), open = kb > 80 || full - vv.height > 150;
     root.classList.toggle('kb', open);
     if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); }
     if (open && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0);   // undo Safari's page scroll
