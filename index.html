@@ -65,7 +65,7 @@
   --shadow-sm:0 2px 10px rgba(20,16,30,.10); --map-bg:#eceae6;
   --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang SC","Noto Sans TC","Noto Sans SC",sans-serif;
 }
-html{color-scheme:light}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* stop iOS enlarging some rows' text */
 html.dark{color-scheme:dark;
   --accent-soft:#3a2019; --surface:#1e1d22; --surface-2:#2a2930; --ink:#f3f1f5; --ink-2:#b9b6c0; --ink-3:#7d7a85;
   --line:rgba(255,255,255,.08); --shadow:0 8px 28px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.4); --map-bg:#1a1a1d;
@@ -253,6 +253,7 @@ a.cv2{color:#1a73e8!important}
 .item .t{flex:1;min-width:0}
 .item .t b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .t small{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;margin-top:2px}
+.item .t small:not(:has(*)){display:block;text-overflow:ellipsis}
 .item .d{font-size:13px;font-weight:700;color:var(--ink-2);flex:none}
 .item .more{border:0;background:none;color:var(--ink-3);padding:8px}
 .bdg{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--surface-2);color:var(--ink-2)}
@@ -972,7 +973,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '38';
+const APP_VERSION = '39';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
