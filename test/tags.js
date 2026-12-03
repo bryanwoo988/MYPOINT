@@ -1,7 +1,7 @@
 // Tag editor: deleting always asks first, edits say "saved". Serve the repo on :8766, then: node test/tags.js
 const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',serviceWorkers:'block'});
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:+(process.env.W||390),height:844},locale:'zh-CN',serviceWorkers:'block'});
 await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null;'}));
 await ctx.route(/^https:/,r=>r.fulfill({status:404,body:''}));
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -67,6 +67,16 @@ ok('undo puts them back to want',await p.evaluate(()=>M().places.every(p=>p.stat
 await p.evaluate(()=>{patchPlace('a',{status:'been'});patchPlace('b',{status:'been'});closeSheet();showList();});await sleep(400);
 await p.click('#sheet .selbtn');await p.click('#ls .item:has-text("A")');await p.click('#ls .item:has-text("B")');await sleep(150);
 ok('when all ticked are been, the button offers "♡ 想去"',(await p.$eval('#selbar',x=>x.textContent)).includes('♡ 想去'));
+// bulk delete
+await p.click('#ls .item:has-text("C")');await sleep(150);   // A, B (been) + C
+await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-del.png'});
+answer=false;await p.click('#selbar .ico');await sleep(200);
+ok('delete asks first, mentions 30-day restore; cancel keeps them',asked.at(-1).startsWith('删除这 3 间？')&&asked.at(-1).includes('30 天')&&await p.evaluate(()=>live(M()).length===3),asked.at(-1));
+answer=true;await p.click('#selbar .ico');await sleep(300);
+ok('… OK moves them to "recently deleted"',await p.evaluate(()=>live(M()).length===0&&M().places.filter(p=>p.deleted).length===3));
+ok('… with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('已删除 3 间'));
+await p.click('#toast button');await sleep(300);
+ok('undo brings them back',await p.evaluate(()=>live(M()).length===3));
 await p.evaluate(()=>showTags());await sleep(300);
 await p.fill('#cl .catrow:nth-child(1) .nm','新名字');await p.press('#cl .catrow:nth-child(1) .nm','Enter');await p.click('#sheet .hint');await sleep(300);
 const tt=await p.$eval('#toast',x=>x.textContent).catch(()=>'');
