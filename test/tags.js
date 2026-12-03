@@ -1,0 +1,26 @@
+// Tag editor: deleting always asks first, edits say "saved". Serve the repo on :8766, then: node test/tags.js
+const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',serviceWorkers:'block'});
+await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null;'}));
+await ctx.route(/^https:/,r=>r.fulfill({status:404,body:''}));
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let answer=false,asked=[];p.on('dialog',d=>{asked.push(d.message());answer?d.accept():d.dismiss();});
+await p.goto('http://localhost:8766/');await sleep(1500);
+await p.evaluate(()=>{putPlaces([normP({id:'a',name:'A',lat:3.1,lng:101.6,tags:['food']})]);showTags();});await sleep(300);
+const names=()=>p.$$eval('#cl .nm',xs=>xs.map(x=>x.value));
+const before=await names(), unused=before[1];
+await p.click('#cl .catrow:nth-child(2) .del');await sleep(200);
+ok('deleting an unused tag asks first',asked[0]===`删除「${unused}」标签？`,asked);
+ok('… "cancel" keeps it',(await names()).join()===before.join());
+answer=true;await p.click('#cl .catrow:nth-child(2) .del');await sleep(300);
+ok('… "OK" deletes it',!(await names()).includes(unused));
+await p.click('#cl .catrow:nth-child(1) .del');await sleep(300);
+ok('a tag in use says how many places use it',asked[2]&&asked[2].includes('有 1 个地点'),asked[2]);
+await p.evaluate(()=>showTags());await sleep(300);
+await p.fill('#cl .catrow:nth-child(1) .nm','新名字');await p.press('#cl .catrow:nth-child(1) .nm','Enter');await p.click('#sheet .hint');await sleep(300);
+const tt=await p.$eval('#toast',x=>x.textContent).catch(()=>'');
+ok('renaming shows "saved"',tt.includes('已保存'),tt);
+ok('… and the name is kept',await p.evaluate(()=>tagName(M().tags[0])==='新名字'));
+ok('no page errors',!errs.length,errs);
+await b.close();console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);})();

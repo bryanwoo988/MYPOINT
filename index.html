@@ -413,7 +413,7 @@ const L10N = {
     homeDesc:'設定後，每個地點都會顯示離家距離，清單也可由近到遠排序。', homeNotSet:'未設定', homeIsSet:'已設定',
     useGps:'使用目前定位', useCenter:'使用地圖中心', goHome:'回到家', clear:'清除', homeSet:'已設定家的位置', noGps:'無法取得定位',
     tagsDesc:'一個地點可以有多個標籤。點圖示可換成任何 emoji，點色點可換顏色。', newTag:'新增標籤', newTagName:'新標籤', newTagPrompt:'新標籤名稱',
-    delTagConfirm:n=>`有 ${n} 個地點使用這個標籤，確定刪除？`, uncategorized:'未分類',
+    delTagConfirm:n=>`有 ${n} 個地點使用這個標籤，確定刪除？`, delTagAsk:n=>`刪除「${n}」標籤？`, uncategorized:'未分類',
     maps:'我的地圖', myMap:'我的地圖', newMap:'新增地圖', mapName:'地圖名稱', mapNamePh:'例如：台北美食、日本旅行', create:'建立',
     local:'僅此裝置', cloud:'雲端 · 可邀請朋友', sharedN:n=>`共享 · ${n} 人`, mapSettings:'地圖設定',
     invite:'邀請朋友一起編輯', inviteDesc:'朋友打開連結並用 Google 登入，就能和你即時一起新增、編輯這張地圖。', inviteCopied:'邀請連結已複製',
@@ -468,7 +468,7 @@ const L10N = {
     homeDesc:'设置后，每个地点都会显示离家距离，列表也可由近到远排序。', homeNotSet:'未设置', homeIsSet:'已设置',
     useGps:'使用当前定位', useCenter:'使用地图中心', goHome:'回到家', clear:'清除', homeSet:'已设置家的位置', noGps:'无法获取定位',
     tagsDesc:'一个地点可以有多个标签。点图标可换成任意 emoji，点色点可换颜色。', newTag:'新增标签', newTagName:'新标签', newTagPrompt:'新标签名称',
-    delTagConfirm:n=>`有 ${n} 个地点使用这个标签，确定删除？`, uncategorized:'未分类',
+    delTagConfirm:n=>`有 ${n} 个地点使用这个标签，确定删除？`, delTagAsk:n=>`删除「${n}」标签？`, uncategorized:'未分类',
     maps:'我的地图', myMap:'我的地图', newMap:'新建地图', mapName:'地图名称', mapNamePh:'例如：吉隆坡美食、日本旅行', create:'创建',
     local:'仅此设备', cloud:'云端 · 可邀请朋友', sharedN:n=>`共享 · ${n} 人`, mapSettings:'地图设置',
     invite:'邀请朋友一起编辑', inviteDesc:'朋友打开链接并用 Google 登录，就能和你实时一起添加、编辑这张地图。', inviteCopied:'邀请链接已复制',
@@ -523,7 +523,7 @@ const L10N = {
     homeDesc:'Once set, every place shows its distance from home and the list can sort nearest first.', homeNotSet:'Not set', homeIsSet:'Set',
     useGps:'Use my location', useCenter:'Use map center', goHome:'Go home', clear:'Clear', homeSet:'Home saved', noGps:'Couldn’t get your location',
     tagsDesc:'A place can have several tags. Tap the icon to use any emoji, tap the dot to change color.', newTag:'Add tag', newTagName:'New tag', newTagPrompt:'New tag name',
-    delTagConfirm:n=>`${n} places use this tag. Delete it?`, uncategorized:'Uncategorized',
+    delTagConfirm:n=>`${n} places use this tag. Delete it?`, delTagAsk:n=>`Delete the “${n}” tag?`, uncategorized:'Uncategorized',
     maps:'My maps', myMap:'My map', newMap:'New map', mapName:'Map name', mapNamePh:'e.g. KL food, Japan trip', create:'Create',
     local:'This device only', cloud:'Cloud · can invite', sharedN:n=>`Shared · ${n}`, mapSettings:'Map settings',
     invite:'Invite friends to edit', inviteDesc:'Friends open the link and sign in with Google to add and edit this map with you in real time.', inviteCopied:'Invite link copied',
@@ -750,7 +750,7 @@ function startSync() {
       if (!CL.unsubs[doc.id] && !doc.metadata.hasPendingWrites) listenPlaces(doc.id);
     });
     for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud && !seen.has(id) && !m.meta.pending) {
-      CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id];
+      CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id]; delete CL.pend[id]; delete CL.pend['m' + id];
     }
     if (!snap.metadata.fromCache) migrateLocal();   // only once we know the server's list of maps
     if (CL.migrated && Object.values(DB.maps).some(m => m.meta.cloud))   // drop leftover empty local placeholders
@@ -776,7 +776,7 @@ function listenPlaces(id) {
     m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; placesRef(id).doc(p.id).delete().catch(() => {}); });
     render(); refreshSheet();
   }, e => {   // e.g. permission race right after joining: retry while still a member
-    console.warn(e); delete CL.unsubs[id];
+    console.warn(e); delete CL.unsubs[id]; delete CL.pend[id]; syncStatus();
     setTimeout(() => { if (CL.user && DB.maps[id] && !CL.unsubs[id]) listenPlaces(id); }, 3000);
   });
 }
@@ -804,7 +804,15 @@ function syncStatus() {
   const el = $('#sync'); if (!el) return;
   const msg = !navigator.onLine && CL.user ? t('offline') : Object.values(CL.pend).some(Boolean) ? t('syncing') : '';
   el.textContent = msg; el.classList.toggle('on', !!msg);
+  // "Syncing…" for long while online usually means a dead connection (e.g. iPhone resumed the app): reconnect
+  clearTimeout(syncStatus.kick);
+  if (msg === t('syncing')) syncStatus.kick = setTimeout(reconnect, 15000);
 }
+function reconnect() {
+  if (!CL.db || !navigator.onLine || !Object.values(CL.pend).some(Boolean)) return;
+  CL.db.disableNetwork().then(() => CL.db.enableNetwork()).then(syncStatus).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(reconnect, 1500); });
 addEventListener('online', syncStatus); addEventListener('offline', syncStatus);
 function stopSync() {
   CL.pend = {};
@@ -973,7 +981,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '39';
+const APP_VERSION = '40';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2167,6 +2175,7 @@ function showTags() {
     if (!c) return; c[k] = k === 'emoji' ? safeEmoji(e.target.value) : k === 'color' ? safeColor(e.target.value) : e.target.value;
     if (k === 'color') row.style.setProperty('--c', c.color); saveTags();
   };
+  $('#cl').onchange = () => toast('✓ ' + t('saved'));   // fires when a name/emoji edit is finished or a colour is picked
 }
 function moveTag(i, d) {
   const tags = M().tags, j = i + d; if (j < 0 || j >= tags.length) return;
@@ -2175,7 +2184,8 @@ function moveTag(i, d) {
 function addTag() { const m = M(); m.tags.push({id: uid(), name: t('newTagName'), emoji: '⭐', color: PALETTE[m.tags.length % PALETTE.length]}); saveTags(); showTags(); }
 function delTag(id) {
   const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
-  if (used.length && !confirm(t('delTagConfirm', used.length))) return;
+  const c = m.tags.find(x => x.id === id);
+  if (!confirm(used.length ? t('delTagConfirm', used.length) : t('delTagAsk', c ? tagName(c) : ''))) return;
   m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
   used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
   showTags();
