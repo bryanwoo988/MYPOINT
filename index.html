@@ -972,7 +972,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '37';
+const APP_VERSION = '38';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1224,6 +1224,9 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const fmtDist = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
+// short link for sharing: the place's Google id (cid) when we know it, else the usual link
+const gShare = p => { const g = GCACHE[p.gid + '+'] || GCACHE[p.gid], cid = cidOf(p.gurl) || g?.cid;
+  return cid ? `https://maps.google.com/?cid=${cid}` : gInfo(p); };
 const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}${p.gid ? '&query_place_id=' + p.gid : ''}`;
 // a looked-up (unconfirmed) location might be off, so send people to the real Google place instead
 const gNav = p => p.needsCheck && safeUrl(p.gurl) ? safeUrl(p.gurl) : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}${PREFS.mode === 'transit' ? '&travelmode=transit' : ''}`;
@@ -1606,7 +1609,7 @@ async function selShare(btn) {
   // WhatsApp previews the first link in a message: one place → its Google Maps card; several → the app's own card
   const via = list.length > 1 ? '\n' + t('shareVia', location.origin + location.pathname.replace(/index\.html$/, '')) : '';
   const text = (SEL.head ? t('nearShareHead', SEL.head) : t('pickShareHead')) + via + '\n\n' + list.map((p, i) => { const g = GCACHE[p.gid + '+'];
-    return `${i + 1}. ${p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}\n${gInfo(p)}`; }).join('\n\n');
+    return `${i + 1}. ${p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}\n${gShare(p)}`; }).join('\n\n');
   if (navigator.share) { try { await navigator.share({text}); selEnd(); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); selEnd(); } catch (e) { prompt(t('copyPrompt'), text); }
 }
