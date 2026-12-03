@@ -18,7 +18,7 @@ async function open(cap){   // cap(url) → deepest zoom that exists for that ur
     r.fulfill({contentType:'image/png',body:PNG});});
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',x=>p.errs.push(x.message));p.ctx=ctx;await p.goto('http://localhost:8766/');await sleep(1500);return p;}
 const p=await open(u=>u.includes('Reference')?16:17);   // countryside: base tiles to 17, labels to 16
-const all=await p.evaluate(()=>Object.keys(STYLES));ok('checking every style',all.length===6,all);
+const all=await p.evaluate(()=>Object.keys(STYLES));ok('checking every style',all.length===7,all);
 for(const k of all){
   await p.evaluate(([k])=>{setStyle(k);closeSheet();map.setView([2.98,102.08],Math.min(19,STYLES[k].max))},[k]);await sleep(2500);
   const s=await p.evaluate(()=>({style:curStyle,nat:tileLayer.options.maxNativeZoom,z:map.getZoom(),shown:document.querySelectorAll('.leaflet-tile-loaded').length,
