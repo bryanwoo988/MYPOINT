@@ -22,7 +22,7 @@ c=await p.evaluate(()=>{const c=map.getCenter();return {lat:+c.lat.toFixed(2),ln
 ok('first run without location: Kuala Lumpur',c.lat===3.14&&c.lng===101.69,c);await ctx.close();
 // 4) if I start dragging before GPS answers, it doesn't yank the map
 ctx=await mk({geolocation:{latitude:3.0738,longitude:101.5183},permissions:['geolocation']});p=await ctx.newPage();
-await p.addInitScript(()=>{const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(ok,no,o)=>setTimeout(()=>g(ok,no,o),5000);});
+await p.addInitScript(()=>{const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(ok,no,o)=>setTimeout(()=>g(ok,no,o),5000);const w=navigator.geolocation.watchPosition.bind(navigator.geolocation);navigator.geolocation.watchPosition=(ok,no,o)=>{setTimeout(()=>w(ok,no,o),5000);return 1;};});
 await p.goto('http://localhost:8766/');await p.waitForFunction(()=>!document.getElementById('splash'),null,{timeout:8000});
 await p.mouse.move(200,500);await p.mouse.down();await p.mouse.move(100,400,{steps:5});await p.mouse.up();
 const before=await p.evaluate(()=>map.getCenter());await sleep(4500);

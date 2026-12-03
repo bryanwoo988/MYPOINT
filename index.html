@@ -422,6 +422,7 @@ const L10N = {
     skipRest:'跳過剩下的', keepOpen:'匯入時請讓 App 保持開著；切到別的 App 會暫停。已經查好的地點會先存起來。', importStopped:'已停止，剩下的放在附近並標為「待確認」',
     styleGsat:'Google 衛星', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜尋的用量已滿，暫時改用免費搜尋，結果可能比較少。${w} 恢復。`, gqCard:w=>`今天 Google 評分的用量已滿，${w} 恢復。現在可以按上面的「評價·營業」到 Google Maps 看。`, gqTiles:w=>`Google 衛星圖今天的用量已滿，已換成一般衛星圖，${w} 恢復。`, gqImport:(n,w)=>`Google 今天的用量已滿，有 ${n} 個地點改用店名查，請確認位置。${w} 恢復後，可以在清單按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已滿，${w} 恢復後再試一次。`, gNet:'暫時無法使用 Google（可能是網路問題），已改用免費服務。', gNetImport:n=>`暫時無法使用 Google（可能是網路問題），有 ${n} 個地點改用店名查，請確認位置。`,
+    gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -474,6 +475,7 @@ const L10N = {
     skipRest:'跳过剩下的', keepOpen:'导入时请让 App 保持开着；切到别的 App 会暂停。已经查好的地点会先存起来。', importStopped:'已停止，剩下的放在附近并标为「待确认」',
     styleGsat:'Google 卫星', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜索的用量已满，暂时改用免费搜索，结果可能比较少。${w} 恢复。`, gqCard:w=>`今天 Google 评分的用量已满，${w} 恢复。现在可以按上面的「评价·营业」到 Google Maps 看。`, gqTiles:w=>`Google 卫星图今天的用量已满，已换成一般卫星图，${w} 恢复。`, gqImport:(n,w)=>`Google 今天的用量已满，有 ${n} 个地点改用店名查，请确认位置。${w} 恢复后，可以在列表按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已满，${w} 恢复后再试一次。`, gNet:'暂时无法使用 Google（可能是网络问题），已改用免费服务。', gNetImport:n=>`暂时无法使用 Google（可能是网络问题），有 ${n} 个地点改用店名查，请确认位置。`,
+    gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -526,6 +528,7 @@ const L10N = {
     skipRest:'Skip the rest', keepOpen:'Keep the app open while importing — switching apps pauses it. Places found so far are saved as it goes.', importStopped:'Stopped — the rest were placed nearby and marked “Check”',
     styleGsat:'Google satellite', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
     gWhenToday:'today', gWhenTomorrow:'tomorrow', gqSearch:w=>`Today’s Google search limit is used up, so the free search is used for now (fewer results). Back ${w}.`, gqCard:w=>`Today’s Google ratings limit is used up. Back ${w}. You can still tap “Reviews” above to see it in Google Maps.`, gqTiles:w=>`Today’s Google satellite limit is used up, showing the regular satellite map. Back ${w}.`, gqImport:(n,w)=>`Today’s Google limit is used up, so ${n} places were looked up by name — please check them. Once Google is back (${w}), tap “Look up again with Google” in the list.`, gqFix:w=>`Today’s Google limit is used up. Try again ${w}.`, gNet:'Google can’t be reached right now (network?), using the free services instead.', gNetImport:n=>`Google couldn’t be reached, so ${n} places were looked up by name — please check them.`,
+    gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -939,7 +942,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '33';
+const APP_VERSION = '34';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1816,12 +1819,15 @@ const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 
 function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
 function setLang(l) { lang = l; try { localStorage.setItem('mapnote.lang', l); } catch (e) {} render(); showSettings(); }
 
-// current GPS position (uses the one we already have if it's fresh)
-function hereNow(ok) {
-  const me = meLL(); if (me) return ok(me);
+// Where you are right now, for "add at my location" / a frequent place: a fresh, accurate fix only —
+// waits up to 10 s for GPS to settle (the first answer on a phone is often a rough Wi-Fi/cell guess).
+async function hereNow(ok) {
+  if (GPS && Date.now() - GPS.at < 15000 && GPS.acc <= 50) return ok({lat: GPS.lat, lng: GPS.lng});
   toast(t('locating'));
-  navigator.geolocation.getCurrentPosition(p => { const ll = {lat: p.coords.latitude, lng: p.coords.longitude}; ok(ll); locate(false, true); },
-    () => toast(t('noGps')), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+  const f = await gpsBest(10000, 50);
+  if (!f) return toast(t('noGps'));
+  gpsWarn(f, 100);
+  ok({lat: f.lat, lng: f.lng});
 }
 function addAtMe() { hereNow(ll => editForm({lat: ll.lat, lng: ll.lng, name: ''})); }
 async function findPlaces(q) {   // Photon search near you / the map
@@ -1941,27 +1947,73 @@ async function pickHomeG(i, row) {
   if (!d) return toast(gMsg('place', 'gqFix') || t('searchFail'));
   setSpotAt(d.lat, d.lng, [x.name, x.addr].filter(Boolean).join(', '));
 }
-function showMe(ll) {
+/* ---- your location ----
+   The phone keeps sending updates while the app is open (the first one is often a rough guess from
+   Wi-Fi / cell towers; GPS then sharpens it). The blue dot follows them, with a light circle showing how
+   accurate it is. Watching stops while the app is in the background, to save battery. */
+let GPS = null, gpsWatch = null, gpsWaiters = [], accCircle = null, gpsShown = null, launchCenter = false;
+function gpsStart() {
+  if (!navigator.geolocation || gpsWatch != null || document.hidden) return;
+  gpsWatch = navigator.geolocation.watchPosition(gpsFix, gpsErr, {enableHighAccuracy: true, maximumAge: 0, timeout: 30000});
+}
+function gpsStop() { if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) gpsStop(); else if (GPS) gpsStart(); });
+function gpsFix(p) {
+  const f = {lat: p.coords.latitude, lng: p.coords.longitude, acc: isFinite(p.coords.accuracy) ? Math.max(1, +p.coords.accuracy) : 9999, at: Date.now()};
+  // a much rougher answer right after a good one (cell tower jump): keep the good one
+  if (GPS && f.acc > Math.max(GPS.acc * 3, 100) && f.at - GPS.at < 20000) return;
+  GPS = f; showMe(f);
+  gpsWaiters = gpsWaiters.filter(w => f.acc <= w.good ? (w.res(f), false) : true);
+  if (launchCenter && !userMovedMap && !draft && !selId && !$('#sheet').classList.contains('open')) {
+    map.setView([f.lat, f.lng], Math.max(map.getZoom(), 15)); if (f.acc <= 50) launchCenter = false;
+  }
+  // distances in an open card/list: redraw on the first fix and after moving 100 m, not on every update
+  if (!gpsShown || dist(gpsShown, f) > 100) { gpsShown = f; refreshSheet(); }
+}
+function gpsErr(e) {
+  if (e.code === 1) { gpsStop(); gpsWaiters.forEach(w => w.res(null)); gpsWaiters = []; }   // permission denied
+}
+// the best fix within `ms` (resolves early once one is accurate to `good` meters); null = no location
+function gpsBest(ms = 8000, good = 50) {
+  if (!navigator.geolocation) return Promise.resolve(null);
+  gpsStart();
+  const fresh = () => GPS && Date.now() - GPS.at < 30000 ? GPS : null;
+  if (fresh() && fresh().acc <= good) return Promise.resolve(fresh());
+  return new Promise(res => {
+    const w = {good, res}; gpsWaiters.push(w);
+    // a single request too, so a phone that's slow to start the watch still answers
+    navigator.geolocation.getCurrentPosition(gpsFix, e => { if (e.code === 1) gpsErr(e); }, {enableHighAccuracy: true, maximumAge: 0, timeout: ms});
+    setTimeout(() => { if (gpsWaiters.includes(w)) { gpsWaiters = gpsWaiters.filter(x => x !== w); res(fresh()); } }, ms);
+  });
+}
+function gpsWarn(f, over) {
+  if (f.acc > 1000) toast(t('gpsRough', f.acc >= 2000 ? Math.round(f.acc / 1000) + ' km' : Math.round(f.acc) + ' m'));
+  else if (f.acc > over) toast(t('gpsAcc', Math.round(f.acc)));
+}
+function showMe(f) {
+  const ll = Array.isArray(f) ? f : [f.lat, f.lng], acc = Array.isArray(f) ? 0 : f.acc;
   if (meMarker) meMarker.setLatLng(ll);
   else meMarker = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18]}), interactive: false, zIndexOffset: 300}).addTo(map);
+  if (acc > 20) {   // light circle: you're somewhere in here
+    if (accCircle) accCircle.setLatLng(ll).setRadius(acc);
+    else accCircle = L.circle(ll, {radius: acc, color: '#2a7cff', weight: 1, opacity: .4, fillOpacity: .1, interactive: false}).addTo(map);
+  } else if (accCircle) { accCircle.remove(); accCircle = null; }
 }
-function locate(recenter = true, quiet = false) {
-  navigator.geolocation.getCurrentPosition(p => {
-    const ll = [p.coords.latitude, p.coords.longitude];
-    showMe(ll);
-    if (recenter) map.setView(ll, 16);
-    refreshSheet();
-  }, () => quiet || toast(t('noGps')), {enableHighAccuracy: true, maximumAge: 60000, timeout: 15000});
+// the locate button: jump to where you are (at once if we already know), then follow GPS as it sharpens
+async function locate(recenter = true, quiet = false) {
+  if (!navigator.geolocation) return quiet || toast(t('noGps'));
+  if (recenter && GPS) map.setView([GPS.lat, GPS.lng], Math.max(map.getZoom(), 16));
+  const f = await gpsBest(8000, 30);
+  if (!f) return quiet || toast(t('noGps'));
+  if (recenter) map.setView([f.lat, f.lng], Math.max(map.getZoom(), 16));
+  if (!quiet) gpsWarn(f, 150);
 }
-// On launch: center on where you are now (unless you've already started moving the map or opened a place).
+// On launch: center on where you are now (unless you've already started moving the map or opened a place),
+// and keep re-centering as the position sharpens until it's accurate or you move the map.
 function locateOnLaunch() {
-  if (!navigator.geolocation || pendingJoin() || location.hash) return locate(false, true);
-  navigator.geolocation.getCurrentPosition(p => {
-    const ll = [p.coords.latitude, p.coords.longitude];
-    showMe(ll);
-    if (!userMovedMap && !draft && !selId && !$('#sheet').classList.contains('open')) map.setView(ll, Math.max(map.getZoom(), 15));
-    refreshSheet();
-  }, () => {}, {enableHighAccuracy: true, maximumAge: 30000, timeout: 12000});
+  if (!navigator.geolocation) return;
+  if (!(pendingJoin() || location.hash)) { launchCenter = true; setTimeout(() => { launchCenter = false; }, 20000); }
+  gpsStart();
 }
 
 function showTags() {
