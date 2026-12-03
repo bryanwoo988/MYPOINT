@@ -194,6 +194,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .ph h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .addr{font-size:13px;color:var(--ink-3);margin-top:3px}
 .pclose{position:absolute;right:16px;top:18px}
+.pshare{position:absolute;right:60px;top:18px;color:var(--accent)}
+.ph.two{padding-right:84px}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:13px;background:color-mix(in srgb,var(--c) 15%,var(--surface));font-size:13px;font-weight:700}
 .tg .e{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:12px}
@@ -454,7 +456,7 @@ const L10N = {
     styleGsat:'Google 衛星', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜尋的用量已滿，暫時改用免費搜尋，結果可能比較少。${w} 恢復。`, gqCard:w=>`今天 Google 評分的用量已滿，${w} 恢復。現在可以按上面的「評價·營業」到 Google Maps 看。`, gqTiles:w=>`Google 衛星圖今天的用量已滿，已換成一般衛星圖，${w} 恢復。`, gqImport:(n,w)=>`Google 今天的用量已滿，有 ${n} 個地點改用店名查，請確認位置。${w} 恢復後，可以在清單按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已滿，${w} 恢復後再試一次。`, gNet:'暫時無法使用 Google（可能是網路問題），已改用免費服務。', gNetImport:n=>`暫時無法使用 Google（可能是網路問題），有 ${n} 個地點改用店名查，請確認位置。`,
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
-    nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
+    nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
     selBtn:'選擇', selCancel:'取消', selHint:'點選要分享的地點', pickShareHead:'想去哪一間？👇', nearHint2:'按右上角「選擇」，勾幾間分享給朋友。',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
@@ -509,7 +511,7 @@ const L10N = {
     styleGsat:'Google 卫星', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜索的用量已满，暂时改用免费搜索，结果可能比较少。${w} 恢复。`, gqCard:w=>`今天 Google 评分的用量已满，${w} 恢复。现在可以按上面的「评价·营业」到 Google Maps 看。`, gqTiles:w=>`Google 卫星图今天的用量已满，已换成一般卫星图，${w} 恢复。`, gqImport:(n,w)=>`Google 今天的用量已满，有 ${n} 个地点改用店名查，请确认位置。${w} 恢复后，可以在列表按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已满，${w} 恢复后再试一次。`, gNet:'暂时无法使用 Google（可能是网络问题），已改用免费服务。', gNetImport:n=>`暂时无法使用 Google（可能是网络问题），有 ${n} 个地点改用店名查，请确认位置。`,
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
-    nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
+    nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
     selBtn:'选择', selCancel:'取消', selHint:'点选要分享的地点', pickShareHead:'想去哪一间？👇', nearHint2:'按右上角「选择」，勾几间分享给朋友。',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
@@ -564,7 +566,7 @@ const L10N = {
     styleGsat:'Google satellite', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
     gWhenToday:'today', gWhenTomorrow:'tomorrow', gqSearch:w=>`Today’s Google search limit is used up, so the free search is used for now (fewer results). Back ${w}.`, gqCard:w=>`Today’s Google ratings limit is used up. Back ${w}. You can still tap “Reviews” above to see it in Google Maps.`, gqTiles:w=>`Today’s Google satellite limit is used up, showing the regular satellite map. Back ${w}.`, gqImport:(n,w)=>`Today’s Google limit is used up, so ${n} places were looked up by name — please check them. Once Google is back (${w}), tap “Look up again with Google” in the list.`, gqFix:w=>`Today’s Google limit is used up. Try again ${w}.`, gNet:'Google can’t be reached right now (network?), using the free services instead.', gNetImport:n=>`Google couldn’t be reached, so ${n} places were looked up by name — please check them.`,
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
-    nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
+    nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', backSearch:'Back to search', sharePlace:'Share', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
     selBtn:'Select', selCancel:'Cancel', selHint:'Tap the places to share', pickShareHead:'Which one? 👇', nearHint2:'Tap “Select” to tick a few and share them.',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
@@ -1001,7 +1003,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '48';
+const APP_VERSION = '49';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1232,7 +1234,7 @@ function render() {
   layer.clearLayers();
   const vis = visible();
   vis.forEach(p => L.marker([p.lat, p.lng], {icon: pinIcon(mainTag(p), p.name, p.id === selId, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: p.id === selId ? 500 : 0})
-    .on('click', () => showPlace(p.id)).addTo(layer));
+    .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer));
   $('#count').textContent = vis.length;
 
   const sc = (k, sym) => `<button class="chip st ${F.status === k ? 'sel' : ''}" style="--c:${k === 'been' ? 'var(--good)' : 'var(--accent)'}" onclick="F.status=F.status==='${k}'?'all':'${k}';render()">${sym} ${t(k)}</button>`;
@@ -1259,7 +1261,7 @@ const gShare = p => { const g = GCACHE[p.gid + '+'] || GCACHE[p.gid], cid = cidO
 const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}${p.gid ? '&query_place_id=' + p.gid : ''}`;
 // a looked-up (unconfirmed) location might be off, so send people to the real Google place instead
 const gNav = p => p.needsCheck && safeUrl(p.gurl) ? safeUrl(p.gurl) : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}${PREFS.mode === 'transit' ? '&travelmode=transit' : ''}`;
-const waze = p => p.needsCheck ? `https://waze.com/ul?q=${encodeURIComponent(p.name)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+const waze = p => p.needsCheck ? `https://waze.com/ul?q=${encodeURIComponent(p.name)}&navigate=yes` : `https://waze.com/ul?ll=${+p.lat.toFixed(6)},${+p.lng.toFixed(6)}&navigate=yes`;
 // On iPhone, links from a home-screen app open in an in-app browser that never hands off to the
 // Google Maps / Waze apps, so open the apps with their own URL schemes; fall back to the web page
 // if the app isn't installed (we're still visible after 1.5 s).
@@ -1306,7 +1308,7 @@ function focusOn(ll, zoom = map.getZoom()) {
   map.setView(map.unproject(pt, zoom), zoom);
 }
 function closeSheet() {
-  openView = null; selEnd();
+  openView = null; selEnd(); PBACK = null;
   if (reloadWhenIdle && !reloadedForSW) { reloadedForSW = true; flushTags(); setTimeout(() => location.reload(), 300); }
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (draft) { draft.remove(); draft = null; }
@@ -1332,8 +1334,10 @@ function showPlace(id, pan = true) {
   if (selId !== id) { selId = id; render(); }
   const tags = (p.tags || []).map(tagOf).filter(Boolean);
   sheet('', `<div style="--c:${c.color}">
-    ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>` : ''}
-    <div class="ph"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
+    ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>`
+      : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : ''}
+    <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
+    <div class="ph two"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
     ${tags.length ? `<div class="tagrow">${tags.map(x => `<span class="tg" style="--c:${x.color}"><span class="e">${x.emoji}</span>${esc(tagName(x))}</span>`).join('')}</div>` : ''}
     <div class="qrow">
@@ -1425,6 +1429,21 @@ async function gFixOne(id, btn) {
   patchPlace(id, {lat: r.lat, lng: r.lng, addr: r.addr || p.addr, gid: r.gid, needsCheck: !r.exact}, m);
   toast(t('gFixed')); showPlace(id);
 }
+// "‹ Back to list / search" on a place you opened from there (cleared when the sheet closes or a pin is tapped)
+let PBACK = null;
+function goBack() { const b = PBACK; PBACK = null; b?.fn(); }
+function fromList(id) {
+  const y = $('#sheet').scrollTop;
+  if (NEAR) NEAR.back = false;
+  PBACK = {label: t('backList'), fn: () => { showList(); $('#sheet').scrollTop = y; }};
+  showPlace(id);
+}
+function fromSearch(mapId, id) {
+  const q = $('#q')?.value || '';
+  openPlaceIn(mapId, id);
+  if (NEAR) NEAR.back = false;
+  PBACK = {label: t('backSearch'), fn: () => showAdd(q)}; showPlace(id, false);
+}
 function quick(id, k, v) { patchPlace(id, {[k]: v}); showPlace(id, false); }
 function delPlace(id) { selId = null; removePlace(id); closeSheet(); }
 function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
@@ -1498,7 +1517,7 @@ async function reverse(id) {
   } catch (e) {}
 }
 
-function showAdd() {
+function showAdd(q0 = '') {
   sheet(t('searchTitle'), `
     <div class="qsticky"><div class="inwrap">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div></div>
     <div id="mine"></div>
@@ -1507,7 +1526,8 @@ function showAdd() {
     <p class="hint" style="text-align:center">${t('longPress')}</p>`, null, {sel: true});
   search.sess = gSess();
   let tm; $('#q').oninput = e => { const q = e.target.value.trim(); searchMine(q); clearTimeout(tm); tm = setTimeout(() => search(q), 350); };
-  setTimeout(() => $('#q')?.focus(), 350);
+  if (q0) { $('#q').value = q0; searchMine(q0.trim()); search(q0.trim()); }   // back from a place: same results
+  else setTimeout(() => $('#q')?.focus(), 350);
 }
 // Saved places matching the text (name, note, address, tag names): this map first, then the others.
 function searchMine(q) {
@@ -1517,7 +1537,7 @@ function searchMine(q) {
   const hit = (p, m) => [p.name, p.note, p.addr, ...(p.tags || []).map(id => { const c = m.tags.find(x => x.id === id); return c ? tagName(c) : ''; })]
     .join(' ').toLowerCase().includes(k);
   const row = (p, m) => { const c = m.tags.find(x => (p.tags || []).includes(x.id)) || NOTAG();
-    return `<div class="item" data-pk="${m.meta.id}|${p.id}" onclick="openPlaceIn('${m.meta.id}','${p.id}')">${pickMark(m.meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${m === M() ? '' : esc((m.meta.emoji || '') + ' ' + mapName(m)) + ' · '}${esc(p.addr || tagName(c))}</small></div><span class="d">${fmtDist(dist(from, p))}</span></div>`; };
+    return `<div class="item" data-pk="${m.meta.id}|${p.id}" onclick="fromSearch('${m.meta.id}','${p.id}')">${pickMark(m.meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${m === M() ? '' : esc((m.meta.emoji || '') + ' ' + mapName(m)) + ' · '}${esc(p.addr || tagName(c))}</small></div><span class="d">${fmtDist(dist(from, p))}</span></div>`; };
   const cur = M(), mine = live(cur).filter(p => hit(p, cur)).sort((a, b) => dist(from, a) - dist(from, b)).slice(0, 10);
   const other = Object.values(DB.maps).filter(m => m !== cur).flatMap(m => live(m).filter(p => hit(p, m)).map(p => ({p, m}))).slice(0, 6);
   out.innerHTML = (mine.length ? `<div class="sec" style="margin-top:12px">${esc((cur.meta.emoji || '') + ' ' + t('secMine'))}</div>${mine.map(p => row(p, cur)).join('')}` : '')
@@ -1642,10 +1662,23 @@ async function selShare(btn) {
   // Google ratings (already asked for while ticking); wait only briefly: iPhone allows the share sheet just after a tap
   if (GKEY()) await Promise.race([Promise.all(list.filter(p => p.gid).map(p => gDetails(p.gid, true).catch(() => null))), sleep(1200)]);
   if (btn) btn.disabled = false;
-  const text = (SEL.head ? t('nearShareHead', SEL.head) : t('pickShareHead')) + '\n\n' + list.map((p, i) => { const g = GCACHE[p.gid + '+'];
-    return `${i + 1}. ${p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}\n${gShare(p)}`; }).join('\n\n');
-  if (navigator.share) { try { await navigator.share({text}); selEnd(); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); selEnd(); } catch (e) { prompt(t('copyPrompt'), text); }
+  const text = (SEL.head ? t('nearShareHead', SEL.head) : t('pickShareHead')) + '\n\n' + list.map((p, i) => `${i + 1}. ${placeText(p)}`).join('\n\n');
+  if (await shareOut(text)) selEnd();
+}
+// name ⭐rating, (address), then both links, each labelled
+function placeText(p, addr = false) {
+  const g = GCACHE[p.gid + '+'];
+  return `${p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}${addr && p.addr ? '\n' + p.addr : ''}\n📍 Google Maps: ${gShare(p)}\n🚗 Waze: ${waze(p)}`;
+}
+// share sheet (WhatsApp…) or copy; true when it went out
+async function shareOut(text) {
+  if (navigator.share) { try { await navigator.share({text}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); return true; } catch (e) { prompt(t('copyPrompt'), text); return false; }
+}
+async function sharePlace(id) {
+  const p = live(M()).find(x => x.id === id); if (!p) return;
+  if (GKEY() && p.gid && !GCACHE[p.gid + '+']) await Promise.race([gDetails(p.gid, true).catch(() => null), sleep(1200)]);
+  shareOut(placeText(p, true));
 }
 /* ---- Around a place: "I'm meeting a friend in SS2 next week, which of my saved places are there?" ----
    Your "want to go" places from all maps in the area (or within walking distance of a place), then those
@@ -1697,7 +1730,7 @@ function renderNearby(fit = false) {
   if (outs.length) driveTable(c, outs.map(x => x.p)).then(tc => outs.forEach(x => { const r = tc[x.p.id], el = document.querySelector(`#sheet [data-d="${x.p.id}"]`);
     if (r && el) el.innerHTML = `🚗 ${t('driveMins', Math.max(1, Math.round(r.t / 60)))}`; }));
 }
-function nearOpen(mapId, id) { const N = NEAR; openPlaceIn(mapId, id); if (N) { NEAR = N; N.back = true; showPlace(id, false); } }
+function nearOpen(mapId, id) { PBACK = null; const N = NEAR; openPlaceIn(mapId, id); if (N) { NEAR = N; N.back = true; showPlace(id, false); } }
 function parseG(u) {
   const m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
     || u.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/);   // dropped pins: /maps/search/3.139,101.68
@@ -1779,7 +1812,7 @@ function showList() {
       ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t(GKEY() ? 'recheckG' : 'recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
-      return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="showPlace('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
+      return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="fromList('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
     : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0, selTags: true});
   const lf = $('#lf');
   const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
