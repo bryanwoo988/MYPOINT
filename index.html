@@ -67,6 +67,18 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #map{position:fixed;inset:0;background:var(--map-bg)}
 .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
+#glogo{position:fixed;z-index:999;left:16px;bottom:calc(env(safe-area-inset-bottom) + 3px);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.5));line-height:0}
+#glogo[hidden]{display:none}
+#map.gsat .leaflet-control-attribution{max-width:calc(100vw - 90px)}
+.gbox .gl a{text-decoration:none}
+.gbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);font-size:14px;line-height:1.55}
+.gbox .gr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gbox .rt{font-weight:700}.gbox .gs{color:#f5a623;letter-spacing:1px}.gbox .mu{color:var(--ink-2)}
+.gbox .op{color:var(--good);font-weight:600}.gbox .cl{color:#d93025;font-weight:600}
+.gbox details{margin-top:4px}.gbox summary{cursor:pointer;color:var(--ink-2);list-style:none}.gbox summary::-webkit-details-marker{display:none}
+.gbox ul{margin:6px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:13px}.gbox li.td{color:var(--ink);font-weight:600}
+.gbox .gl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gattr{font-size:11px;color:var(--ink-3);text-align:right;margin-top:6px;font-family:Roboto,Arial,sans-serif}
 .leaflet-control-attribution{font-size:10px;line-height:1.5;background:color-mix(in srgb,var(--surface) 75%,transparent)!important;color:var(--ink-2);border-radius:8px 0 0 0;padding:0 6px!important}
 .leaflet-control-attribution a{color:inherit}
 .leaflet-tile-pane{filter:saturate(.85) contrast(.97)}
@@ -330,6 +342,7 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
 var T={'zh-TW':['地圖筆記','收藏 · 分享 · 出發'],'zh-CN':['地图笔记','收藏 · 分享 · 出发'],en:['Map Notes','SAVE · SHARE · GO']}[l]||['地图笔记','收藏 · 分享 · 出发'];
 document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b').textContent=T[1];if(l==='en')document.querySelector('#splash .ss').style.display='none';})();</script>
 <div id="map"></div>
+<div id="glogo" hidden aria-label="Google"><svg viewBox="0 0 64 20" width="59" height="18" aria-hidden="true"><text x="1" y="15" font-family="Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#fff">Google</text></svg></div>
 <div id="top">
   <div id="bar">
     <div class="search">
@@ -405,6 +418,7 @@ const L10N = {
     spots:'常用地點', spotsDesc:'最多 3 個你常在的地方（家、公司…）。看地點時可以選從哪裡出發，也可以比較從各處過去要多久。會跟著你的帳號同步，只有你看得到。', addSpot:'新增常用地點', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名稱，例如：家、公司、爸媽家', changeLoc:'改位置', pickLoc:'選擇位置', spotsCount:n=>`${n} / 3`, fromLbl:'出發地', compare:'比較', fastest:'最近', mode:'通勤方式', modeCar:'開車', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'設定常用地點，就能看到過去要多久', delSpotConfirm:'刪除這個常用地點？',
     spotIcon:'圖示', spotNameLbl:'名稱', spotLoc:'位置', nextLoc:'下一步：設定位置', setLocFor:n=>`設定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'請先填名稱', spotNoLoc:'還沒設定位置',
     skipRest:'跳過剩下的', keepOpen:'匯入時請讓 App 保持開著；切到別的 App 會暫停。已經查好的地點會先存起來。', importStopped:'已停止，剩下的放在附近並標為「待確認」',
+    styleGsat:'Google 衛星', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -455,6 +469,7 @@ const L10N = {
     spots:'常用地点', spotsDesc:'最多 3 个你常在的地方（家、公司…）。看地点时可以选从哪里出发，也可以比较从各处过去要多久。会跟着你的账号同步，只有你看得到。', addSpot:'新增常用地点', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名称，例如：家、公司、爸妈家', changeLoc:'改位置', pickLoc:'选择位置', spotsCount:n=>`${n} / 3`, fromLbl:'出发地', compare:'比较', fastest:'最近', mode:'通勤方式', modeCar:'开车', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'设定常用地点，就能看到过去要多久', delSpotConfirm:'删除这个常用地点？',
     spotIcon:'图标', spotNameLbl:'名称', spotLoc:'位置', nextLoc:'下一步：设定位置', setLocFor:n=>`设定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'请先填名称', spotNoLoc:'还没设定位置',
     skipRest:'跳过剩下的', keepOpen:'导入时请让 App 保持开着；切到别的 App 会暂停。已经查好的地点会先存起来。', importStopped:'已停止，剩下的放在附近并标为「待确认」',
+    styleGsat:'Google 卫星', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -505,6 +520,7 @@ const L10N = {
     spots:'Frequent places', spotsDesc:'Up to 3 places you’re often at (home, work…). On a place you can pick where you start from and compare how long it takes from each. Synced with your account; only you can see them.', addSpot:'Add a frequent place', spotDef1:'Home', spotDef2:'Work', spotDef3:'Often', spotNamePh:'Name, e.g. Home, Work, Parents', changeLoc:'Change location', pickLoc:'Pick a location', spotsCount:n=>`${n} / 3`, fromLbl:'From', compare:'Compare', fastest:'Closest', mode:'Getting around', modeCar:'Car', modeTransit:'Public transport', transitOpen:'See public transport in Google Maps', setSpots:'Add your frequent places to see travel times', delSpotConfirm:'Delete this frequent place?',
     spotIcon:'Icon', spotNameLbl:'Name', spotLoc:'Location', nextLoc:'Next: set the location', setLocFor:n=>`Where is “${n}”?`, back:'Back', spotAdded:n=>`Added “${n}”`, spotUpdated:'Updated', spotNameReq:'Please enter a name first', spotNoLoc:'No location yet',
     skipRest:'Skip the rest', keepOpen:'Keep the app open while importing — switching apps pauses it. Places found so far are saved as it goes.', importStopped:'Stopped — the rest were placed nearby and marked “Check”',
+    styleGsat:'Google satellite', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -580,12 +596,13 @@ const clean = o => JSON.parse(JSON.stringify(o));
 const safeId = v => String(v ?? '').replace(/[^\w.-]/g, '').slice(0, 80);
 const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#8b8794';
 const safeEmoji = e => String(e ?? '').replace(/[<>&"'`\\]/g, '').slice(0, 16);
+const safeGid = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 300);   // Google place id
 const safeUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; return /^[\w-]+(\.[\w-]+)+\//.test(u) ? 'https://' + u : ''; };
 const normTag = c => ({...c, id: safeId(c.id) || uid(), name: String(c.name ?? ''), emoji: safeEmoji(c.emoji) || '🏷️', color: safeColor(c.color)});
 const normP = (p, fallbackTag) => ({...p, id: safeId(p.id) || uid(), name: String(p.name || t('untitled')), lat: +p.lat, lng: +p.lng,
   tags: (Array.isArray(p.tags) ? p.tags : p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []).map(safeId),
   status: p.status === 'been' ? 'been' : 'want', rating: Math.min(5, Math.max(0, Math.round(+p.rating || 0))),
-  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted, needsCheck: !!p.needsCheck});
+  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted, needsCheck: !!p.needsCheck, gid: safeGid(p.gid)});
 const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
@@ -916,7 +933,110 @@ const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat,
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '28';
+const APP_VERSION = '29';
+/* ================= Google (Places + satellite tiles) ================= */
+// Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
+// map gets Google satellite. Every call falls back to the free services when there's no key, the daily
+// quota is used up, or Google can't be reached. Google's details (rating, hours…) are only kept in
+// memory, never saved (their terms); the place id is saved so we can ask again later.
+const GKEY = () => String(window.GOOGLE_KEY || '');
+const GOFF = {};   // api → until when we stop asking (quota used up / key refused)
+const gLang = () => lang === 'en' ? 'en' : lang === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+const gSess = () => crypto.randomUUID ? crypto.randomUUID() : rand();
+const gBias = (c, r = 50000) => ({circle: {center: {latitude: c.lat, longitude: c.lng}, radius: r}});
+async function gFetch(api, url, opts = {}) {
+  if (!GKEY() || GOFF[api] > Date.now()) return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(url, {...opts, signal: ctl.signal, headers: {'Content-Type': 'application/json', 'X-Goog-Api-Key': GKEY(), ...(opts.headers || {})}});
+    if (r.status === 429 || r.status === 403) { GOFF[api] = Date.now() + 15 * 60e3; return null; }
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+const PRICE = {PRICE_LEVEL_INEXPENSIVE: 1, PRICE_LEVEL_MODERATE: 2, PRICE_LEVEL_EXPENSIVE: 3, PRICE_LEVEL_VERY_EXPENSIVE: 4};
+const cidOf = u => { u = String(u || ''); const c = u.match(/[?&]cid=(\d+)/); if (c) return c[1];
+  const h = u.match(/0x[0-9a-f]+:0x([0-9a-f]+)/i); try { return h ? BigInt('0x' + h[1]).toString() : ''; } catch (e) { return ''; } };
+function gPlace(r) {
+  if (!r || !r.id || !r.location) return null;
+  const uri = String(r.googleMapsUri || '').replace(/[?&]g_mp=[^&]*/, '');
+  return {gid: safeGid(r.id), name: r.displayName?.text || '', addr: r.shortFormattedAddress || r.formattedAddress || '', lat: +r.location.latitude, lng: +r.location.longitude,
+    gurl: safeUrl(uri), cid: cidOf(uri), type: r.primaryType || '', typeName: r.primaryTypeDisplayName?.text || '', rating: +r.rating || 0, count: +r.userRatingCount || 0,
+    price: PRICE[r.priceLevel] || 0, open: r.currentOpeningHours ? !!r.currentOpeningHours.openNow : null, hours: r.regularOpeningHours?.weekdayDescriptions || [],
+    phone: r.nationalPhoneNumber || '', web: safeUrl(r.websiteUri), status: r.businessStatus || ''};
+}
+async function gAuto(q, sess) {
+  const c = map.getCenter(), o = origin().pt;
+  const r = await gFetch('auto', 'https://places.googleapis.com/v1/places:autocomplete', {method: 'POST',
+    body: JSON.stringify({input: q, sessionToken: sess, languageCode: gLang(), locationBias: gBias(c), origin: {latitude: o.lat, longitude: o.lng}})});
+  if (!r) return null;
+  return (r.suggestions || []).map(s => s.placePrediction).filter(Boolean).map(x => ({gid: safeGid(x.placeId),
+    name: x.structuredFormat?.mainText?.text || x.text?.text || '', addr: x.structuredFormat?.secondaryText?.text || '', d: x.distanceMeters, types: x.types || []})).filter(x => x.gid);
+}
+const G_BASIC = 'id,displayName,formattedAddress,shortFormattedAddress,location,googleMapsUri,primaryType';
+const G_FULL = G_BASIC + ',primaryTypeDisplayName,rating,userRatingCount,priceLevel,currentOpeningHours.openNow,regularOpeningHours.weekdayDescriptions,nationalPhoneNumber,websiteUri,businessStatus';
+const GCACHE = {};
+async function gDetails(gid, full, sess) {
+  const k = gid + (full ? '+' : ''); if (GCACHE[k] || (!full && GCACHE[gid + '+'])) return GCACHE[k] || GCACHE[gid + '+'];
+  if (gDetails.busy?.[k]) return gDetails.busy[k];   // same request already on its way: don't pay twice
+  (gDetails.busy ||= {})[k] = gDetailsGet(gid, full, sess, k).finally(() => delete gDetails.busy[k]);
+  return gDetails.busy[k];
+}
+async function gDetailsGet(gid, full, sess, k) {
+  const r = await gFetch('place', `https://places.googleapis.com/v1/places/${encodeURIComponent(gid)}?languageCode=${gLang()}${sess ? '&sessionToken=' + encodeURIComponent(sess) : ''}`,
+    {headers: {'X-Goog-FieldMask': full ? G_FULL : G_BASIC}});
+  const v = gPlace(r); if (v) GCACHE[k] = v; return v;
+}
+async function gText(q, near, n = 5) {
+  const r = await gFetch('text', 'https://places.googleapis.com/v1/places:searchText', {method: 'POST',
+    headers: {'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.googleMapsUri'},
+    body: JSON.stringify({textQuery: q, pageSize: n, languageCode: gLang(), ...(near ? {locationBias: gBias(near)} : {})})});
+  return r ? (r.places || []).map(gPlace).filter(Boolean) : null;
+}
+// Find a place from a Google list by name. The list's link carries the place's Google id ("cid"), so
+// among the results the one with the same id is certainly right (e.g. the right branch of a chain).
+// null = Google unavailable, false = nothing found.
+async function gLocate(title, url, near, region) {
+  const cid = cidOf(url), rs = await gText(title, near, cid ? 5 : 1);
+  if (!rs) return null;
+  const exact = cid ? rs.find(x => x.cid === cid) : null;
+  const r = exact || rs.find(x => !region || dist(region, x) < REGION_KM * 1000);
+  return r ? {...r, exact: !!exact} : false;
+}
+// Google first, then the free name lookup
+async function locateName(title, url, near, region) {
+  const g = title ? await gLocate(title, url, near, region) : null;
+  if (g) return g;
+  return geocodeName(title, near, region);
+}
+// ---- Google satellite tiles (Map Tiles API) ----
+async function gTileSession() {
+  const k = 'mapnote.gts.' + gLang(), kh = GKEY().slice(-10);   // runs at launch, before hashStr exists
+  try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.k === kh && c.exp > Date.now() / 1000 + 3600) return c.s; } catch (e) {}
+  if (GOFF.tiles > Date.now()) return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY())}`, {method: 'POST', signal: ctl.signal,
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mapType: 'satellite', language: gLang(), region: 'MY', layerTypes: ['layerRoadmap']})});
+    if (!r.ok) { GOFF.tiles = Date.now() + 15 * 60e3; return null; }
+    const j = await r.json(); if (!j.session) return null;
+    try { localStorage.setItem(k, JSON.stringify({s: j.session, exp: +j.expiry || 0, k: kh})); } catch (e) {}
+    return j.session;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+let gAttr = '', gAttrTm = null, gSessCur = '';
+function gAttribution() {   // Google asks for the imagery owners of what's on screen
+  clearTimeout(gAttrTm);
+  gAttrTm = setTimeout(async () => {
+    if (curStyle !== 'gsat' || !gSessCur) return;
+    const b = map.getBounds();
+    try {
+      const r = await (await fetch(`https://tile.googleapis.com/tile/v1/viewport?session=${gSessCur}&key=${encodeURIComponent(GKEY())}&zoom=${map.getZoom()}&north=${b.getNorth()}&south=${b.getSouth()}&east=${b.getEast()}&west=${b.getWest()}`)).json();
+      if (curStyle !== 'gsat' || !r.copyright) return;
+      setGAttr(esc(r.copyright));
+    } catch (e) {}
+  }, 500);
+}
+function setGAttr(a) { if (gAttr) map.attributionControl.removeAttribution(gAttr); gAttr = a; if (a) map.attributionControl.addAttribution(a); }
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -927,21 +1047,42 @@ const STYLES = {
   // satellite with roads, road names and place names drawn on top (like a "hybrid" map)
   hybrid: {url: ESRI('World_Imagery'), attr: SAT_ATTR + ', HERE, Garmin', max: 19, sat: true, fallback: 'street',
            overlays: [ESRI('Reference/World_Transportation'), ESRI('Reference/World_Boundaries_and_Places')]},
+  // Google satellite with roads and names (only with a Google key); falls back to the Esri one above
+  gsat:   {google: true, url: ESRI('World_Imagery'), overlays: [ESRI('Reference/World_Transportation')], max: 19, sat: true, fallback: 'hybrid'},
   topo:   {url: ESRI('World_Topo_Map'), attr: 'Tiles © Esri', max: 19, fallback: 'street'},
 };
+if (!GKEY()) delete STYLES.gsat;
 const styleKey = () => { try { const k = localStorage.getItem('mapnote.style'); return STYLES[k] ? k : 'std'; } catch (e) { return 'std'; } };
-let curStyle = null, tileLayer = null, overlayLayer = null;
+let curStyle = null, tileLayer = null, overlayLayer = null, tileGen = 0;
 function useTiles(key) {
-  if (tileLayer) tileLayer.remove();
+  if (tileLayer) { tileLayer.remove(); tileLayer = null; }
   if (overlayLayer) { overlayLayer.remove(); overlayLayer = null; }
-  curStyle = key; let ok = 0, bad = 0;
+  curStyle = key; let ok = 0, bad = 0; const gen = ++tileGen;
   const st = STYLES[key];
+  setGAttr(''); map.off('moveend', gAttribution); $('#glogo').hidden = !st.google; $('#map').classList.toggle('gsat', !!st.google);
+  if (st.google) {
+    $('#map').classList.add('sat');
+    gTileSession().then(s => {
+      if (gen !== tileGen) return;   // switched again meanwhile
+      if (!s) { toast(t('gTilesOff')); return useTiles(st.fallback); }
+      gSessCur = s; let run = 0;
+      tileLayer = L.tileLayer(`https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${s}&key=${encodeURIComponent(GKEY())}`, {maxZoom: st.max, zIndex: 1}).addTo(map);
+      tileLayer.on('tileload', () => { ok++; run = 0; });
+      tileLayer.on('tileerror', () => { run++;   // quota used up / session expired → free satellite
+        if ((!ok && run >= 4) || run >= 12) { try { localStorage.removeItem('mapnote.gts.' + gLang()); } catch (e) {} if (gen === tileGen) { toast(t('gTilesOff')); useTiles(st.fallback); } } });
+      tileReady(tileLayer);
+      map.on('moveend', gAttribution); gAttribution();
+    });
+    return;
+  }
   tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr, zIndex: 1}).addTo(map);
   if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2}))).addTo(map);
   $('#map').classList.toggle('sat', !!st.sat);
   tileLayer.on('tileload', () => ok++);
   tileLayer.on('tileerror', () => { bad++; if (!ok && bad >= 4 && st.fallback) useTiles(st.fallback); });   // provider down → fallback
+  tileReady(tileLayer);
 }
+function tileReady(l) { (tileReady.fns || []).forEach(f => l.once('load', f)); tileReady.fns = []; }
 useTiles(styleKey());
 const layer = L.layerGroup().addTo(map);
 let homeMarker = null, meMarker = null, draft = null, selId = null;
@@ -991,7 +1132,7 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const fmtDist = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
-const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}`;
+const gInfo = p => safeUrl(p.gurl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''))}${p.gid ? '&query_place_id=' + p.gid : ''}`;
 // a looked-up (unconfirmed) location might be off, so send people to the real Google place instead
 const gNav = p => p.needsCheck && safeUrl(p.gurl) ? safeUrl(p.gurl) : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}${PREFS.mode === 'transit' ? '&travelmode=transit' : ''}`;
 const waze = p => p.needsCheck ? `https://waze.com/ul?q=${encodeURIComponent(p.name)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
@@ -1041,6 +1182,7 @@ function closeSheet() {
   if (reloadWhenIdle && !reloadedForSW) { reloadedForSW = true; flushTags(); setTimeout(() => location.reload(), 300); }
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (draft) { draft.remove(); draft = null; }
+  if (pvMk) { pvMk.remove(); pvMk = null; }
   if (selId) { selId = null; render(); }
 }
 function refreshSheet() {
@@ -1080,13 +1222,16 @@ function showPlace(id, pan = true) {
       <a class="act gm" target="_blank" rel="noopener" href="${esc(gNav(p))}" data-app="${esc(gNavApp(p))}" onclick="return openExt(event)"><span class="ai brand">${BRAND.gmaps}</span>${t('directions')}</a>
       ${PREFS.mode === 'transit' ? '' : `<a class="act wz" target="_blank" rel="noopener" href="${esc(waze(p))}" data-app="${esc(wazeApp(p))}" onclick="return openExt(event)"><span class="ai brand" style="background:#33ccff">${BRAND.waze}</span>${t('waze')}</a>`}
     </div>
+    ${GKEY() ? `<div id="ginfo">${GCACHE[p.gid + '+'] ? gHtml(GCACHE[p.gid + '+']) : ''}</div>` : ''}
     ${p.needsCheck ? `<div class="store warn" style="margin-top:0">${t('needsCheck')}
+      ${GKEY() ? `<div class="row2"><button class="btn primary" onclick="gFixOne('${p.id}',this)">🔎 ${t('gFix')}</button></div>` : ''}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, () => showPlace(id, false));
   if (pan) focusOn([p.lat, p.lng]);
+  if (GKEY() && !p.needsCheck) gCard(p);
   const o = origin();
   if (o.kind !== 'center' && PREFS.mode === 'car' && $('#drv')) {
     const el = $('#drv'); el.style.display = ''; el.innerHTML = `${ic('car')}${t('driveCalc')}`;
@@ -1103,6 +1248,49 @@ function showPlace(id, pan = true) {
     });
   }
 }
+// Google's rating, hours, phone… for a saved place (needs its Google id; for older places we look it up
+// once by name right where the pin is).
+const GNOPE = new Set();
+const nameWords = s => String(s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 || /[^\x00-\x7F]/.test(w));
+const sameName = (a, b) => { const ka = nameKey(a), kb = nameKey(b); if (ka && kb && (ka.includes(kb) || kb.includes(ka))) return true;
+  const wb = new Set(nameWords(b)); return nameWords(a).some(w => wb.has(w)); };
+async function gCard(p) {
+  let gid = p.gid;
+  if (!gid) {
+    if (GNOPE.has(p.id)) return; GNOPE.add(p.id);
+    const rs = await gText(p.name, p, 3);
+    const hit = (rs || []).find(x => dist(p, x) < 200 && sameName(p.name, x.name));
+    if (!hit) return;
+    gid = hit.gid; if (live(M()).some(x => x.id === p.id)) patchPlace(p.id, {gid});
+  }
+  if (GCACHE[gid + '+']) return;   // already shown
+  const el = $('#ginfo'); if (el && selId === p.id) el.innerHTML = `<div class="gbox mu">${t('gLoading')}</div>`;
+  const d = await gDetails(gid, true);
+  const e2 = $('#ginfo'); if (!e2 || selId !== p.id) return;
+  e2.innerHTML = d ? gHtml(d) : '';
+}
+function gHtml(d) {
+  const today = (new Date().getDay() + 6) % 7;   // Google lists Monday first
+  const stars = r => '★'.repeat(Math.round(r)) + '<span style="opacity:.3">' + '★'.repeat(5 - Math.round(r)) + '</span>';
+  const st = d.status === 'CLOSED_PERMANENTLY' ? `<span class="cl">${t('permClosed')}</span>` : d.status === 'CLOSED_TEMPORARILY' ? `<span class="cl">${t('tempClosed')}</span>`
+    : d.open === true ? `<span class="op">${t('openNow')}</span>` : d.open === false ? `<span class="cl">${t('closedNow')}</span>` : '';
+  const todayH = d.hours[today] ? esc(d.hours[today].replace(/^[^:：]+[:：]\s*/, '')) : '';
+  return `<div class="gbox">
+    ${d.rating || d.typeName || d.price ? `<div class="gr">${d.rating ? `<span class="rt">${d.rating.toFixed(1)}</span><span class="gs">${stars(d.rating)}</span><span class="mu">(${d.count.toLocaleString()})</span>` : ''}
+      ${d.typeName ? `<span class="mu">· ${esc(d.typeName)}</span>` : ''}${d.price ? `<span class="mu">· ${'$'.repeat(d.price)}</span>` : ''}</div>` : ''}
+    ${st || d.hours.length ? (d.hours.length ? `<details><summary><div class="gr">${st}${todayH ? `<span class="mu">· ${todayH}</span>` : ''}<span class="mu">▾</span></div></summary>
+      <ul>${d.hours.map((h, i) => `<li class="${i === today ? 'td' : ''}">${esc(h)}</li>`).join('')}</ul></details>` : `<div class="gr">${st}</div>`) : ''}
+    ${d.phone || d.web ? `<div class="gl">${d.phone ? `<a class="pill" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(d.phone)}</a>` : ''}${d.web ? `<a class="pill" target="_blank" rel="noopener" href="${esc(d.web)}">🌐 ${t('webLbl')}</a>` : ''}</div>` : ''}
+    <div class="gattr">Google Maps</div></div>`;
+}
+async function gFixOne(id, btn) {
+  const m = M(), p = live(m).find(x => x.id === id); if (!p) return;
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  const region = origin().pt, r = await gLocate(p.name, p.gurl, region, region);
+  if (!r) { toast(t(r === null ? 'searchFail' : 'gNoMatch')); return showPlace(id, false); }
+  patchPlace(id, {lat: r.lat, lng: r.lng, addr: r.addr || p.addr, gid: r.gid, needsCheck: !r.exact}, m);
+  toast(t('gFixed')); showPlace(id);
+}
 function quick(id, k, v) { patchPlace(id, {[k]: v}); showPlace(id, false); }
 function delPlace(id) { selId = null; removePlace(id); closeSheet(); }
 function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
@@ -1112,6 +1300,7 @@ let FORM = null;
 function editForm(p) {
   FORM = {status: 'want', rating: 0, ...p, tags: [...(p.tags || (M().tags[0] ? [M().tags[0].id] : []))]};
   if (draft) draft.remove();
+  if (pvMk) { pvMk.remove(); pvMk = null; }
   draft = L.marker([p.lat, p.lng], {draggable: true, icon: pinIcon(mainTag(FORM)), zIndexOffset: 1000}).addTo(map)
     .on('dragend', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; $('#f-ll').textContent = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`; });
   document.activeElement?.blur();   // close the search keyboard
@@ -1182,6 +1371,7 @@ function showAdd() {
     <div id="results"></div>
     <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="addAtMe()">${ic('locate')}${t('addHere')}</button></div>
     <p class="hint" style="text-align:center">${t('longPress')}</p>`);
+  search.sess = gSess();
   let tm; $('#q').oninput = e => { const q = e.target.value.trim(); searchMine(q); clearTimeout(tm); tm = setTimeout(() => search(q), 350); };
   setTimeout(() => $('#q')?.focus(), 350);
 }
@@ -1213,6 +1403,17 @@ async function search(q) {
   }
   if (q.length < 2) return out.innerHTML = '';
   const c = map.getCenter(), from = origin().pt;
+  if (GKEY()) {   // Google suggestions (like typing in Google Maps); free search if Google can't answer
+    const g = await gAuto(q, search.sess || (search.sess = gSess()));
+    if ($('#q')?.value.trim() !== q) return;
+    if (g) {
+      search.g = g;
+      out.innerHTML = g.length ? `<div class="sec">${t('secGoogle')}</div>` + g.map((x, i) => `<div class="item" onclick="pickG(${i},this)"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div>${x.d != null ? `<span class="d">${fmtDist(x.d)}</span>` : ''}</div>`).join('')
+        + `<div class="gattr">powered by Google</div>`
+        : $('#mine')?.innerHTML ? '' : `<p class="hint">${t('notFound')}</p>`;
+      return;
+    }
+  }
   try {
     const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=10`)).json();
     if ($('#q')?.value.trim() !== q) return;   // a newer search is on its way
@@ -1226,6 +1427,42 @@ async function search(q) {
       ? `<div class="sec">${t('secNew')}</div>` + search.items.map((x, i) => `<div class="item" onclick="editForm({...search.items[${i}]})"><div class="dot plain">${ic('plus')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
       : $('#mine')?.innerHTML ? '' : `<p class="hint">${t('notFound')}</p>`;
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
+}
+const savedByGid = gid => { for (const m of Object.values(DB.maps)) { const p = live(m).find(x => x.gid === gid); if (p) return {p, m}; } return null; };
+async function pickG(i, row) {
+  const x = search.g?.[i]; if (!x) return;
+  if (row) row.style.opacity = .5;
+  let d = await gDetails(x.gid, true, search.sess);
+  search.sess = gSess();   // a search session ends with the details request
+  if (!d) { const rs = await gText([x.name, x.addr].filter(Boolean).join(' '), map.getCenter(), 1); d = rs && rs[0]; }
+  if (row) row.style.opacity = '';
+  if (!d) return toast(t('searchFail'));
+  showGPreview(d);
+}
+// Google type → one of the starter tags, if this map still has it
+function guessTag(type) {
+  const k = /cafe|coffee|tea_house/.test(type) ? 'cafe' : /bar|pub|bubble|juice|drink|wine|brew/.test(type) ? 'drink'
+    : /restaurant|food|bakery|meal|dessert|diner|steak|noodle|ramen|sushi|pizza|hawker/.test(type) ? 'food'
+    : /convenience|supermarket|grocery|market|pharmacy|drugstore/.test(type) ? 'store'
+    : /store|shop|mall|boutique|clothing|outlet/.test(type) ? 'shop'
+    : /tourist|attraction|park|museum|landmark|gallery|zoo|beach|temple|church|mosque|monument|viewpoint/.test(type) ? 'sight' : '';
+  return M().tags.some(c => c.id === k) ? [k] : null;
+}
+let pvMk = null;
+function showGPreview(d) {
+  const have = savedByGid(d.gid);
+  GCACHE[d.gid + '+'] = d;
+  if (pvMk) pvMk.remove();
+  pvMk = L.marker([d.lat, d.lng], {icon: pinIcon({color: '#ea4335', emoji: '📍'}), zIndexOffset: 900}).addTo(map);
+  showGPreview.d = d;
+  sheet('', `<div style="--c:#ea4335">
+    <div class="ph"><div class="ph-ic">📍</div><div style="min-width:0"><h2>${esc(d.name)}</h2>${d.addr ? `<div class="addr">${esc(d.addr)}</div>` : ''}</div></div>
+    ${gHtml(d)}
+    ${have ? `<div class="store">${esc(t('savedIn', mapName(have.m)))}<div class="row2"><button class="btn primary" onclick="openPlaceIn('${have.m.meta.id}','${have.p.id}')">${t('openSaved')}</button></div></div>`
+      : `<div class="row2"><button class="btn primary" onclick="const d=showGPreview.d;editForm({name:d.name,lat:d.lat,lng:d.lng,addr:d.addr,gurl:d.gurl,gid:d.gid,...(guessTag(d.type)?{tags:guessTag(d.type)}:{})})">${ic('plus')}${t('addToMap')}</button></div>`}
+    <div class="row2"><a class="btn" target="_blank" rel="noopener" href="${esc(d.gurl || gInfo({...d, gurl: ''}))}" data-app="${esc(gApp(d.gurl || gInfo({...d, gurl: ''})))}" onclick="return openExt(event)"><span class="ai brand" style="width:22px;height:22px">${BRAND.gmaps}</span>Google Maps</a>
+      <button class="btn" onclick="showAdd()">‹ ${t('back')}</button></div></div>`);
+  focusOn([d.lat, d.lng], Math.max(map.getZoom(), 16));
 }
 function parseG(u) {
   const m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
@@ -1305,7 +1542,7 @@ function showList() {
     <div class="origin" style="margin:0 0 10px"><span class="olbl">${PREFS.mode === 'car' ? '🚗' : '🚌'} ${t('fromLbl')}</span>${originChips()}
       ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
     ${nCheck ? `<div style="margin:0 0 10px"><button class="pill${F.onlyCheck ? ' on' : ''}" onclick="F.onlyCheck=!F.onlyCheck;showList()">⚠️ ${t('onlyCheck', nCheck)}</button>
-      ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t('recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
+      ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t(GKEY() ? 'recheckG' : 'recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
@@ -1615,12 +1852,30 @@ async function homeSearch(q) {
     return;
   }
   if (q.length < 2) return out.innerHTML = '';
+  if (GKEY()) {
+    const g = await gAuto(q, homeSearch.sess || (homeSearch.sess = gSess()));
+    if ($('#hq')?.value.trim() !== q) return;
+    if (g) {
+      homeSearch.g = g;
+      out.innerHTML = (g.map((x, i) => `<div class="item" onclick="pickHomeG(${i},this)"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div></div>`).join('')
+        || `<p class="hint">${t('notFound')}</p>`) + (g.length ? `<div class="gattr">powered by Google</div>` : '');
+      return;
+    }
+  }
   try {
     const items = await findPlaces(q); if ($('#hq')?.value.trim() !== q) return;
     homeSearch.items = items;
     out.innerHTML = items.map((x, i) => `<div class="item" onclick="const x=homeSearch.items[${i}];setSpotAt(x.lat,x.lng,x.addr||x.name)"><div class="dot plain">${ic('pin')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div></div>`).join('')
       || `<p class="hint">${t('notFound')}</p>`;
   } catch (e) { out.innerHTML = `<p class="hint">${t('searchFail')}</p>`; }
+}
+async function pickHomeG(i, row) {
+  const x = homeSearch.g?.[i]; if (!x) return;
+  if (row) row.style.opacity = .5;
+  const d = await gDetails(x.gid, false, homeSearch.sess); homeSearch.sess = gSess();
+  if (row) row.style.opacity = '';
+  if (!d) return toast(t('searchFail'));
+  setSpotAt(d.lat, d.lng, [x.name, x.addr].filter(Boolean).join(', '));
 }
 function showMe(ll) {
   if (meMarker) meMarker.setLatLng(ll);
@@ -1826,11 +2081,11 @@ function applyKML(items) {
 }
 async function recheckNearby() {
   const m = M(), list = live(m).filter(p => p.needsCheck), region = origin().pt; let moved = 0, i = 0;
-  sheet(t('recheck'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>`);
+  sheet(t(GKEY() ? 'recheckG' : 'recheck'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>`);
   for (const p of list) {
     i++; const el = $('#cprog'); if (el) { el.textContent = t('csvProgress', i, list.length); $('#cname').textContent = p.name; }
-    const r = await geocodeName(p.name, region, region).catch(() => null);
-    if (r && dist(p, r) > 50) { patchPlace(p.id, {lat: r.lat, lng: r.lng, addr: r.addr || ''}, m); moved++; }
+    const r = await locateName(p.name, p.gurl, region, region).catch(() => null);
+    if (r && (dist(p, r) > 50 || r.exact)) { patchPlace(p.id, {lat: r.lat, lng: r.lng, addr: r.addr || '', ...(r.gid ? {gid: r.gid} : {}), ...(r.exact ? {needsCheck: false} : {})}, m); moved++; }
   }
   render(); fitMap(); F.onlyCheck = true; showList(); toast(t('recheckDone', moved));
 }
@@ -1882,14 +2137,14 @@ async function runCsvImport(lists, mode) {
       progress(it.title); done++;
       const id = 'gs' + hashStr(l.name + '|' + (it.url || it.title));
       if (target.places.some(p => p.id === id)) { skipped++; continue; }   // re-importing never duplicates or overwrites
-      const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false;
+      const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false, gid = '';
       if (!pt) {
         needs = true;
-        const r = geocodeName.stop ? null : await geocodeName(it.title || g.name, near(), home).catch(() => null);
-        if (r) { pt = r; addr = r.addr; } else pt = near();
+        const r = geocodeName.stop ? null : await locateName(it.title || g.name, it.url, near(), home).catch(() => null);
+        if (r) { pt = r; addr = r.addr; gid = r.gid || ''; needs = !r.exact; } else pt = near();
       }
       if (!needs || (addr && !pt.areaOnly)) found.push({lat: pt.lat, lng: pt.lng});
-      batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: tagId ? [tagId] : [], needsCheck: needs}));
+      batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: tagId ? [tagId] : [], needsCheck: needs, gid}));
       added++; if (needs) check++;
       putPlaces(batch.splice(0), target);   // save each place right away: nothing is lost if the app closes
     }
@@ -1951,7 +2206,8 @@ render(); checkHash(); initCloud(); locateOnLaunch();
   const t0 = performance.now();
   const hide = () => { const sp = $('#splash'); if (!sp || sp.classList.contains('out')) return;
     setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); document.documentElement.classList.add('ready'); }, 500); }, Math.max(0, 600 - (performance.now() - t0))); };
-  tileLayer.once('load', hide); setTimeout(hide, 2500);
+  if (tileLayer) tileLayer.once('load', hide); else tileReady.fns = [hide];
+  setTimeout(hide, 2500);
 })();
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;
