@@ -382,7 +382,6 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
     <div class="search">
       <button class="mapsw" onclick="showMaps()"><span class="mi2" id="mapEmoji"></span><span class="mt"><b id="mapName"></b><small id="mapSub"></small></span><span class="cv" data-icon="down"></span></button>
     </div>
-    <button class="round" id="qbtn" onclick="showAdd()" data-icon="search" aria-label="search"></button>
     <button class="round" id="acct" onclick="showSettings()" aria-label="settings"></button>
   </div>
   <div id="chips"></div>
@@ -392,7 +391,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
   <div class="fabs">
     <button class="fab-s lay" onclick="showStyles()" data-icon="layers" aria-label="map style"></button>
     <button class="fab-s" onclick="locate()" data-icon="locate" aria-label="locate"></button>
-    <button class="fab" onclick="showAdd()" data-icon="plus" aria-label="add"></button>
+    <button class="fab" id="qbtn" onclick="showAdd()" data-icon="search" aria-label="search"></button>
   </div>
 </div>
 <div id="scrim" onclick="closeSheet()"></div>
@@ -406,7 +405,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
-    app:'地圖筆記', searchPh:'搜尋已存的地點或新店家', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
+    app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
@@ -461,7 +460,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
-    app:'地图笔记', searchPh:'搜索已存的地点或新店家', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
+    app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
@@ -516,7 +515,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
-    app:'Map Notes', searchPh:'Search saved or new places', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
+    app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
@@ -1002,7 +1001,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '46';
+const APP_VERSION = '47';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
