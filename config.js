@@ -12,6 +12,13 @@ window.FIREBASE_CONFIG = {
   appId: "1:710756664773:web:ff0be34f5242f616f577ac"
 };
 
+// ── Google 地点搜索 + Google 卫星图 / Google Places + satellite ─────────────
+// 这把金钥只能在 bryanwoo988.github.io 使用，而且只开放 Places API (New) 和 Map Tiles API，
+// 每日用量有上限（Google Cloud 项目 mypoint-maps）。留空 = 用免费的 OpenStreetMap 搜索和 Esri 卫星图。
+// Restricted to bryanwoo988.github.io + Places API (New) + Map Tiles API, with daily quotas.
+// Leave empty to use the free OpenStreetMap search and Esri satellite instead.
+window.GOOGLE_KEY = "AIzaSyBXhRlDXnPm1eK0OOYRtWHCmaAzF2nM9uQ";
+
 /* 例 / Example:
 window.FIREBASE_CONFIG = {
   apiKey: "AIza...",
