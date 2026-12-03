@@ -80,6 +80,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
 #glogo{position:fixed;z-index:999;left:16px;bottom:calc(env(safe-area-inset-bottom) + 3px);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.5));line-height:0}
 #glogo[hidden]{display:none}
+#glogo.light{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}#glogo.light text{fill:#5f6368}
 #map.gsat .leaflet-control-attribution{max-width:calc(100vw - 90px);background:transparent!important;box-shadow:none;color:#fff;font-size:9px;line-height:1.35;text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.6);padding:0 6px 2px!important}
 .gbox .gl a{text-decoration:none}
 .gbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);font-size:14px;line-height:1.55}
@@ -112,7 +113,7 @@ html.dark .hint.gq{background:#3a2c10;color:#f5c66b}
 .leaflet-control-attribution{font-size:10px;line-height:1.5;background:color-mix(in srgb,var(--surface) 75%,transparent)!important;color:var(--ink-2);border-radius:8px 0 0 0;padding:0 6px!important}
 .leaflet-control-attribution a{color:inherit}
 .leaflet-tile-pane{filter:saturate(.85) contrast(.97)}
-#map.sat .leaflet-tile-pane{filter:none!important}
+#map.sat .leaflet-tile-pane,#map.raw .leaflet-tile-pane{filter:none!important}
 html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
 
 /* ---- top ---- */
@@ -453,7 +454,7 @@ const L10N = {
     spots:'常用地點', spotsDesc:'最多 3 個你常在的地方（家、公司…）。看地點時可以選從哪裡出發，也可以比較從各處過去要多久。會跟著你的帳號同步，只有你看得到。', addSpot:'新增常用地點', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名稱，例如：家、公司、爸媽家', changeLoc:'改位置', pickLoc:'選擇位置', spotsCount:n=>`${n} / 3`, fromLbl:'出發地', compare:'比較', fastest:'最近', mode:'通勤方式', modeCar:'開車', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'設定常用地點，就能看到過去要多久', delSpotConfirm:'刪除這個常用地點？',
     spotIcon:'圖示', spotNameLbl:'名稱', spotLoc:'位置', nextLoc:'下一步：設定位置', setLocFor:n=>`設定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'請先填名稱', spotNoLoc:'還沒設定位置',
     skipRest:'跳過剩下的', keepOpen:'匯入時請讓 App 保持開著；切到別的 App 會暫停。已經查好的地點會先存起來。', importStopped:'已停止，剩下的放在附近並標為「待確認」',
-    styleGsat:'Google 衛星', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
+    styleGsat:'Google 衛星', styleGclean:'Google 清爽', gCleanOff:'Google 清爽地圖暫時無法使用（可能今天的用量已滿），已換成街道地圖', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜尋的用量已滿，暫時改用免費搜尋，結果可能比較少。${w} 恢復。`, gqCard:w=>`今天 Google 評分的用量已滿，${w} 恢復。現在可以按上面的「評價·營業」到 Google Maps 看。`, gqTiles:w=>`Google 衛星圖今天的用量已滿，已換成一般衛星圖，${w} 恢復。`, gqImport:(n,w)=>`Google 今天的用量已滿，有 ${n} 個地點改用店名查，請確認位置。${w} 恢復後，可以在清單按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已滿，${w} 恢復後再試一次。`, gNet:'暫時無法使用 Google（可能是網路問題），已改用免費服務。', gNetImport:n=>`暫時無法使用 Google（可能是網路問題），有 ${n} 個地點改用店名查，請確認位置。`,
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
     nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
@@ -508,7 +509,7 @@ const L10N = {
     spots:'常用地点', spotsDesc:'最多 3 个你常在的地方（家、公司…）。看地点时可以选从哪里出发，也可以比较从各处过去要多久。会跟着你的账号同步，只有你看得到。', addSpot:'新增常用地点', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名称，例如：家、公司、爸妈家', changeLoc:'改位置', pickLoc:'选择位置', spotsCount:n=>`${n} / 3`, fromLbl:'出发地', compare:'比较', fastest:'最近', mode:'通勤方式', modeCar:'开车', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'设定常用地点，就能看到过去要多久', delSpotConfirm:'删除这个常用地点？',
     spotIcon:'图标', spotNameLbl:'名称', spotLoc:'位置', nextLoc:'下一步：设定位置', setLocFor:n=>`设定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'请先填名称', spotNoLoc:'还没设定位置',
     skipRest:'跳过剩下的', keepOpen:'导入时请让 App 保持开着；切到别的 App 会暂停。已经查好的地点会先存起来。', importStopped:'已停止，剩下的放在附近并标为「待确认」',
-    styleGsat:'Google 卫星', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
+    styleGsat:'Google 卫星', styleGclean:'Google 清爽', gCleanOff:'Google 清爽地图暂时无法使用（可能今天的用量已满），已换成街道地图', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜索的用量已满，暂时改用免费搜索，结果可能比较少。${w} 恢复。`, gqCard:w=>`今天 Google 评分的用量已满，${w} 恢复。现在可以按上面的「评价·营业」到 Google Maps 看。`, gqTiles:w=>`Google 卫星图今天的用量已满，已换成一般卫星图，${w} 恢复。`, gqImport:(n,w)=>`Google 今天的用量已满，有 ${n} 个地点改用店名查，请确认位置。${w} 恢复后，可以在列表按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已满，${w} 恢复后再试一次。`, gNet:'暂时无法使用 Google（可能是网络问题），已改用免费服务。', gNetImport:n=>`暂时无法使用 Google（可能是网络问题），有 ${n} 个地点改用店名查，请确认位置。`,
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
     nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
@@ -563,7 +564,7 @@ const L10N = {
     spots:'Frequent places', spotsDesc:'Up to 3 places you’re often at (home, work…). On a place you can pick where you start from and compare how long it takes from each. Synced with your account; only you can see them.', addSpot:'Add a frequent place', spotDef1:'Home', spotDef2:'Work', spotDef3:'Often', spotNamePh:'Name, e.g. Home, Work, Parents', changeLoc:'Change location', pickLoc:'Pick a location', spotsCount:n=>`${n} / 3`, fromLbl:'From', compare:'Compare', fastest:'Closest', mode:'Getting around', modeCar:'Car', modeTransit:'Public transport', transitOpen:'See public transport in Google Maps', setSpots:'Add your frequent places to see travel times', delSpotConfirm:'Delete this frequent place?',
     spotIcon:'Icon', spotNameLbl:'Name', spotLoc:'Location', nextLoc:'Next: set the location', setLocFor:n=>`Where is “${n}”?`, back:'Back', spotAdded:n=>`Added “${n}”`, spotUpdated:'Updated', spotNameReq:'Please enter a name first', spotNoLoc:'No location yet',
     skipRest:'Skip the rest', keepOpen:'Keep the app open while importing — switching apps pauses it. Places found so far are saved as it goes.', importStopped:'Stopped — the rest were placed nearby and marked “Check”',
-    styleGsat:'Google satellite', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
+    styleGsat:'Google satellite', styleGclean:'Google Clean', gCleanOff:'Google Clean isn’t available right now (daily limit reached?), showing the streets map', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
     gWhenToday:'today', gWhenTomorrow:'tomorrow', gqSearch:w=>`Today’s Google search limit is used up, so the free search is used for now (fewer results). Back ${w}.`, gqCard:w=>`Today’s Google ratings limit is used up. Back ${w}. You can still tap “Reviews” above to see it in Google Maps.`, gqTiles:w=>`Today’s Google satellite limit is used up, showing the regular satellite map. Back ${w}.`, gqImport:(n,w)=>`Today’s Google limit is used up, so ${n} places were looked up by name — please check them. Once Google is back (${w}), tap “Look up again with Google” in the list.`, gqFix:w=>`Today’s Google limit is used up. Try again ${w}.`, gNet:'Google can’t be reached right now (network?), using the free services instead.', gNetImport:n=>`Google couldn’t be reached, so ${n} places were looked up by name — please check them.`,
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
     nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', backSearch:'Back to search', sharePlace:'Share', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
@@ -1003,7 +1004,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '49';
+const APP_VERSION = '50';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1109,16 +1110,52 @@ async function locateName(title, url, near, region) {
   if (g === null && GKEY()) locateName.noG = (locateName.noG || 0) + 1;   // Google couldn't answer (not "not found")
   return geocodeName(title, near, region);
 }
-// ---- Google satellite tiles (Map Tiles API) ----
-async function gTileSession() {
-  const k = 'mapnote.gts.' + gLang(), kh = GKEY().slice(-10);   // runs at launch, before hashStr exists
+// ---- Google tiles (Map Tiles API): satellite, and "Google Clean", a calm roadmap with our own colours ----
+const isDark = () => document.documentElement.classList.contains('dark');
+const S = (featureType, elementType, color) => ({...(featureType && {featureType}), ...(elementType && {elementType}), stylers: [{color}]});
+const OFF = (featureType, elementType) => ({...(featureType && {featureType}), ...(elementType && {elementType}), stylers: [{visibility: 'off'}]});
+// soft greens, pale town areas, white roads, clear blue water; businesses hidden so your own pins stand out
+const CLEAN_LIGHT = [
+  S(null, 'labels.text.fill', '#4a4a4a'), S(null, 'labels.text.stroke', '#ffffff'),
+  S('landscape.man_made', 'geometry', '#f1eee6'), S('landscape.natural', 'geometry', '#e2eed4'),
+  S('landscape.natural.landcover', 'geometry', '#cfe5bb'), S('landscape.natural.terrain', 'geometry', '#d6e8c4'),
+  OFF('poi.business'), OFF('poi', 'labels.icon'), S('poi', 'geometry', '#e9e6dc'),
+  S('poi.park', 'geometry', '#c3e2a8'), S('poi.park', 'labels.text.fill', '#4f7a3a'),
+  S('road', 'geometry.fill', '#ffffff'), S('road', 'geometry.stroke', '#d8d3c7'),
+  S('road.highway', 'geometry.fill', '#fdfcf7'), S('road.highway', 'geometry.stroke', '#c7c0b0'),
+  S('road', 'labels.text.fill', '#6b6b6b'), S('transit', 'geometry', '#d9d6ce'),
+  S('water', 'geometry', '#a5d5f2'), S('water', 'labels.text.fill', '#4a7ea8'),
+  S('administrative.locality', 'labels.text.fill', '#262626'), S('administrative', 'geometry.stroke', '#c8b6d3'),
+];
+// night version: deep green land, blue-grey towns, navy water, light roads and labels
+const CLEAN_DARK = [
+  S(null, 'labels.text.fill', '#e6e8ee'), S(null, 'labels.text.stroke', '#232a33'),
+  S('landscape.man_made', 'geometry', '#3a3f52'), S('landscape.natural', 'geometry', '#2c5a4d'),
+  S('landscape.natural.landcover', 'geometry', '#2b6150'), S('landscape.natural.terrain', 'geometry', '#2e5a4b'),
+  OFF('poi.business'), OFF('poi', 'labels.icon'), S('poi', 'geometry', '#373c4d'),
+  S('poi.park', 'geometry', '#2e6650'), S('poi.park', 'labels.text.fill', '#a4d8b4'),
+  S('road', 'geometry.fill', '#7b829b'), S('road', 'geometry.stroke', '#474d63'),
+  S('road.highway', 'geometry.fill', '#959bb1'), S('road.highway', 'geometry.stroke', '#555b72'),
+  S('road', 'labels.text.fill', '#e1e4ec'), S('transit', 'geometry', '#4a5066'),
+  S('water', 'geometry', '#2a3f9a'), S('water', 'labels.text.fill', '#aab9f0'),
+  S('administrative.locality', 'labels.text.fill', '#ffffff'), S('administrative', 'geometry.stroke', '#8b6f9c'),
+];
+const CLEAN_V = 1;   // bump when the colours change, so phones ask Google for the new look
+const GT = {
+  sat: () => ({mapType: 'satellite', layerTypes: ['layerRoadmap']}),
+  clean: () => ({mapType: 'roadmap', styles: isDark() ? CLEAN_DARK : CLEAN_LIGHT}),
+};
+const gtsKey = kind => 'mapnote.gts.' + (kind === 'sat' ? '' : kind + (isDark() ? 'D' : 'L') + CLEAN_V + '.') + gLang();
+const gTileCached = kind => { try { const c = JSON.parse(localStorage.getItem(gtsKey(kind)) || 'null'); return c && c.k === GKEY().slice(-10) && c.exp > Date.now() / 1000 + 3600 ? c.s : ''; } catch (e) { return ''; } };
+async function gTileSession(kind = 'sat') {
+  const k = gtsKey(kind), kh = GKEY().slice(-10);   // runs at launch, before hashStr exists
   if (gBlocked('tiles')) return null;
   try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.k === kh && c.exp > Date.now() / 1000 + 3600) return c.s; } catch (e) {}
   if (gBlocked('tiles')) return null;
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
   try {
     const r = await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY())}`, {method: 'POST', signal: ctl.signal,
-      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mapType: 'satellite', language: gLang(), region: 'MY', layerTypes: ['layerRoadmap']})});
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...GT[kind](), language: gLang(), region: 'MY'})});
     if (r.status === 429) { await g429('tiles', r); return null; }
     if (!r.ok) { gStop('tiles', r.status === 403 ? 'denied' : 'net'); return null; }
     const j = await r.json(); if (!j.session) return null; gOk('tiles');
@@ -1130,11 +1167,11 @@ let gAttr = '', gAttrTm = null, gSessCur = '';
 function gAttribution() {   // Google asks for the imagery owners of what's on screen
   clearTimeout(gAttrTm);
   gAttrTm = setTimeout(async () => {
-    if (curStyle !== 'gsat' || !gSessCur) return;
+    if (!STYLES[curStyle]?.google || !gSessCur) return;
     const b = map.getBounds();
     try {
       const r = await (await fetch(`https://tile.googleapis.com/tile/v1/viewport?session=${gSessCur}&key=${encodeURIComponent(GKEY())}&zoom=${map.getZoom()}&north=${b.getNorth()}&south=${b.getSouth()}&east=${b.getEast()}&west=${b.getWest()}`)).json();
-      if (curStyle !== 'gsat' || !r.copyright) return;
+      if (!STYLES[curStyle]?.google || !r.copyright) return;
       setGAttr(esc(r.copyright));
     } catch (e) {}
   }, 500);
@@ -1151,34 +1188,41 @@ const STYLES = {
   hybrid: {url: ESRI('World_Imagery'), attr: SAT_ATTR + ', HERE, Garmin', max: 19, sat: true, fallback: 'street',
            overlays: [ESRI('Reference/World_Transportation'), ESRI('Reference/World_Boundaries_and_Places')]},
   // Google satellite with roads and names (only with a Google key); falls back to the Esri one above
-  gsat:   {google: true, url: ESRI('World_Imagery'), overlays: [ESRI('Reference/World_Transportation')], max: 21, sat: true, fallback: 'hybrid'},
+  gsat:   {google: 'sat', url: ESRI('World_Imagery'), overlays: [ESRI('Reference/World_Transportation')], max: 21, sat: true, fallback: 'hybrid'},
+  // Google roadmap in calm colours (light / dark follows the app); falls back to the Esri streets map
+  gclean: {google: 'clean', url: ESRI('World_Street_Map'), max: 21, fallback: 'street'},
   topo:   {url: ESRI('World_Topo_Map'), attr: 'Tiles © Esri', max: 19, fallback: 'street'},
 };
-if (!GKEY()) delete STYLES.gsat;
+if (!GKEY()) { delete STYLES.gsat; delete STYLES.gclean; }
 const styleKey = () => { try { const k = localStorage.getItem('mapnote.style'); return STYLES[k] ? k : 'std'; } catch (e) { return 'std'; } };
-let curStyle = null, tileLayer = null, overlayLayer = null, tileGen = 0;
+let curStyle = null, tileLayer = null, overlayLayer = null, tileGen = 0, curDark = false;
+// Google Clean has its own night colours: switch with the app's light / dark mode
+new MutationObserver(() => { if (STYLES[curStyle]?.google === 'clean' && isDark() !== curDark) useTiles(curStyle); })
+  .observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
 function useTiles(key) {
   if (tileLayer) { tileLayer.remove(); tileLayer = null; }
   if (overlayLayer) { overlayLayer.remove(); overlayLayer = null; }
   curStyle = key; let ok = 0, bad = 0; const gen = ++tileGen;
   const st = STYLES[key];
-  setGAttr(''); map.off('moveend', gAttribution); $('#glogo').hidden = !st.google; $('#map').classList.toggle('gsat', !!st.google);
+  setGAttr(''); map.off('moveend', gAttribution); $('#glogo').hidden = !st.google; $('#glogo').classList.toggle('light', st.google === 'clean' && !isDark());
+  $('#map').classList.toggle('gsat', st.google === 'sat'); $('#map').classList.toggle('raw', st.google === 'clean');
   if (st.google) {
-    $('#map').classList.add('sat');
-    if (gBlocked('tiles')) { setTimeout(() => toast(gMsg('tiles', 'gqTiles') || t('gTilesOff')), 800); return useTiles(st.fallback); }
-    gTileSession().then(s => {
+    $('#map').classList.toggle('sat', !!st.sat); curDark = isDark();
+    const off = () => gMsg('tiles', 'gqTiles') || t(st.google === 'clean' ? 'gCleanOff' : 'gTilesOff');
+    if (gBlocked('tiles')) { setTimeout(() => toast(off()), 800); return useTiles(st.fallback); }
+    gTileSession(st.google).then(s => {
       if (gen !== tileGen) return;   // switched again meanwhile
-      if (!s) { toast(gMsg('tiles', 'gqTiles') || t('gTilesOff')); return useTiles(st.fallback); }
+      if (!s) { toast(off()); return useTiles(st.fallback); }
       gSessCur = s; let run = 0, probing = false;
       tileLayer = L.tileLayer(`https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${s}&key=${encodeURIComponent(GKEY())}`, {maxZoom: st.max, zIndex: 1}).addTo(map);
       tileLayer.on('tileload', () => { ok++; run = 0; });
       tileLayer.on('tileerror', e => { if (closeUpMissing(tileLayer, e)) return;
         run++;   // quota used up / session expired → free satellite
         if (probing || !((!ok && (run >= 4 || tileLayer._lowered)) || run >= 12)) return;
-        probing = true; try { localStorage.removeItem('mapnote.gts.' + gLang()); } catch (x) {}
+        probing = true; try { localStorage.removeItem(gtsKey(st.google)); } catch (x) {}
         // a failed <img> doesn't say why, so ask once ourselves to tell "limit reached" from "no network"
         fetch(e.tile.src).then(r => r.status === 429 ? g429('tiles', r) : gStop('tiles', r.status === 403 ? 'denied' : 'net'), () => gStop('tiles', 'net'))
-          .finally(() => { if (gen === tileGen) { toast(gMsg('tiles', 'gqTiles') || t('gTilesOff')); useTiles(st.fallback); } });
+          .finally(() => { if (gen === tileGen) { toast(off()); useTiles(st.fallback); } });
       });
       tileReady(tileLayer);
       map.on('moveend', gAttribution); gAttribution();
@@ -1978,7 +2022,7 @@ function showStyles() {
   const c = map.getCenter(), z = Math.min(Math.max(map.getZoom() - 1, 3), 16), xy = tileXY(c.lat, c.lng, z);
   const thumb = u => u.replace('{z}', xy.z).replace('{x}', xy.x).replace('{y}', xy.y);
   sheet(t('mapStyle'), `<div class="styles">${Object.entries(STYLES).map(([k, st]) =>
-    `<button class="${k === curStyle ? 'on' : ''}" onclick="setStyle('${k}')"><span class="th">${[st.url, ...(st.overlays || [])].map(u => `<img src="${thumb(u)}" alt="" loading="lazy">`).join('')}</span><span>${t('style' + k[0].toUpperCase() + k.slice(1))}</span></button>`).join('')}</div>`);
+    `<button class="${k === curStyle ? 'on' : ''}" onclick="setStyle('${k}')"><span class="th">${(st.google === 'clean' && gTileCached('clean') ? [`https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${gTileCached('clean')}&key=${encodeURIComponent(GKEY())}`] : [st.url, ...(st.overlays || [])]).map(u => `<img src="${thumb(u)}" alt="" loading="lazy">`).join('')}</span><span>${t('style' + k[0].toUpperCase() + k.slice(1))}</span></button>`).join('')}</div>`);
 }
 function setStyle(k) { try { localStorage.setItem('mapnote.style', k); } catch (e) {} useTiles(k); showStyles(); }
 
