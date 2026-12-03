@@ -404,6 +404,7 @@ const L10N = {
     shareCopy:'分享一份副本', shareCopyDesc:'產生連結給朋友，他打開後會得到這張地圖的一份副本（之後不會同步）。要一起即時編輯，請用「邀請朋友一起編輯」。', importAny:'匯入地點', importAnySub:'Google Maps 清單、星號地點，或本 App 的備份檔', importBackupHint:'也可以選本 App「匯出全部地圖備份」的檔案來還原。',
     spots:'常用地點', spotsDesc:'最多 3 個你常在的地方（家、公司…）。看地點時可以選從哪裡出發，也可以比較從各處過去要多久。會跟著你的帳號同步，只有你看得到。', addSpot:'新增常用地點', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名稱，例如：家、公司、爸媽家', changeLoc:'改位置', pickLoc:'選擇位置', spotsCount:n=>`${n} / 3`, fromLbl:'出發地', compare:'比較', fastest:'最近', mode:'通勤方式', modeCar:'開車', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'設定常用地點，就能看到過去要多久', delSpotConfirm:'刪除這個常用地點？',
     spotIcon:'圖示', spotNameLbl:'名稱', spotLoc:'位置', nextLoc:'下一步：設定位置', setLocFor:n=>`設定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'請先填名稱', spotNoLoc:'還沒設定位置',
+    skipRest:'跳過剩下的', keepOpen:'匯入時請讓 App 保持開著；切到別的 App 會暫停。已經查好的地點會先存起來。', importStopped:'已停止，剩下的放在附近並標為「待確認」',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -453,6 +454,7 @@ const L10N = {
     shareCopy:'分享一份副本', shareCopyDesc:'生成链接给朋友，他打开后会得到这张地图的一份副本（之后不会同步）。要一起实时编辑，请用「邀请朋友一起编辑」。', importAny:'导入地点', importAnySub:'Google Maps 清单、星号地点，或本 App 的备份文件', importBackupHint:'也可以选本 App「导出全部地图备份」的文件来还原。',
     spots:'常用地点', spotsDesc:'最多 3 个你常在的地方（家、公司…）。看地点时可以选从哪里出发，也可以比较从各处过去要多久。会跟着你的账号同步，只有你看得到。', addSpot:'新增常用地点', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名称，例如：家、公司、爸妈家', changeLoc:'改位置', pickLoc:'选择位置', spotsCount:n=>`${n} / 3`, fromLbl:'出发地', compare:'比较', fastest:'最近', mode:'通勤方式', modeCar:'开车', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'设定常用地点，就能看到过去要多久', delSpotConfirm:'删除这个常用地点？',
     spotIcon:'图标', spotNameLbl:'名称', spotLoc:'位置', nextLoc:'下一步：设定位置', setLocFor:n=>`设定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'请先填名称', spotNoLoc:'还没设定位置',
+    skipRest:'跳过剩下的', keepOpen:'导入时请让 App 保持开着；切到别的 App 会暂停。已经查好的地点会先存起来。', importStopped:'已停止，剩下的放在附近并标为「待确认」',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -502,6 +504,7 @@ const L10N = {
     shareCopy:'Share a copy', shareCopyDesc:'Create a link: friends who open it get their own copy of this map (it won’t sync). To edit together in real time, use “Invite friends to edit”.', importAny:'Import places', importAnySub:'Google Maps lists, starred places, or a backup from this app', importBackupHint:'You can also pick a file from “Export all maps” to restore it.',
     spots:'Frequent places', spotsDesc:'Up to 3 places you’re often at (home, work…). On a place you can pick where you start from and compare how long it takes from each. Synced with your account; only you can see them.', addSpot:'Add a frequent place', spotDef1:'Home', spotDef2:'Work', spotDef3:'Often', spotNamePh:'Name, e.g. Home, Work, Parents', changeLoc:'Change location', pickLoc:'Pick a location', spotsCount:n=>`${n} / 3`, fromLbl:'From', compare:'Compare', fastest:'Closest', mode:'Getting around', modeCar:'Car', modeTransit:'Public transport', transitOpen:'See public transport in Google Maps', setSpots:'Add your frequent places to see travel times', delSpotConfirm:'Delete this frequent place?',
     spotIcon:'Icon', spotNameLbl:'Name', spotLoc:'Location', nextLoc:'Next: set the location', setLocFor:n=>`Where is “${n}”?`, back:'Back', spotAdded:n=>`Added “${n}”`, spotUpdated:'Updated', spotNameReq:'Please enter a name first', spotNoLoc:'No location yet',
+    skipRest:'Skip the rest', keepOpen:'Keep the app open while importing — switching apps pauses it. Places found so far are saved as it goes.', importStopped:'Stopped — the rest were placed nearby and marked “Check”',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -913,7 +916,7 @@ const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat,
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '26';
+const APP_VERSION = '27';
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
@@ -1735,7 +1738,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const REGION_DEG = 5.5, REGION_KM = 750;
 async function photon(q, bias, region) {
   const bb = region ? `&bbox=${region.lng - REGION_DEG},${region.lat - REGION_DEG},${region.lng + REGION_DEG},${region.lat + REGION_DEG}` : '';
-  const r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ''}${bb}`)).json();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);   // never wait forever on a slow server
+  let r; try { r = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ''}${bb}`, {signal: ctl.signal})).json(); }
+  finally { clearTimeout(timer); }
   const f = (r.features || []).find(f => !region || dist(region, {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0]}) < REGION_KM * 1000);
   if (!f) return null; const a = f.properties;
   return {lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], addr: [a.city || a.county, a.district, a.street, a.housenumber].filter(Boolean).join(' ')};
@@ -1754,8 +1759,8 @@ function nameQueries(title) {
 }
 async function geocodeName(title, bias, region) {
   const {full, area} = nameQueries(title);
-  for (const q of full) { const r = await photon(q, bias, region).catch(() => null); await sleep(150); if (r) return r; }
-  for (const q of area) { const r = await photon(q, bias, region).catch(() => null); await sleep(150); if (r) return {...r, addr: r.addr || q, areaOnly: true}; }
+  for (const q of full.slice(0, 2)) { if (geocodeName.stop) return null; const r = await photon(q, bias, region).catch(() => null); await sleep(250); if (r) return r; }
+  for (const q of area.slice(0, 1)) { if (geocodeName.stop) return null; const r = await photon(q, bias, region).catch(() => null); await sleep(250); if (r) return {...r, addr: r.addr || q, areaOnly: true}; }
   return null;
 }
 function parseKML(text) {
@@ -1838,7 +1843,10 @@ async function runCsvImport(lists, mode) {
   const total = lists.reduce((n, l) => n + l.items.length, 0);
   let done = 0, added = 0, check = 0, skipped = 0;
   const progress = name => { const el = $('#cprog'); if (el) { el.textContent = t('csvProgress', done, total); $('#cname').textContent = name; } };
-  sheet(t('csvTitle'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>`);
+  geocodeName.stop = false;
+  sheet(t('csvTitle'), `<div class="empty"><div class="big">🔎</div><b id="cprog"></b><p class="hint" id="cname"></p></div>
+    <p class="hint" style="text-align:center">${t('keepOpen')}</p>
+    <div class="row2"><button class="btn" onclick="geocodeName.stop=true;this.disabled=true">${t('skipRest')}</button></div>`);
   const home = origin().pt, intoMap = M();
   for (const l of lists) {
     let target = intoMap, tagId = null;
@@ -1857,15 +1865,17 @@ async function runCsvImport(lists, mode) {
       const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false;
       if (!pt) {
         needs = true;
-        const r = await geocodeName(it.title || g.name, near(), home).catch(() => null);
+        const r = geocodeName.stop ? null : await geocodeName(it.title || g.name, near(), home).catch(() => null);
         if (r) { pt = r; addr = r.addr; } else pt = near();
       }
       if (!needs || (addr && !pt.areaOnly)) found.push({lat: pt.lat, lng: pt.lng});
       batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: tagId ? [tagId] : [], needsCheck: needs}));
       added++; if (needs) check++;
+      putPlaces(batch.splice(0), target);   // save each place right away: nothing is lost if the app closes
     }
     if (batch.length) putPlaces(batch, target);
   }
+  if (geocodeName.stop) toast(t('importStopped'));
   F.tags.clear(); render(); fitMap();
   sheet(t('csvTitle'), `<div class="empty"><div class="big">✅</div><b>${t('csvDone', added, check, skipped)}</b></div>
     ${check ? `<div class="row2"><button class="btn primary" onclick="F.onlyCheck=true;showList()">⚠️ ${t('seeCheck')}</button></div>` : ''}`);
