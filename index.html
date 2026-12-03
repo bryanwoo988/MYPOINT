@@ -100,6 +100,10 @@ html.dark .hint.gq{background:#3a2c10;color:#f5c66b}
 .selbar{position:sticky;bottom:0;margin:0 -4px;padding:0 4px}
 .selbar.on{padding:12px 4px calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(transparent,var(--surface) 30%)}
 .selbar .btn{width:100%}
+.selbar .row2{margin-top:0}.selbar .row2 .btn{width:auto;min-width:0}.selbar .row2 .btn.soft{flex:none;padding:0 16px}
+.tck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ink-3);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-sizing:border-box}
+.tck.on,.tck.mix{border-color:var(--accent);background:var(--accent)}
+.tck.on::after{content:'✓'}.tck.mix::after{content:'–'}
 .pick.on{border-color:var(--accent);background:var(--accent)}
 .pick.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
 .pill.back{margin:0 0 10px}
@@ -413,7 +417,7 @@ const L10N = {
     homeDesc:'設定後，每個地點都會顯示離家距離，清單也可由近到遠排序。', homeNotSet:'未設定', homeIsSet:'已設定',
     useGps:'使用目前定位', useCenter:'使用地圖中心', goHome:'回到家', clear:'清除', homeSet:'已設定家的位置', noGps:'無法取得定位',
     tagsDesc:'一個地點可以有多個標籤。點圖示可換成任何 emoji，點色點可換顏色。', newTag:'新增標籤', newTagName:'新標籤', newTagPrompt:'新標籤名稱',
-    delTagConfirm:n=>`有 ${n} 個地點使用這個標籤，確定刪除？`, delTagAsk:n=>`刪除「${n}」標籤？`, uncategorized:'未分類',
+    delTagConfirm:n=>`有 ${n} 個地點使用這個標籤，確定刪除？`, delTagAsk:n=>`刪除「${n}」標籤？`, bulkTags:'改標籤', bulkTitle:n=>`改標籤 · ${n} 間`, bulkHint:'點一下切換。✓ 全部都有，– 只有部分有。', bulkDoneBtn:'完成', bulkNoChange:'沒有改動', bulkAsk:(n,add,rm)=>`這 ${n} 間：${add ? `\n加上「${add}」` : ''}${rm ? `\n拿掉「${rm}」` : ''}\n\n確定？`, bulkDone:n=>`已更新 ${n} 間`, undone:'已復原', delTagTitle:n=>`刪除「${n}」`, delTagMoveHint:n=>`有 ${n} 個地點使用這個標籤。刪除前，要把它們移到哪個標籤？`, delTagMoveAsk:(n,a,b)=>`把 ${n} 間從「${a}」移到「${b}」，然後刪除「${a}」？`, delTagJust:'不移動，直接刪除', delTagJustHint:'只有這個標籤的地點會變成「未分類」。', delTagMoved:(n,b)=>`已把 ${n} 間移到「${b}」，標籤已刪除`, delTagDone:'標籤已刪除', uncategorized:'未分類',
     maps:'我的地圖', myMap:'我的地圖', newMap:'新增地圖', mapName:'地圖名稱', mapNamePh:'例如：台北美食、日本旅行', create:'建立',
     local:'僅此裝置', cloud:'雲端 · 可邀請朋友', sharedN:n=>`共享 · ${n} 人`, mapSettings:'地圖設定',
     invite:'邀請朋友一起編輯', inviteDesc:'朋友打開連結並用 Google 登入，就能和你即時一起新增、編輯這張地圖。', inviteCopied:'邀請連結已複製',
@@ -468,7 +472,7 @@ const L10N = {
     homeDesc:'设置后，每个地点都会显示离家距离，列表也可由近到远排序。', homeNotSet:'未设置', homeIsSet:'已设置',
     useGps:'使用当前定位', useCenter:'使用地图中心', goHome:'回到家', clear:'清除', homeSet:'已设置家的位置', noGps:'无法获取定位',
     tagsDesc:'一个地点可以有多个标签。点图标可换成任意 emoji，点色点可换颜色。', newTag:'新增标签', newTagName:'新标签', newTagPrompt:'新标签名称',
-    delTagConfirm:n=>`有 ${n} 个地点使用这个标签，确定删除？`, delTagAsk:n=>`删除「${n}」标签？`, uncategorized:'未分类',
+    delTagConfirm:n=>`有 ${n} 个地点使用这个标签，确定删除？`, delTagAsk:n=>`删除「${n}」标签？`, bulkTags:'改标签', bulkTitle:n=>`改标签 · ${n} 间`, bulkHint:'点一下切换。✓ 全部都有，– 只有部分有。', bulkDoneBtn:'完成', bulkNoChange:'没有改动', bulkAsk:(n,add,rm)=>`这 ${n} 间：${add ? `\n加上「${add}」` : ''}${rm ? `\n拿掉「${rm}」` : ''}\n\n确定？`, bulkDone:n=>`已更新 ${n} 间`, undone:'已撤销', delTagTitle:n=>`删除「${n}」`, delTagMoveHint:n=>`有 ${n} 个地点使用这个标签。删除前，要把它们移到哪个标签？`, delTagMoveAsk:(n,a,b)=>`把 ${n} 间从「${a}」移到「${b}」，然后删除「${a}」？`, delTagJust:'不移动，直接删除', delTagJustHint:'只有这个标签的地点会变成「未分类」。', delTagMoved:(n,b)=>`已把 ${n} 间移到「${b}」，标签已删除`, delTagDone:'标签已删除', uncategorized:'未分类',
     maps:'我的地图', myMap:'我的地图', newMap:'新建地图', mapName:'地图名称', mapNamePh:'例如：吉隆坡美食、日本旅行', create:'创建',
     local:'仅此设备', cloud:'云端 · 可邀请朋友', sharedN:n=>`共享 · ${n} 人`, mapSettings:'地图设置',
     invite:'邀请朋友一起编辑', inviteDesc:'朋友打开链接并用 Google 登录，就能和你实时一起添加、编辑这张地图。', inviteCopied:'邀请链接已复制',
@@ -523,7 +527,7 @@ const L10N = {
     homeDesc:'Once set, every place shows its distance from home and the list can sort nearest first.', homeNotSet:'Not set', homeIsSet:'Set',
     useGps:'Use my location', useCenter:'Use map center', goHome:'Go home', clear:'Clear', homeSet:'Home saved', noGps:'Couldn’t get your location',
     tagsDesc:'A place can have several tags. Tap the icon to use any emoji, tap the dot to change color.', newTag:'Add tag', newTagName:'New tag', newTagPrompt:'New tag name',
-    delTagConfirm:n=>`${n} places use this tag. Delete it?`, delTagAsk:n=>`Delete the “${n}” tag?`, uncategorized:'Uncategorized',
+    delTagConfirm:n=>`${n} places use this tag. Delete it?`, delTagAsk:n=>`Delete the “${n}” tag?`, bulkTags:'Tags', bulkTitle:n=>`Tags · ${n} places`, bulkHint:'Tap to switch. ✓ all have it, – some have it.', bulkDoneBtn:'Done', bulkNoChange:'No changes', bulkAsk:(n,add,rm)=>`These ${n} places:${add ? `\nadd “${add}”` : ''}${rm ? `\nremove “${rm}”` : ''}\n\nOK?`, bulkDone:n=>`Updated ${n} places`, undone:'Undone', delTagTitle:n=>`Delete “${n}”`, delTagMoveHint:n=>`${n} places use this tag. Move them to another tag first?`, delTagMoveAsk:(n,a,b)=>`Move ${n} places from “${a}” to “${b}”, then delete “${a}”?`, delTagJust:'Just delete it', delTagJustHint:'Places with no other tag become “Uncategorized”.', delTagMoved:(n,b)=>`Moved ${n} places to “${b}” and deleted the tag`, delTagDone:'Tag deleted', uncategorized:'Uncategorized',
     maps:'My maps', myMap:'My map', newMap:'New map', mapName:'Map name', mapNamePh:'e.g. KL food, Japan trip', create:'Create',
     local:'This device only', cloud:'Cloud · can invite', sharedN:n=>`Shared · ${n}`, mapSettings:'Map settings',
     invite:'Invite friends to edit', inviteDesc:'Friends open the link and sign in with Google to add and edit this map with you in real time.', inviteCopied:'Invite link copied',
@@ -981,7 +985,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '40';
+const APP_VERSION = '41';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1267,7 +1271,7 @@ let openView = null;
 function sheet(title, body, view = null, opts = {}) {
   openView = view;
   if (!opts.sel && SEL.on) selEnd();   // selecting only lives in the search, list and "around" views
-  SEL.head = opts.selHead || '';
+  SEL.head = opts.selHead || ''; SEL.tags = !!opts.selTags;
   $('#sheet').classList.toggle('compact', !!opts.compact);
   $('#sheet').classList.toggle('selmode', !!opts.sel && SEL.on);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
@@ -1592,7 +1596,7 @@ function showGPreview(d) {
 /* ---- Select & share: search, list and "around" have a "Select" button; then tapping a saved place ticks it
    (instead of opening it), ticks are kept while you search for something else, and "Share N" sends the
    names, Google ratings and Google Maps links (never your notes). Rows carry data-pk="mapId|placeId". ---- */
-const SEL = {on: false, ids: new Set(), head: ''};
+const SEL = {on: false, ids: new Set(), head: '', tags: false};
 const pickMark = (mapId, id) => `<span class="pick${SEL.ids.has(mapId + '|' + id) ? ' on' : ''}"></span>`;
 function selToggle() { SEL.on ? selEnd() : (SEL.on = true); const sh = $('#sheet'); sh.classList.toggle('selmode', SEL.on);
   const b = sh.querySelector('.selbtn'); if (b) b.textContent = t(SEL.on ? 'selCancel' : 'selBtn'); selBar(); }
@@ -1600,7 +1604,8 @@ function selEnd() { SEL.on = false; SEL.ids.clear(); const sh = $('#sheet'); sh.
   sh.querySelectorAll('.pick.on').forEach(x => x.classList.remove('on')); const b = sh.querySelector('.selbtn'); if (b) b.textContent = t('selBtn'); selBar(); }
 function selBar() { const el = $('#selbar'); if (!el) return; const n = SEL.ids.size;
   el.classList.toggle('on', SEL.on);
-  el.innerHTML = SEL.on ? (n ? `<button class="btn primary" onclick="selShare(this)">${ic('share')}${t('nearShare', n)}</button>` : `<div class="hint" style="text-align:center;margin:0">${t('selHint')}</div>`) : ''; }
+  const share = `<button class="btn primary" onclick="selShare(this)">${ic('share')}${t('nearShare', n)}</button>`;
+  el.innerHTML = SEL.on ? (n ? (SEL.tags ? `<div class="row2"><button class="btn soft" onclick="showBulkTags()">${ic('tag')}${t('bulkTags')}</button>${share}</div>` : share) : `<div class="hint" style="text-align:center;margin:0">${t('selHint')}</div>`) : ''; }
 // while selecting, a tap on a saved place ticks it instead of opening it
 $('#sheet').addEventListener('click', e => {
   if (!SEL.on) return; const r = e.target.closest('[data-pk]'); if (!r || !$('#sheet').contains(r)) return;
@@ -1755,7 +1760,7 @@ function showList() {
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="showPlace('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
-    : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0});
+    : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0, selTags: true});
   const lf = $('#lf');
   const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
   if (lf) { lf.oninput = applyF; if (F.q) applyF(); }
@@ -2177,6 +2182,69 @@ function showTags() {
   };
   $('#cl').onchange = () => toast('✓ ' + t('saved'));   // fires when a name/emoji edit is finished or a colour is picked
 }
+/* ---- change tags of the places ticked in the list ---- */
+let BULK = null;
+function showBulkTags() {
+  const m = M(), ids = [...SEL.ids].filter(k => k.startsWith(m.meta.id + '|')).map(k => k.split('|')[1]);
+  const ps = ids.map(id => m.places.find(p => p.id === id)).filter(Boolean); if (!ps.length) return;
+  const was = {}; for (const c of m.tags) { const n = ps.filter(p => (p.tags || []).includes(c.id)).length; was[c.id] = n === ps.length ? 'on' : n ? 'mix' : ''; }
+  BULK = {mapId: m.meta.id, ids, was, now: {...was}};
+  renderBulk();
+}
+function renderBulk() {
+  const B = BULK, m = DB.maps[B.mapId]; if (!m) return;
+  sheet(t('bulkTitle', B.ids.length), `<p class="hint" style="margin-top:0">${t('bulkHint')}</p>
+    <div id="bt">${m.tags.map(c => `<div class="item" onclick="bulkFlip('${c.id}')"><span class="tck ${B.now[c.id]}"></span>
+      <div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(tagName(c))}</b></div></div>`).join('')}</div>
+    <div class="row2"><button class="btn soft" onclick="bulkBack()">${t('cancel')}</button><button class="btn primary" onclick="bulkApply()">${t('bulkDoneBtn')}</button></div>`, null, {compact: false});
+}
+function bulkFlip(id) {   // a mixed tag goes all → none → back to how it was
+  const B = BULK, v = B.now[id];
+  B.now[id] = v === 'on' ? '' : v === 'mix' ? 'on' : B.was[id] === 'mix' && v === '' ? 'mix' : 'on';
+  renderBulk();
+}
+function bulkBack(keep = true) {
+  const B = BULK; BULK = null; if (!B) return showList();
+  if (keep) { SEL.on = true; SEL.ids = new Set(B.ids.map(id => B.mapId + '|' + id)); }
+  showList(); if (keep) { $('#sheet').classList.add('selmode'); const b = $('#sheet .selbtn'); if (b) b.textContent = t('selCancel'); selBar(); }
+}
+function bulkApply() {
+  const B = BULK, m = DB.maps[B.mapId]; if (!m) return;
+  const add = m.tags.filter(c => B.now[c.id] === 'on' && B.was[c.id] !== 'on'), rm = m.tags.filter(c => B.now[c.id] === '' && B.was[c.id] !== '');
+  if (!add.length && !rm.length) { toast(t('bulkNoChange')); return bulkBack(); }
+  const names = l => l.map(c => tagName(c)).join('」「');
+  if (!confirm(t('bulkAsk', B.ids.length, add.length ? names(add) : '', rm.length ? names(rm) : ''))) return;
+  const before = {}, rmIds = new Set(rm.map(c => c.id));
+  for (const id of B.ids) { const p = m.places.find(x => x.id === id); if (!p) continue;
+    const old = p.tags || [], tags = [...old.filter(x => !rmIds.has(x)), ...add.map(c => c.id).filter(x => !old.includes(x))];
+    if (tags.join() !== old.join()) { before[id] = old; patchPlace(id, {tags}, m); } }
+  bulkBack(false);
+  const n = Object.keys(before).length;
+  toast(t('bulkDone', n), {label: t('undo'), fn: () => { for (const [id, tags] of Object.entries(before)) patchPlace(id, {tags}, m); toast(t('undone')); refreshSheet(); }});
+}
+function showDelTag(id) {
+  const m = M(), c = m.tags.find(x => x.id === id); if (!c) return;
+  const used = m.places.filter(p => (p.tags || []).includes(id)), others = m.tags.filter(x => x.id !== id);
+  sheet(esc(t('delTagTitle', tagName(c))), `<p class="hint" style="margin-top:0">${t('delTagMoveHint', used.length)}</p>
+    ${others.map(o => `<div class="item" onclick="delTagMove('${id}','${o.id}')"><div class="dot" style="--c:${o.color}">${o.emoji}</div><div class="t"><b>${esc(tagName(o))}</b></div><span class="chev">${ic('chev')}</span></div>`).join('')}
+    <div class="row2"><button class="btn soft" onclick="showTags()">${t('cancel')}</button><button class="btn danger" onclick="delTagNow('${id}')">${t('delTagJust')}</button></div>
+    <p class="hint">${t('delTagJustHint')}</p>`);
+}
+function delTagMove(id, to) {
+  const m = M(), c = m.tags.find(x => x.id === id), o = m.tags.find(x => x.id === to); if (!c || !o) return;
+  const used = m.places.filter(p => (p.tags || []).includes(id));
+  if (!confirm(t('delTagMoveAsk', used.length, tagName(c), tagName(o)))) return;
+  used.forEach(p => patchPlace(p.id, {tags: [...new Set(p.tags.map(x => x === id ? to : x))]}, m));
+  m.tags = m.tags.filter(x => x.id !== id); F.tags.delete(id); saveTags();
+  toast(t('delTagMoved', used.length, tagName(o))); showTags();
+}
+function delTagNow(id) {
+  const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
+  if (!confirm(t('delTagConfirm', used.length))) return;
+  m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
+  used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
+  toast(t('delTagDone')); showTags();
+}
 function moveTag(i, d) {
   const tags = M().tags, j = i + d; if (j < 0 || j >= tags.length) return;
   [tags[i], tags[j]] = [tags[j], tags[i]]; saveTags(); showTags();
@@ -2185,7 +2253,8 @@ function addTag() { const m = M(); m.tags.push({id: uid(), name: t('newTagName')
 function delTag(id) {
   const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
   const c = m.tags.find(x => x.id === id);
-  if (!confirm(used.length ? t('delTagConfirm', used.length) : t('delTagAsk', c ? tagName(c) : ''))) return;
+  if (used.length) return showDelTag(id);   // offer to move those places to another tag first
+  if (!confirm(t('delTagAsk', c ? tagName(c) : ''))) return;
   m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
   used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
   showTags();
