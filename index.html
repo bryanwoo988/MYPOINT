@@ -939,7 +939,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '31';
+const APP_VERSION = '32';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1076,7 +1076,7 @@ function gAttribution() {   // Google asks for the imagery owners of what's on s
 }
 function setGAttr(a) { if (gAttr) map.attributionControl.removeAttribution(gAttr); gAttr = a; if (a) map.attributionControl.addAttribution(a); }
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
+const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}?blankTile=false`;
 const SAT_ATTR = 'Tiles © Esri — Maxar, Earthstar Geographics';
 const STYLES = {
   std:    {url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM_ATTR, max: 19, fallback: 'street'},
@@ -1086,7 +1086,7 @@ const STYLES = {
   hybrid: {url: ESRI('World_Imagery'), attr: SAT_ATTR + ', HERE, Garmin', max: 19, sat: true, fallback: 'street',
            overlays: [ESRI('Reference/World_Transportation'), ESRI('Reference/World_Boundaries_and_Places')]},
   // Google satellite with roads and names (only with a Google key); falls back to the Esri one above
-  gsat:   {google: true, url: ESRI('World_Imagery'), overlays: [ESRI('Reference/World_Transportation')], max: 19, sat: true, fallback: 'hybrid'},
+  gsat:   {google: true, url: ESRI('World_Imagery'), overlays: [ESRI('Reference/World_Transportation')], max: 21, sat: true, fallback: 'hybrid'},
   topo:   {url: ESRI('World_Topo_Map'), attr: 'Tiles © Esri', max: 19, fallback: 'street'},
 };
 if (!GKEY()) delete STYLES.gsat;
@@ -1123,7 +1123,11 @@ function useTiles(key) {
   if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2}))).addTo(map);
   $('#map').classList.toggle('sat', !!st.sat);
   tileLayer.on('tileload', () => ok++);
-  tileLayer.on('tileerror', () => { bad++; if (!ok && bad >= 4 && st.fallback) useTiles(st.fallback); });   // provider down → fallback
+  // Satellite photos stop at some zoom in the countryside: when a close-up is missing, show the closest
+  // zoom that has photos, enlarged, instead of grey tiles.
+  tileLayer.on('tileerror', e => { const z = e.coords?.z ?? 0, nat = tileLayer.options.maxNativeZoom ?? st.max;
+    if (st.sat && z >= 16 && z <= nat) { tileLayer.options.maxNativeZoom = z - 1; tileLayer.redraw(); return; }
+    bad++; if (!ok && bad >= 4 && st.fallback) useTiles(st.fallback); });   // provider down → fallback
   tileReady(tileLayer);
 }
 function tileReady(l) { (tileReady.fns || []).forEach(f => l.once('load', f)); tileReady.fns = []; }
