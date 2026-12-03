@@ -11,7 +11,7 @@ const CHAT={id:'ChIJM0u2y1NJzDER94JpbKvlX_o',displayName:{text:'Chat Hei Claypot
 const USJ={id:'ChIJ74ZkKmlNzDERlokEEzN7TyI',displayName:{text:'Chat Hei Claypot @ USJ Taipan'},shortFormattedAddress:'Jalan USJ 10/1B, Subang Jaya',location:{latitude:3.0478,longitude:101.5853},googleMapsUri:'https://maps.google.com/?cid=111'};
 (async()=>{const b=await chromium.launch();
 async function open(opts={}){
-  const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',serviceWorkers:'block',geolocation:{latitude:3.0738,longitude:101.5183},permissions:['geolocation']});
+  const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',timezoneId:'Asia/Kuala_Lumpur',serviceWorkers:'block',geolocation:{latitude:3.0738,longitude:101.5183},permissions:['geolocation']});
   ctx.calls=[];ctx.mode=opts.mode||'ok';
   await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null;window.GOOGLE_KEY="test-key";'}));
   await ctx.route(/arcgisonline\.com|tile\.openstreetmap\.org/,r=>r.fulfill({contentType:'image/png',body:PNG}));
@@ -19,7 +19,8 @@ async function open(opts={}){
   await ctx.route(/router\.project-osrm\.org/,r=>r.abort());
   await ctx.route(/places\.googleapis\.com/,r=>{const u=r.request().url(),h=r.request().headers();ctx.calls.push(u.split('/v1/')[1].split('?')[0]+' '+(h['x-goog-fieldmask']||''));
     if(h['x-goog-api-key']!=='test-key')return r.fulfill({status:403,body:'{}'});
-    if(ctx.mode==='quota')return r.fulfill({status:429,contentType:'application/json',body:'{"error":{"code":429}}'});
+    if(ctx.mode==='quota')return r.fulfill({status:429,contentType:'application/json',body:JSON.stringify({error:{code:429,message:"Quota exceeded for quota metric 'Requests' and limit 'Requests per day' of service 'places.googleapis.com'",status:'RESOURCE_EXHAUSTED'}})});
+    if(ctx.mode==='down')return r.abort();
     const j=x=>r.fulfill({contentType:'application/json',body:JSON.stringify(x)});
     if(u.includes(':autocomplete')){const body=JSON.parse(r.request().postData());ctx.lastAuto=body;
       return j({suggestions:[{placePrediction:{placeId:CHAT.id,structuredFormat:{mainText:{text:'Chat Hei Claypot @ Damansara Uptown'},secondaryText:{text:'Jalan SS 21/39, Petaling Jaya'}},distanceMeters:7608}},{placePrediction:{placeId:USJ.id,structuredFormat:{mainText:{text:'Chat Hei Claypot @ USJ Taipan'},secondaryText:{text:'Subang Jaya'}},distanceMeters:3100}}]});}
@@ -31,7 +32,8 @@ async function open(opts={}){
     if(u.includes('/places/vp1'))return j({id:'vp1',displayName:{text:'Village Park Restaurant'},location:{latitude:3.1355,longitude:101.6237},rating:4.3,userRatingCount:9000});
     return r.fulfill({status:404,body:'{}'});});
   await ctx.route(/tile\.googleapis\.com/,r=>{const u=r.request().url();ctx.calls.push('tile '+u.split('/v1/')[1]?.split('?')[0]||u);
-    if(ctx.mode==='quota')return r.fulfill({status:429,body:'{}'});
+    if(ctx.mode==='quota')return r.fulfill({status:429,body:'{"error":{"message":"2D Tiles requests per day"}}'});
+    if(ctx.mode==='down')return r.abort();
     if(u.includes('createSession'))return r.fulfill({contentType:'application/json',body:JSON.stringify({session:'SESS1',expiry:String(Math.floor(Date.now()/1000)+86400*14),tileWidth:256,imageFormat:'jpeg'})});
     if(u.includes('viewport'))return r.fulfill({contentType:'application/json',body:JSON.stringify({copyright:'Imagery ©2026 Maxar Technologies Map data ©2026 Google'})});
     if(u.includes('2dtiles'))return r.fulfill({contentType:'image/jpeg',body:PNG});
@@ -108,5 +110,23 @@ ok('quota used up: search falls back to the free search',q.ctx.calls.includes('p
 const nA=q.ctx.calls.filter(c=>c.startsWith('places:autocomplete')).length;
 await q.fill('#q','chat hei c');await sleep(1200);
 ok('…and stops asking Google for a while',q.ctx.calls.filter(c=>c.startsWith('places:autocomplete')).length===nA);
-ok('no JS errors',[...errs1,...q.errs].length===0,[...errs1,...q.errs]);
+const qs=await q.$eval('#results',x=>x.textContent);
+ok('search tells the limit is used up and when it comes back',/用量已满/.test(qs)&&/(今天|明天) 1[56]:00 恢复/.test(qs),qs.slice(0,120));
+const when=await q.evaluate(()=>{const r=gReset(),d=new Date(r),la=new Date(r).toLocaleString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',hourCycle:'h23'});return {la,inHours:(r-Date.now())/36e5};});
+ok('comes back at midnight US Pacific time, within 24h',/^(00|24):00$/.test(when.la)&&when.inHours>0&&when.inHours<=24,when);
+await q.evaluate(()=>{closeSheet();putPlaces([normP({id:'c1',name:'Some Cafe',lat:3.07,lng:101.52,gid:'xyz'})]);showPlace('c1')});await sleep(800);
+const cq=await q.$eval('#ginfo',x=>x.textContent);
+ok('place card tells the ratings limit is used up + when',/评分的用量已满/.test(cq)&&/恢复/.test(cq),cq);
+await q.evaluate(()=>{closeSheet();showGImport()});await sleep(300);await q.setInputFiles('#fi',[D+'Food.csv']);await sleep(600);await q.click('#cgo');await sleep(3500);
+const iq=await q.$eval('#sheet',x=>x.textContent);
+ok('import tells how many places missed Google, when it comes back, and what to do',/有 2 个地点改用店名查/.test(iq)&&/恢复后/.test(iq)&&iq.includes('用 Google 重新查位置'),iq.slice(0,250));
+await q.reload();await sleep(2000);
+ok('reopening the app remembers the limit (doesn\'t ask Google again)',await q.evaluate(()=>curStyle==='hybrid'&&gBlocked('auto')));
+// ---- Google unreachable: says so, without claiming the limit is used up ----
+const n=await open({mode:'down'});
+await n.click('#qbtn');await sleep(400);await n.fill('#q','chat hei');await sleep(1500);
+const ns=await n.$eval('#results',x=>x.textContent);
+ok('Google unreachable: says it can\'t reach Google, not "limit used up"',ns.includes('暂时无法使用 Google')&&!ns.includes('用量已满'),ns.slice(0,80));
+await q.screenshot({path:SHOT+'/g6.png'});
+ok('no JS errors',[...errs1,...q.errs,...n.errs].length===0,[...errs1,...q.errs,...n.errs]);
 console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
