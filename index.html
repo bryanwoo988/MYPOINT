@@ -158,6 +158,9 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 #sheet{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:84vh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:8px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
 #sheet.open{transform:none}
 #sheet.compact{max-height:56vh}
+/* iPhone keyboard open: sit right above it and fit what's still visible, so the search box stays in view */
+html.kb #sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 16px);padding-bottom:12px;transition:none}
+html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
@@ -999,7 +1002,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '44';
+const APP_VERSION = '45';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2572,6 +2575,18 @@ async function checkHash() {
   else if (j) setTimeout(() => { if (CL.on && !CL.user && pendingJoin()) showSignInPrompt(); }, 1500);
 }
 
+// The on-screen keyboard covers the bottom of the page on iPhone (and Safari then scrolls the page to show
+// the box you're typing in, pushing it off the top). Follow the visible area instead.
+if (window.visualViewport) {
+  const vv = visualViewport, root = document.documentElement;
+  const fit = () => {
+    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), open = kb > 80;
+    root.classList.toggle('kb', open);
+    if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); }
+    if (open && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0);   // undo Safari's page scroll
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+}
 render(); checkHash(); initCloud(); locateOnLaunch();
 // fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.6s
 (() => {
