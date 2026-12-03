@@ -58,13 +58,38 @@ await p.click('#sheet .item.nr:has-text("In Two") .t');await sleep(600);
 ok('tapping a place opens its card with a way back',(await p.$eval('#sheet',x=>x.textContent)).includes('回到「SS2」附近'));
 await p.click('text=回到「SS2」附近');await sleep(400);
 ok('back to the list',!!(await p.$('#sheet .item.nr')));
-// pick 2 + share
-await p.click('#sheet .pick[data-id="in1"]');await p.click('#sheet .pick[data-id="cafe1"]');await sleep(200);
-const bar=await p.$eval('#nshare',x=>x.textContent);ok('share button counts the picks',bar.includes('分享 2 间给朋友'),bar);
+// "Select" → tick 2 → share
+ok('no circles until you tap "Select"',!(await p.$eval('#sheet .pick',x=>getComputedStyle(x).display!=='none')));
+await p.click('#sheet .selbtn');await sleep(200);
+ok('"Select" shows circles and turns into "Cancel"',await p.$eval('#sheet .pick',x=>getComputedStyle(x).display!=='none')&&(await p.$eval('#sheet .selbtn',x=>x.textContent))==='取消');
+await p.click('#sheet .item.nr:has-text("In One")');await p.click('#sheet .item.nr:has-text("Cafe In SS2") .t');await sleep(200);
+ok('while selecting, tapping a row ticks it (doesn\'t open it)',(await p.$$eval('#sheet .pick.on',xs=>xs.length))===2&&!(await p.$('text=回到「SS2」附近')));
+const bar=await p.$eval('#selbar',x=>x.textContent);ok('share button counts the picks',bar.includes('分享 2 间给朋友'),bar);
 await p.screenshot({path:SHOT+'/n2.png'});
-await p.click('#nshare button');await sleep(800);
+await p.click('#selbar button');await sleep(800);
 const sh=await p.evaluate(()=>window.__shared&&window.__shared.text);
 ok('shared text: heading, names, Google rating, Google Maps links',sh&&sh.startsWith('SS2 附近，想去哪一间？')&&sh.includes('1. In One ⭐4.6')&&sh.includes('https://maps.google.com/?cid=1')&&sh.includes('2. Cafe In SS2')&&sh.includes('google.com/maps/search'),sh);
+ok('after sharing, selecting ends',!(await p.$('#sheet.selmode'))&&(await p.$eval('#sheet .selbtn',x=>x.textContent))==='选择');
+// search: select saved places, ticks kept across searches, Google results can't be ticked
+await p.evaluate(()=>{closeSheet();showAdd()});await sleep(300);await p.fill('#q','In ');await sleep(1200);
+await p.click('#sheet .selbtn');await sleep(200);
+await p.click('#mine .item:has-text("In Two")');await sleep(150);
+await p.fill('#q','cafe');await sleep(1200);
+await p.click('#mine .item:has-text("Cafe In SS2")');await sleep(150);
+ok('search: ticks kept while searching something else',(await p.$eval('#selbar',x=>x.textContent)).includes('分享 2 间'));
+ok('search: Google results greyed out while selecting',await p.$eval('#results',x=>getComputedStyle(x).pointerEvents==='none'));
+await p.screenshot({path:SHOT+'/n4.png'});
+await p.click('#selbar button');await sleep(800);
+const sh2=await p.evaluate(()=>window.__shared.text);
+ok('search share: generic heading, both places',sh2.startsWith('想去哪一间？')&&sh2.includes('In Two')&&sh2.includes('Cafe In SS2'),sh2);
+// list: select + share
+await p.evaluate(()=>{closeSheet();showList()});await sleep(600);
+await p.click('#sheet .selbtn');await sleep(200);await p.click('#ls .item:has-text("Far Away")');await sleep(150);
+ok('list: select + tick works',(await p.$eval('#selbar',x=>x.textContent)).includes('分享 1 间'));
+await p.click('#sheet .selbtn');await sleep(150);
+ok('list: "Cancel" clears ticks and hides circles',!(await p.$('#sheet.selmode'))&&(await p.$$eval('#ls .pick.on',x=>x.length))===0);
+await p.click('#ls .item:has-text("Far Away")');await sleep(500);
+ok('list: not selecting → tapping opens the place',(await p.$eval('#sheet',x=>x.textContent)).includes('Far Away')&&!!(await p.$('.acts')));
 // a restaurant: preview mentions saved places nearby
 await p.evaluate(()=>{closeSheet();showAdd()});await sleep(300);await p.fill('#q','ss2');await sleep(1200);
 await p.click('#results .item:has-text("SS2 Durian Stall")');await sleep(800);

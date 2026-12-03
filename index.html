@@ -82,13 +82,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 html.dark .hint.gq{background:#3a2c10;color:#f5c66b}
 .linkrow{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;text-align:left}
 .linkrow .chev{margin-left:auto;display:flex}
-.item.nr{gap:10px}
-.pick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-3);background:transparent;padding:0;position:relative}
+.pick{display:none;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-3);background:transparent;padding:0;position:relative;box-sizing:border-box}
+#sheet.selmode .pick{display:block}
+#sheet.selmode #results,#sheet.selmode .qsticky~.row2,#sheet.selmode .qsticky~.hint{opacity:.35;pointer-events:none}
+.selbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:6px 4px;flex:none}
+.selbar{position:sticky;bottom:0;margin:0 -4px;padding:0 4px}
+.selbar.on{padding:12px 4px calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(transparent,var(--surface) 30%)}
+.selbar .btn{width:100%}
 .pick.on{border-color:var(--accent);background:var(--accent)}
 .pick.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
-.nshare{position:sticky;bottom:0;margin:0 -4px;padding:0 4px}
-.nshare.on{padding:12px 4px calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(transparent,var(--surface) 30%)}
-.nshare .btn{width:100%}
 .pill.back{margin:0 0 10px}
 .nearc{width:14px;height:14px;border-radius:50%;background:#ff5a36;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .gattr{font-size:11px;color:var(--ink-3);text-align:right;margin-top:6px;font-family:Roboto,Arial,sans-serif}
@@ -435,6 +437,7 @@ const L10N = {
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜尋的用量已滿，暫時改用免費搜尋，結果可能比較少。${w} 恢復。`, gqCard:w=>`今天 Google 評分的用量已滿，${w} 恢復。現在可以按上面的「評價·營業」到 Google Maps 看。`, gqTiles:w=>`Google 衛星圖今天的用量已滿，已換成一般衛星圖，${w} 恢復。`, gqImport:(n,w)=>`Google 今天的用量已滿，有 ${n} 個地點改用店名查，請確認位置。${w} 恢復後，可以在清單按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已滿，${w} 恢復後再試一次。`, gNet:'暫時無法使用 Google（可能是網路問題），已改用免費服務。', gNetImport:n=>`暫時無法使用 Google（可能是網路問題），有 ${n} 個地點改用店名查，請確認位置。`,
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
     nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
+    selBtn:'選擇', selCancel:'取消', selHint:'點選要分享的地點', pickShareHead:'想去哪一間？👇', nearHint2:'按右上角「選擇」，勾幾間分享給朋友。',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -489,6 +492,7 @@ const L10N = {
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜索的用量已满，暂时改用免费搜索，结果可能比较少。${w} 恢复。`, gqCard:w=>`今天 Google 评分的用量已满，${w} 恢复。现在可以按上面的「评价·营业」到 Google Maps 看。`, gqTiles:w=>`Google 卫星图今天的用量已满，已换成一般卫星图，${w} 恢复。`, gqImport:(n,w)=>`Google 今天的用量已满，有 ${n} 个地点改用店名查，请确认位置。${w} 恢复后，可以在列表按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已满，${w} 恢复后再试一次。`, gNet:'暂时无法使用 Google（可能是网络问题），已改用免费服务。', gNetImport:n=>`暂时无法使用 Google（可能是网络问题），有 ${n} 个地点改用店名查，请确认位置。`,
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
     nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
+    selBtn:'选择', selCancel:'取消', selHint:'点选要分享的地点', pickShareHead:'想去哪一间？👇', nearHint2:'按右上角「选择」，勾几间分享给朋友。',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -543,6 +547,7 @@ const L10N = {
     gWhenToday:'today', gWhenTomorrow:'tomorrow', gqSearch:w=>`Today’s Google search limit is used up, so the free search is used for now (fewer results). Back ${w}.`, gqCard:w=>`Today’s Google ratings limit is used up. Back ${w}. You can still tap “Reviews” above to see it in Google Maps.`, gqTiles:w=>`Today’s Google satellite limit is used up, showing the regular satellite map. Back ${w}.`, gqImport:(n,w)=>`Today’s Google limit is used up, so ${n} places were looked up by name — please check them. Once Google is back (${w}), tap “Look up again with Google” in the list.`, gqFix:w=>`Today’s Google limit is used up. Try again ${w}.`, gNet:'Google can’t be reached right now (network?), using the free services instead.', gNetImport:n=>`Google couldn’t be reached, so ${n} places were looked up by name — please check them.`,
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
     nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
+    selBtn:'Select', selCancel:'Cancel', selHint:'Tap the places to share', pickShareHead:'Which one? 👇', nearHint2:'Tap “Select” to tick a few and share them.',
     language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -956,7 +961,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '35';
+const APP_VERSION = '36';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1238,10 +1243,14 @@ const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : ''
 let openView = null;
 function sheet(title, body, view = null, opts = {}) {
   openView = view;
+  if (!opts.sel && SEL.on) selEnd();   // selecting only lives in the search, list and "around" views
+  SEL.head = opts.selHead || '';
   $('#sheet').classList.toggle('compact', !!opts.compact);
+  $('#sheet').classList.toggle('selmode', !!opts.sel && SEL.on);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
-    (title ? `<div class="sh-h"><h3>${title}</h3><button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
-           : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body;
+    (title ? `<div class="sh-h"><h3>${title}</h3>${opts.sel ? `<button class="selbtn" onclick="selToggle()">${t(SEL.on ? 'selCancel' : 'selBtn')}</button>` : ''}<button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
+           : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body + (opts.sel ? `<div class="selbar" id="selbar"></div>` : '');
+  if (opts.sel) selBar();
   const sh = $('#sheet'); if (!sh.classList.contains('open')) sh.scrollTop = 0;
   sh.classList.add('open'); $('#scrim').classList.toggle('on', !opts.noScrim);
 }
@@ -1254,7 +1263,7 @@ function focusOn(ll, zoom = map.getZoom()) {
   map.setView(map.unproject(pt, zoom), zoom);
 }
 function closeSheet() {
-  openView = null;
+  openView = null; selEnd();
   if (reloadWhenIdle && !reloadedForSW) { reloadedForSW = true; flushTags(); setTimeout(() => location.reload(), 300); }
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (draft) { draft.remove(); draft = null; }
@@ -1452,7 +1461,7 @@ function showAdd() {
     <div id="mine"></div>
     <div id="results"></div>
     <div class="row2" style="margin-top:14px"><button class="btn soft" onclick="addAtMe()">${ic('locate')}${t('addHere')}</button></div>
-    <p class="hint" style="text-align:center">${t('longPress')}</p>`);
+    <p class="hint" style="text-align:center">${t('longPress')}</p>`, null, {sel: true});
   search.sess = gSess();
   let tm; $('#q').oninput = e => { const q = e.target.value.trim(); searchMine(q); clearTimeout(tm); tm = setTimeout(() => search(q), 350); };
   setTimeout(() => $('#q')?.focus(), 350);
@@ -1465,7 +1474,7 @@ function searchMine(q) {
   const hit = (p, m) => [p.name, p.note, p.addr, ...(p.tags || []).map(id => { const c = m.tags.find(x => x.id === id); return c ? tagName(c) : ''; })]
     .join(' ').toLowerCase().includes(k);
   const row = (p, m) => { const c = m.tags.find(x => (p.tags || []).includes(x.id)) || NOTAG();
-    return `<div class="item" onclick="openPlaceIn('${m.meta.id}','${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${m === M() ? '' : esc((m.meta.emoji || '') + ' ' + mapName(m)) + ' · '}${esc(p.addr || tagName(c))}</small></div><span class="d">${fmtDist(dist(from, p))}</span></div>`; };
+    return `<div class="item" data-pk="${m.meta.id}|${p.id}" onclick="openPlaceIn('${m.meta.id}','${p.id}')">${pickMark(m.meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(p.name)}</b><small>${m === M() ? '' : esc((m.meta.emoji || '') + ' ' + mapName(m)) + ' · '}${esc(p.addr || tagName(c))}</small></div><span class="d">${fmtDist(dist(from, p))}</span></div>`; };
   const cur = M(), mine = live(cur).filter(p => hit(p, cur)).sort((a, b) => dist(from, a) - dist(from, b)).slice(0, 10);
   const other = Object.values(DB.maps).filter(m => m !== cur).flatMap(m => live(m).filter(p => hit(p, m)).map(p => ({p, m}))).slice(0, 6);
   out.innerHTML = (mine.length ? `<div class="sec" style="margin-top:12px">${esc((cur.meta.emoji || '') + ' ' + t('secMine'))}</div>${mine.map(p => row(p, cur)).join('')}` : '')
@@ -1557,6 +1566,37 @@ function showGPreview(d) {
       <button class="btn" onclick="showAdd()">‹ ${t('back')}</button></div></div>`);
   focusOn([d.lat, d.lng], Math.max(map.getZoom(), 16));
 }
+/* ---- Select & share: search, list and "around" have a "Select" button; then tapping a saved place ticks it
+   (instead of opening it), ticks are kept while you search for something else, and "Share N" sends the
+   names, Google ratings and Google Maps links (never your notes). Rows carry data-pk="mapId|placeId". ---- */
+const SEL = {on: false, ids: new Set(), head: ''};
+const pickMark = (mapId, id) => `<span class="pick${SEL.ids.has(mapId + '|' + id) ? ' on' : ''}"></span>`;
+function selToggle() { SEL.on ? selEnd() : (SEL.on = true); const sh = $('#sheet'); sh.classList.toggle('selmode', SEL.on);
+  const b = sh.querySelector('.selbtn'); if (b) b.textContent = t(SEL.on ? 'selCancel' : 'selBtn'); selBar(); }
+function selEnd() { SEL.on = false; SEL.ids.clear(); const sh = $('#sheet'); sh.classList.remove('selmode');
+  sh.querySelectorAll('.pick.on').forEach(x => x.classList.remove('on')); const b = sh.querySelector('.selbtn'); if (b) b.textContent = t('selBtn'); selBar(); }
+function selBar() { const el = $('#selbar'); if (!el) return; const n = SEL.ids.size;
+  el.classList.toggle('on', SEL.on);
+  el.innerHTML = SEL.on ? (n ? `<button class="btn primary" onclick="selShare(this)">${ic('share')}${t('nearShare', n)}</button>` : `<div class="hint" style="text-align:center;margin:0">${t('selHint')}</div>`) : ''; }
+// while selecting, a tap on a saved place ticks it instead of opening it
+$('#sheet').addEventListener('click', e => {
+  if (!SEL.on) return; const r = e.target.closest('[data-pk]'); if (!r || !$('#sheet').contains(r)) return;
+  e.stopPropagation(); e.preventDefault();
+  const k = r.dataset.pk; SEL.ids.has(k) ? SEL.ids.delete(k) : SEL.ids.add(k);
+  r.querySelector('.pick')?.classList.toggle('on', SEL.ids.has(k)); selBar();
+}, true);
+async function selShare(btn) {
+  const list = [...SEL.ids].map(k => { const [mid, id] = k.split('|'), m = DB.maps[mid]; const p = m && live(m).find(x => x.id === id); return p; }).filter(Boolean);
+  if (!list.length) return;
+  if (btn) btn.disabled = true;
+  // Google ratings for the picked ones (a few lookups, only when sharing); never wait more than 4 s
+  if (GKEY()) await Promise.race([Promise.all(list.filter(p => p.gid).map(p => gDetails(p.gid, true).catch(() => null))), sleep(4000)]);
+  if (btn) btn.disabled = false;
+  const text = (SEL.head ? t('nearShareHead', SEL.head) : t('pickShareHead')) + '\n\n' + list.map((p, i) => { const g = GCACHE[p.gid + '+'];
+    return `${i + 1}. ${p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}\n${gInfo(p)}`; }).join('\n\n');
+  if (navigator.share) { try { await navigator.share({text}); selEnd(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); selEnd(); } catch (e) { prompt(t('copyPrompt'), text); }
+}
 /* ---- Around a place: "I'm meeting a friend in SS2 next week, which of my saved places are there?" ----
    Your "want to go" places from all maps in the area (or within walking distance of a place), then those
    within ~10 min drive. Tick a few and share them (name, Google rating, Google Maps link). */
@@ -1574,24 +1614,23 @@ function nearbyPlaces(c, withBeen = false) {
   return out.sort((a, b) => a.inside === b.inside ? a.d - b.d : a.inside ? -1 : 1);
 }
 let NEAR = null, nearLayer = null;
-function showNearby(c) { NEAR = {c, picked: new Set(), been: false, back: false}; renderNearby(true); }
+function showNearby(c) { NEAR = {c, been: false, back: false}; renderNearby(true); }
 function renderNearby(fit = false) {
   const N = NEAR; if (!N) return; N.back = false;
   const c = N.c, all = nearbyPlaces(c, N.been), beenN = N.been ? 0 : nearbyPlaces(c, true).length - all.length;
   const ins = all.filter(x => x.inside), outs = all.filter(x => !x.inside);
   const [l1, l2] = c.box ? [t('nearIn', c.name), t('nearOut', c.name)] : [t('nearWalk'), t('nearDrive')];
   const row = x => { const tg = x.m.tags.find(k => (x.p.tags || []).includes(k.id)) || NOTAG(), g = GCACHE[x.p.gid + '+'];
-    return `<div class="item nr"><button class="pick${N.picked.has(x.p.id) ? ' on' : ''}" data-id="${x.p.id}" onclick="nearPick(this)" aria-label="✓"></button>
+    return `<div class="item nr" data-pk="${x.m.meta.id}|${x.p.id}">${pickMark(x.m.meta.id, x.p.id)}
       <div class="dot" style="--c:${tg.color}" onclick="nearOpen('${x.m.meta.id}','${x.p.id}')">${tg.emoji}</div>
       <div class="t" onclick="nearOpen('${x.m.meta.id}','${x.p.id}')"><b>${esc(x.p.name)}</b><small>${g?.rating ? `⭐${g.rating.toFixed(1)} · ` : ''}${esc([x.m === M() ? '' : mapName(x.m), tagName(tg)].filter(Boolean).join(' · '))}</small></div>
       <span class="d" data-d="${x.p.id}">${x.inside ? fmtDist(x.d) : '≈ ' + fmtDist(x.d)}</span></div>`; };
   sheet(esc(t('nearTitle', c.name)), `
-    ${all.length ? `<p class="hint" style="margin-top:0">${t('nearHint')}</p>` : `<div class="empty"><div class="big">🍽️</div><b>${esc(t('nearNone', c.name))}</b></div>`}
+    ${all.length ? `<p class="hint" style="margin-top:0">${t('nearHint2')}</p>` : `<div class="empty"><div class="big">🍽️</div><b>${esc(t('nearNone', c.name))}</b></div>`}
     ${ins.length ? `<div class="sec">${esc(l1)} · ${ins.length}</div>${ins.map(row).join('')}` : ''}
     ${outs.length ? `<div class="sec">${esc(l2)} · ${outs.length}</div>${outs.map(row).join('')}` : ''}
-    ${beenN ? `<div class="row2"><button class="btn soft" onclick="NEAR.been=true;renderNearby()">${t('nearBeen', beenN)}</button></div>` : ''}
-    <div class="nshare" id="nshare"></div>`, () => renderNearby());
-  nearBar();
+    ${beenN ? `<div class="row2"><button class="btn soft" onclick="NEAR.been=true;renderNearby()">${t('nearBeen', beenN)}</button></div>` : ''}`,
+    () => renderNearby(), {sel: true, selHead: c.name});
   // the map: the area (or walking circle), and pins for listed places from your other maps
   if (nearLayer) nearLayer.remove();
   const shape = c.box ? L.rectangle([[c.box.s, c.box.w], [c.box.n, c.box.e]], {color: '#ff5a36', weight: 2, dashArray: '6 6', fillOpacity: .06, interactive: false})
@@ -1608,22 +1647,7 @@ function renderNearby(fit = false) {
   if (outs.length) driveTable(c, outs.map(x => x.p)).then(tc => outs.forEach(x => { const r = tc[x.p.id], el = document.querySelector(`#sheet [data-d="${x.p.id}"]`);
     if (r && el) el.innerHTML = `🚗 ${t('driveMins', Math.max(1, Math.round(r.t / 60)))}`; }));
 }
-function nearPick(b) { const id = b.dataset.id; NEAR.picked.has(id) ? NEAR.picked.delete(id) : NEAR.picked.add(id); b.classList.toggle('on'); nearBar(); }
-function nearBar() { const el = $('#nshare'); if (!el) return; const n = NEAR.picked.size;
-  el.innerHTML = n ? `<button class="btn primary" onclick="nearShare(this)">${ic('share')}${t('nearShare', n)}</button>` : ''; el.classList.toggle('on', !!n); }
 function nearOpen(mapId, id) { const N = NEAR; openPlaceIn(mapId, id); if (N) { NEAR = N; N.back = true; showPlace(id, false); } }
-async function nearShare(btn) {
-  const N = NEAR; if (!N) return;
-  const list = nearbyPlaces(N.c, true).filter(x => N.picked.has(x.p.id));
-  if (btn) btn.disabled = true;
-  // Google ratings for the picked ones (a few lookups, only when sharing); never wait more than 4 s
-  if (GKEY()) await Promise.race([Promise.all(list.filter(x => x.p.gid).map(x => gDetails(x.p.gid, true).catch(() => null))), sleep(4000)]);
-  if (btn) btn.disabled = false;
-  const text = t('nearShareHead', N.c.name) + '\n\n' + list.map((x, i) => { const g = GCACHE[x.p.gid + '+'];
-    return `${i + 1}. ${x.p.name}${g?.rating ? ` ⭐${g.rating.toFixed(1)}` : ''}\n${gInfo(x.p)}`; }).join('\n\n');
-  if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); } catch (e) { prompt(t('copyPrompt'), text); }
-}
 function parseG(u) {
   const m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
     || u.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),\s*\+?(-?\d+\.\d+)/);   // dropped pins: /maps/search/3.139,101.68
@@ -1705,8 +1729,8 @@ function showList() {
       ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t(GKEY() ? 'recheckG' : 'recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
     <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
-      return `<div class="item" onclick="showPlace('${p.id}')"><div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
-    : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList());
+      return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="showPlace('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
+    : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0});
   const lf = $('#lf');
   const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
   if (lf) { lf.oninput = applyF; if (F.q) applyF(); }
