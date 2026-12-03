@@ -69,7 +69,7 @@ await p.screenshot({path:SHOT+'/n2.png'});
 await p.click('#selbar button.primary');await sleep(800);
 const sh=await p.evaluate(()=>window.__shared&&window.__shared.text);
 ok('shared text: heading, names, Google rating, Google Maps links',sh&&sh.startsWith('SS2 附近，想去哪一间？')&&sh.includes('1. In One ⭐4.6')&&sh.includes('https://maps.google.com/?cid=1')&&sh.includes('2. Cafe In SS2')&&sh.includes('google.com/maps/search'),sh);
-const L1=sh.split('\n')[1]||'';ok('several places: the app link comes first (so WhatsApp shows the app card)',L1.startsWith('用「地图笔记」整理 👉 http://localhost:8766/')&&sh.indexOf('localhost:8766')<sh.indexOf('maps.google.com'),L1);
+ok('several places: no app link or intro',!sh.includes('localhost')&&!sh.includes('地图笔记'),sh);
 ok('long Google Maps links are shared as a short cid link',await p.evaluate(()=>gShare({name:'ABC',gurl:'https://www.google.com/maps/place/ABC/data=!4m2!3m1!1s0x31ce935b61661ea3:0x6a131652936ba6fb'})==='https://maps.google.com/?cid='+BigInt('0x6a131652936ba6fb').toString()
   &&gShare({name:'X',gurl:'https://maps.app.goo.gl/abc'})==='https://maps.app.goo.gl/abc'));
 ok('after sharing, selecting ends',!(await p.$('#sheet.selmode'))&&(await p.$eval('#sheet .selbtn',x=>x.textContent))==='选择');
