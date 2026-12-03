@@ -107,5 +107,16 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').update({deleted:true,deletedAt:Date.now()-31*864e5}),mapId);await sleep(2500);
  ok('trash older than 30 days purged',!(await B.evaluate(id=>CL.db.collection('maps').doc(id).collection('places').doc('off1').get({source:'server'}).then(d=>d.exists),mapId)));
 
+ // ---------- bulk changes on a shared map: one batch, friends see them ----------
+ await A.evaluate(()=>createMap('Bulk','🍜',true));await sleep(2000);
+ const bulkId=await A.evaluate(()=>DB.cur), bulkCode=await A.evaluate(()=>M().meta.joinCode);
+ await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},bulkCode);await sleep(2500);
+ await A.evaluate(()=>putPlaces([normP({id:'bk1',name:'Bulk 1',lat:3.15,lng:101.6,tags:['food']}),normP({id:'bk2',name:'Bulk 2',lat:3.15,lng:101.6,tags:['food']})]));await sleep(1500);
+ const mapIdBulk=bulkId;
+ await A.evaluate(()=>patchMany([['bk1',{status:'been',tags:['cafe']}],['bk2',{status:'been',tags:['cafe']}]]));await sleep(2000);
+ ok('bulk change reaches a friend',await B.evaluate(id=>['bk1','bk2'].every(x=>{const p=DB.maps[id].places.find(q=>q.id===x);return p&&p.status==='been'&&p.tags.join()==='cafe';}),mapIdBulk));
+ ok('… with who changed it',await B.evaluate(id=>DB.maps[id].places.find(q=>q.id==='bk1').updatedBy==='Alice',mapIdBulk));
+ ok('… and nothing left "syncing"',!(await A.evaluate(()=>pending())));
+
  const all=[A,B,G,X,C,D].flatMap(p=>p.errs);ok('no JS errors',all.length===0,all);
  console.log(fails?`\n${fails} FAILED`:'\nALL PASSED');await b.close();})().catch(e=>{console.error(e);process.exit(1)});

@@ -806,14 +806,16 @@ function migrateLocal() {
 }
 function syncStatus() {
   const el = $('#sync'); if (!el) return;
-  const msg = !navigator.onLine && CL.user ? t('offline') : Object.values(CL.pend).some(Boolean) ? t('syncing') : '';
+  const msg = !navigator.onLine && CL.user ? t('offline') : pending() ? t('syncing') : '';
   el.textContent = msg; el.classList.toggle('on', !!msg);
   // "Syncing…" for long while online usually means a dead connection (e.g. iPhone resumed the app): reconnect
   clearTimeout(syncStatus.kick);
   if (msg === t('syncing')) syncStatus.kick = setTimeout(reconnect, 15000);
 }
+// unsent changes in a map we still have (a map you left or deleted doesn't count)
+const pending = () => Object.entries(CL.pend).some(([k, v]) => v && !!(DB.maps[k] || DB.maps[k.replace(/^m/, '')]));
 function reconnect() {
-  if (!CL.db || !navigator.onLine || !Object.values(CL.pend).some(Boolean)) return;
+  if (!CL.db || !navigator.onLine || !pending()) return;
   CL.db.disableNetwork().then(() => CL.db.enableNetwork()).then(syncStatus).catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(reconnect, 1500); });
@@ -929,6 +931,18 @@ function patchPlace(id, fields, m = M()) {
   if (m.meta.cloud) placesRef(m.meta.id).doc(id).update(clean(fields)).catch(e => toast(e.message)); else persist();
   render();
 }
+// The same for many places at once (bulk actions): one write, one redraw. changes = [[id, fields], …]
+function patchMany(changes, m = M()) {
+  const at = Date.now(), by = m.meta.cloud && CL.user ? me().name : '', ups = [];
+  for (const [id, f] of changes) { const p = m.places.find(x => x.id === id); if (!p) continue;
+    const fields = {...f, updated: at, ...(by ? {updatedBy: by} : {})}; Object.assign(p, fields); ups.push([id, fields]); }
+  if (!ups.length) return;
+  if (m.meta.cloud) for (let i = 0; i < ups.length; i += 400) {
+    const b = CL.db.batch(); ups.slice(i, i + 400).forEach(([id, f]) => b.update(placesRef(m.meta.id).doc(id), clean(f)));
+    b.commit().catch(e => toast(e.message));
+  } else persist();
+  render();
+}
 // Deleting only moves a place to "Recently deleted" for 30 days.
 function removePlace(id) {
   const m = M();
@@ -985,7 +999,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '43';
+const APP_VERSION = '44';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1616,14 +1630,15 @@ $('#sheet').addEventListener('click', e => {
   if (!SEL.on) return; const r = e.target.closest('[data-pk]'); if (!r || !$('#sheet').contains(r)) return;
   e.stopPropagation(); e.preventDefault();
   const k = r.dataset.pk; SEL.ids.has(k) ? SEL.ids.delete(k) : SEL.ids.add(k);
+  if (SEL.ids.has(k) && GKEY()) { const [mid, id] = k.split('|'), p = DB.maps[mid]?.places.find(x => x.id === id); if (p?.gid) gDetails(p.gid, true).catch(() => {}); }
   r.querySelector('.pick')?.classList.toggle('on', SEL.ids.has(k)); selBar();
 }, true);
 async function selShare(btn) {
   const list = [...SEL.ids].map(k => { const [mid, id] = k.split('|'), m = DB.maps[mid]; const p = m && live(m).find(x => x.id === id); return p; }).filter(Boolean);
   if (!list.length) return;
   if (btn) btn.disabled = true;
-  // Google ratings for the picked ones (a few lookups, only when sharing); never wait more than 4 s
-  if (GKEY()) await Promise.race([Promise.all(list.filter(p => p.gid).map(p => gDetails(p.gid, true).catch(() => null))), sleep(4000)]);
+  // Google ratings (already asked for while ticking); wait only briefly: iPhone allows the share sheet just after a tap
+  if (GKEY()) await Promise.race([Promise.all(list.filter(p => p.gid).map(p => gDetails(p.gid, true).catch(() => null))), sleep(1200)]);
   if (btn) btn.disabled = false;
   // WhatsApp previews the first link in a message: one place → its Google Maps card; several → the app's own card
   const via = list.length > 1 ? '\n' + t('shareVia', location.origin + location.pathname.replace(/index\.html$/, '')) : '';
@@ -1902,8 +1917,9 @@ function leaveMap(id) {
   const upd = {members: FV.arrayRemove(CL.user.uid), [`memberInfo.${CL.user.uid}`]: FV.delete()};
   if (isOwner) upd.owner = heir;   // the map never ends up without an owner
   mapRef(id).update(upd).catch(e => toast(e.message));
-  CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id]; afterRemoveMap();
+  CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id]; afterRemoveMap(id);
 }
+const dropPend = id => { delete CL.pend[id]; delete CL.pend['m' + id]; syncStatus(); };
 function deleteMap(id) {
   const m = DB.maps[id], others = m.meta.cloud ? (m.meta.members || []).length - 1 : 0;
   if (!confirm(others > 0 ? t('deleteSharedConfirm', others) : t('deleteMapConfirm'))) return;
@@ -1916,9 +1932,9 @@ function deleteMap(id) {
       await mapRef(id).delete();
     })().catch(e => toast(e.message));
   }
-  delete DB.maps[id]; afterRemoveMap();
+  delete DB.maps[id]; afterRemoveMap(id);
 }
-function afterRemoveMap() { ensureMap(); DB.cur = Object.keys(DB.maps)[0]; F.tags.clear(); persist(); render(); showMaps(); }
+function afterRemoveMap(id) { if (id) dropPend(id); ensureMap(); DB.cur = Object.keys(DB.maps)[0]; F.tags.clear(); persist(); render(); showMaps(); }
 
 /* ================= map style ================= */
 function tileXY(lat, lng, z) {
@@ -2194,17 +2210,17 @@ function selMark(to) {
   const m = M(), ps = selPlaces().filter(p => p.status !== to); if (!ps.length) return;
   if (!confirm(t('markAsk', ps.length, t(to)))) return;
   const before = ps.map(p => [p.id, p.status]);
-  ps.forEach(p => patchPlace(p.id, {status: to}, m));
+  patchMany(ps.map(p => [p.id, {status: to}]), m);
   selEnd(); refreshSheet();
-  toast(t('markDone', ps.length, t(to)), {label: t('undo'), fn: () => { before.forEach(([id, st]) => patchPlace(id, {status: st}, m)); toast(t('undone')); refreshSheet(); }});
+  toast(t('markDone', ps.length, t(to)), {label: t('undo'), fn: () => { patchMany(before.map(([id, st]) => [id, {status: st}]), m); toast(t('undone')); refreshSheet(); }});
 }
 function selDelete() {
   const m = M(), ps = selPlaces(); if (!ps.length) return;
   if (!confirm(t('delAsk', ps.length) + (m.meta.cloud && (m.meta.members || []).length > 1 ? '\n\n' + t('delAskShared') : ''))) return;
   const by = CL.user && m.meta.cloud ? me().name : '', at = Date.now();
-  ps.forEach(p => patchPlace(p.id, {deleted: true, deletedAt: at, deletedBy: by}, m));
+  patchMany(ps.map(p => [p.id, {deleted: true, deletedAt: at, deletedBy: by}]), m);
   selEnd(); refreshSheet();
-  toast(t('delDone', ps.length), {label: t('undo'), fn: () => { ps.forEach(p => patchPlace(p.id, {deleted: false}, m)); toast(t('restored')); refreshSheet(); }});
+  toast(t('delDone', ps.length), {label: t('undo'), fn: () => { patchMany(ps.map(p => [p.id, {deleted: false}]), m); toast(t('restored')); refreshSheet(); }});
 }
 /* ---- change tags of the places ticked in the list ---- */
 let BULK = null;
@@ -2218,13 +2234,13 @@ function showBulkTags() {
 function renderBulk() {
   const B = BULK, m = DB.maps[B.mapId]; if (!m) return;
   sheet(t('bulkTitle', B.ids.length), `<p class="hint" style="margin-top:0">${t('bulkHint')}</p>
-    <div id="bt">${m.tags.map(c => `<div class="item" onclick="bulkFlip('${c.id}')"><span class="tck ${B.now[c.id]}"></span>
+    <div id="bt">${m.tags.map(c => `<div class="item" onclick="bulkFlip('${c.id}')"><span class="tck ${B.now[c.id] || ''}"></span>
       <div class="dot" style="--c:${c.color}">${c.emoji}</div><div class="t"><b>${esc(tagName(c))}</b></div></div>`).join('')}</div>
     <div class="row2"><button class="btn soft" onclick="bulkBack()">${t('cancel')}</button><button class="btn primary" onclick="bulkApply()">${t('bulkDoneBtn')}</button></div>`, null, {compact: false});
 }
 function bulkFlip(id) {   // a mixed tag goes all → none → back to how it was
   const B = BULK, v = B.now[id];
-  B.now[id] = v === 'on' ? '' : v === 'mix' ? 'on' : B.was[id] === 'mix' && v === '' ? 'mix' : 'on';
+  B.now[id] = v === 'on' ? '' : v === 'mix' ? 'on' : B.was[id] === 'mix' ? 'mix' : 'on';
   renderBulk();
 }
 function bulkBack(keep = true) {
@@ -2238,36 +2254,38 @@ function bulkApply() {
   if (!add.length && !rm.length) { toast(t('bulkNoChange')); return bulkBack(); }
   const names = l => l.map(c => tagName(c)).join('」「');
   if (!confirm(t('bulkAsk', B.ids.length, add.length ? names(add) : '', rm.length ? names(rm) : ''))) return;
-  const before = {}, rmIds = new Set(rm.map(c => c.id));
+  const before = {}, rmIds = new Set(rm.map(c => c.id)), changes = [];
   for (const id of B.ids) { const p = m.places.find(x => x.id === id); if (!p) continue;
     const old = p.tags || [], tags = [...old.filter(x => !rmIds.has(x)), ...add.map(c => c.id).filter(x => !old.includes(x))];
-    if (tags.join() !== old.join()) { before[id] = old; patchPlace(id, {tags}, m); } }
+    if (tags.join() !== old.join()) { before[id] = old; changes.push([id, {tags}]); } }
+  patchMany(changes, m);
   bulkBack(false);
-  const n = Object.keys(before).length;
-  toast(t('bulkDone', n), {label: t('undo'), fn: () => { for (const [id, tags] of Object.entries(before)) patchPlace(id, {tags}, m); toast(t('undone')); refreshSheet(); }});
+  toast(t('bulkDone', changes.length), {label: t('undo'), fn: () => { patchMany(Object.entries(before).map(([id, tags]) => [id, {tags}]), m); toast(t('undone')); refreshSheet(); }});
 }
 function showDelTag(id) {
   const m = M(), c = m.tags.find(x => x.id === id); if (!c) return;
-  const used = m.places.filter(p => (p.tags || []).includes(id)), others = m.tags.filter(x => x.id !== id);
-  sheet(esc(t('delTagTitle', tagName(c))), `<p class="hint" style="margin-top:0">${t('delTagMoveHint', used.length)}</p>
+  const n = live(m).filter(p => (p.tags || []).includes(id)).length, others = m.tags.filter(x => x.id !== id);
+  sheet(esc(t('delTagTitle', tagName(c))), `<p class="hint" style="margin-top:0">${t('delTagMoveHint', n)}</p>
     ${others.map(o => `<div class="item" onclick="delTagMove('${id}','${o.id}')"><div class="dot" style="--c:${o.color}">${o.emoji}</div><div class="t"><b>${esc(tagName(o))}</b></div><span class="chev">${ic('chev')}</span></div>`).join('')}
     <div class="row2"><button class="btn soft" onclick="showTags()">${t('cancel')}</button><button class="btn danger" onclick="delTagNow('${id}')">${t('delTagJust')}</button></div>
     <p class="hint">${t('delTagJustHint')}</p>`);
 }
 function delTagMove(id, to) {
   const m = M(), c = m.tags.find(x => x.id === id), o = m.tags.find(x => x.id === to); if (!c || !o) return;
-  const used = m.places.filter(p => (p.tags || []).includes(id));
-  if (!confirm(t('delTagMoveAsk', used.length, tagName(c), tagName(o)))) return;
-  used.forEach(p => patchPlace(p.id, {tags: [...new Set(p.tags.map(x => x === id ? to : x))]}, m));
+  const used = m.places.filter(p => (p.tags || []).includes(id)), n = used.filter(p => !p.deleted).length;
+  if (!confirm(t('delTagMoveAsk', n, tagName(c), tagName(o)))) return;
+  patchMany(used.map(p => [p.id, {tags: [...new Set(p.tags.map(x => x === id ? to : x))]}]), m);
   m.tags = m.tags.filter(x => x.id !== id); F.tags.delete(id); saveTags();
-  toast(t('delTagMoved', used.length, tagName(o))); showTags();
+  toast(t('delTagMoved', n, tagName(o))); showTags();
 }
 function delTagNow(id) {
   const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
-  if (!confirm(t('delTagConfirm', used.length))) return;
+  if (!confirm(t('delTagConfirm', used.filter(p => !p.deleted).length))) return;
+  dropTag(m, id, used); toast(t('delTagDone')); showTags();
+}
+function dropTag(m, id, used) {
   m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
-  used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
-  toast(t('delTagDone')); showTags();
+  patchMany(used.map(p => [p.id, {tags: p.tags.filter(x => x !== id)}]), m);
 }
 function moveTag(i, d) {
   const tags = M().tags, j = i + d; if (j < 0 || j >= tags.length) return;
@@ -2275,13 +2293,10 @@ function moveTag(i, d) {
 }
 function addTag() { const m = M(); m.tags.push({id: uid(), name: t('newTagName'), emoji: '⭐', color: PALETTE[m.tags.length % PALETTE.length]}); saveTags(); showTags(); }
 function delTag(id) {
-  const m = M(), used = m.places.filter(p => (p.tags || []).includes(id));
-  const c = m.tags.find(x => x.id === id);
-  if (used.length) return showDelTag(id);   // offer to move those places to another tag first
+  const m = M(), used = m.places.filter(p => (p.tags || []).includes(id)), c = m.tags.find(x => x.id === id);
+  if (used.some(p => !p.deleted)) return showDelTag(id);   // offer to move those places to another tag first
   if (!confirm(t('delTagAsk', c ? tagName(c) : ''))) return;
-  m.tags = m.tags.filter(c => c.id !== id); F.tags.delete(id); saveTags();
-  used.forEach(p => patchPlace(p.id, {tags: p.tags.filter(x => x !== id)}, m));
-  showTags();
+  dropTag(m, id, used); showTags();
 }
 
 /* ================= recently deleted ================= */
