@@ -939,7 +939,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '32';
+const APP_VERSION = '33';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1107,8 +1107,9 @@ function useTiles(key) {
       gSessCur = s; let run = 0, probing = false;
       tileLayer = L.tileLayer(`https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${s}&key=${encodeURIComponent(GKEY())}`, {maxZoom: st.max, zIndex: 1}).addTo(map);
       tileLayer.on('tileload', () => { ok++; run = 0; });
-      tileLayer.on('tileerror', e => { run++;   // quota used up / session expired → free satellite
-        if (probing || !((!ok && run >= 4) || run >= 12)) return;
+      tileLayer.on('tileerror', e => { if (closeUpMissing(tileLayer, e)) return;
+        run++;   // quota used up / session expired → free satellite
+        if (probing || !((!ok && (run >= 4 || tileLayer._lowered)) || run >= 12)) return;
         probing = true; try { localStorage.removeItem('mapnote.gts.' + gLang()); } catch (x) {}
         // a failed <img> doesn't say why, so ask once ourselves to tell "limit reached" from "no network"
         fetch(e.tile.src).then(r => r.status === 429 ? g429('tiles', r) : gStop('tiles', r.status === 403 ? 'denied' : 'net'), () => gStop('tiles', 'net'))
@@ -1120,15 +1121,24 @@ function useTiles(key) {
     return;
   }
   tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr, zIndex: 1}).addTo(map);
-  if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2}))).addTo(map);
+  if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2})
+    .on('tileerror', function (e) { closeUpMissing(this, e); }))).addTo(map);
   $('#map').classList.toggle('sat', !!st.sat);
   tileLayer.on('tileload', () => ok++);
-  // Satellite photos stop at some zoom in the countryside: when a close-up is missing, show the closest
-  // zoom that has photos, enlarged, instead of grey tiles.
-  tileLayer.on('tileerror', e => { const z = e.coords?.z ?? 0, nat = tileLayer.options.maxNativeZoom ?? st.max;
-    if (st.sat && z >= 16 && z <= nat) { tileLayer.options.maxNativeZoom = z - 1; tileLayer.redraw(); return; }
-    bad++; if (!ok && bad >= 4 && st.fallback) useTiles(st.fallback); });   // provider down → fallback
+  tileLayer.on('tileerror', e => { if (closeUpMissing(tileLayer, e)) return;
+    // provider down → backup style (nothing loaded at all, even after stepping back from a close-up)
+    bad++; if (!ok && (bad >= 4 || tileLayer._lowered) && st.fallback) useTiles(st.fallback); });
   tileReady(tileLayer);
+}
+// Every map style can run out of close-ups somewhere (countryside photos, street/terrain detail). When a
+// close-up is missing, show the closest zoom that has it, enlarged, instead of grey or empty tiles.
+// Tiles from before that change that fail too are ignored. Below zoom 12 a failure means the provider is down.
+function closeUpMissing(layer, e) {
+  const z = e.coords?.z ?? 0, nat = layer.options.maxNativeZoom ?? layer.options.maxZoom;
+  if (z > nat) return true;   // already handled
+  if (z < 12) return false;
+  layer._lowered = true;
+  layer.options.maxNativeZoom = z - 1; layer.redraw(); return true;
 }
 function tileReady(l) { (tileReady.fns || []).forEach(f => l.once('load', f)); tileReady.fns = []; }
 useTiles(styleKey());
