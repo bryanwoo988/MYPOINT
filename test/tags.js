@@ -52,6 +52,21 @@ ok('… "OK" moves both to 中餐; the unticked one is untouched',bt.join('|')==
 ok('… back on the list with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('已更新 2 间')&&!!(await p.$('#ls')));
 await p.click('#toast button');await sleep(300);
 ok('undo puts the old tags back',(await p.evaluate(()=>['a','b'].map(id=>M().places.find(x=>x.id===id).tags.join()))).join('|')==='t1|t1,t2');
+// bulk been / want
+await p.evaluate(()=>{closeSheet();showList();});await sleep(500);
+await p.click('#sheet .selbtn');await p.click('#ls .item:has-text("A")');await p.click('#ls .item:has-text("B")');await sleep(150);
+ok('list selection: "✓ 去过" button when they are not all been',(await p.$eval('#selbar',x=>x.textContent)).includes('✓ 去过'));
+await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-mark.png'});
+answer=false;await p.click('#selbar button:has-text("去过")');await sleep(200);
+ok('… asks first; cancel changes nothing',asked.at(-1)==='把这 2 间标为「去过」？'&&await p.evaluate(()=>M().places.every(p=>p.status==='want')),asked.at(-1));
+answer=true;await p.click('#selbar button:has-text("去过")');await sleep(300);
+ok('… OK marks both as been, selection ends',(await p.evaluate(()=>['a','b','c'].map(id=>M().places.find(x=>x.id===id).status))).join()==='been,been,want'&&!(await p.$('#sheet.selmode')));
+ok('… with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('已把 2 间标为「去过」'));
+await p.click('#toast button');await sleep(300);
+ok('undo puts them back to want',await p.evaluate(()=>M().places.every(p=>p.status==='want')));
+await p.evaluate(()=>{patchPlace('a',{status:'been'});patchPlace('b',{status:'been'});closeSheet();showList();});await sleep(400);
+await p.click('#sheet .selbtn');await p.click('#ls .item:has-text("A")');await p.click('#ls .item:has-text("B")');await sleep(150);
+ok('when all ticked are been, the button offers "♡ 想去"',(await p.$eval('#selbar',x=>x.textContent)).includes('♡ 想去'));
 await p.evaluate(()=>showTags());await sleep(300);
 await p.fill('#cl .catrow:nth-child(1) .nm','新名字');await p.press('#cl .catrow:nth-child(1) .nm','Enter');await p.click('#sheet .hint');await sleep(300);
 const tt=await p.$eval('#toast',x=>x.textContent).catch(()=>'');
