@@ -11,11 +11,11 @@ await p.evaluate(()=>{const m=M();m.meta.name='JOHOR ROUTE (Dealer)';m.meta.emoj
   createMap('KL eats','🍜',false,null,[normP({id:'c',name:'Ramen Ikkousha',lat:3.15,lng:101.71,tags:['food']})]);
   switchMap(Object.values(DB.maps).find(m=>m.meta.name==='JOHOR ROUTE (Dealer)').meta.id);persist();render();});
 await sleep(500);
-const top=await p.evaluate(()=>{const n=document.getElementById('mapName');return {name:n.textContent,fits:n.scrollWidth<=n.clientWidth,sub:document.getElementById('mapSub').textContent,search:!!document.getElementById('qbtn')}});
+const top=await p.evaluate(()=>{const n=document.getElementById('mapName');return {name:n.textContent,fits:n.scrollWidth<=n.clientWidth,sub:document.getElementById('mapSub').textContent,search:!!document.querySelector('#bottom #qbtn'),topSearch:!!document.querySelector('#bar [data-icon="search"]')}});
 ok('top bar shows the full map name',top.name==='JOHOR ROUTE (Dealer)'&&top.fits,top);
 ok('subtitle shows place count and sharing',/2.*地点.*仅此设备/.test(top.sub),top.sub);
-ok('round search button present',top.search);
-await p.screenshot({path:'/tmp/claude-0/test/ts1.png',clip:{x:0,y:0,width:390,height:130}});
+ok('search button bottom right, none in the top bar',top.search&&!top.topSearch,top);
+await p.screenshot({path:(process.env.SHOT||'/tmp/claude-0/test')+'/ts1.png'});
 await p.click('#qbtn');await sleep(400);await p.fill('#q','ramen');await sleep(900);
 const secs=await p.$$eval('#sheet .sec',xs=>xs.map(x=>x.textContent.trim()));
 const names=await p.$$eval('#sheet .item b',xs=>xs.map(x=>x.textContent));
