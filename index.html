@@ -69,7 +69,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
 #glogo{position:fixed;z-index:999;left:16px;bottom:calc(env(safe-area-inset-bottom) + 3px);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.5));line-height:0}
 #glogo[hidden]{display:none}
-#map.gsat .leaflet-control-attribution{max-width:calc(100vw - 90px)}
+#map.gsat .leaflet-control-attribution{max-width:calc(100vw - 90px);background:transparent!important;box-shadow:none;color:#fff;font-size:9px;line-height:1.35;text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.6);padding:0 6px 2px!important}
 .gbox .gl a{text-decoration:none}
 .gbox{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);font-size:14px;line-height:1.55}
 .gbox .gr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
@@ -935,10 +935,11 @@ function createMap(name, emoji, cloud, tags, places) {
 // Start where you were last time (then jump to your current location once GPS answers); first run: home, else Kuala Lumpur.
 const lastView = (() => { try { const v = JSON.parse(localStorage.getItem('mapnote.view')); return v && isFinite(v.lat) && isFinite(v.lng) ? v : null; } catch (e) { return null; } })();
 const map = L.map('map', {zoomControl: false}).setView(lastView ? [lastView.lat, lastView.lng] : PREFS.spots[0] ? [PREFS.spots[0].lat, PREFS.spots[0].lng] : [3.139, 101.6869], lastView?.z || 14);
+map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for the map data stay)
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '30';
+const APP_VERSION = '31';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
