@@ -1181,7 +1181,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '56';
+const APP_VERSION = '57';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2702,14 +2702,33 @@ function parseKML(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml'), out = [];
   doc.querySelectorAll('Placemark').forEach(pm => {
     const c = (pm.querySelector('Point coordinates')?.textContent || '').trim().split(/[\s,]+/).map(Number);
-    if (!(isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]))) return;
+    const hasPt = isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]);
+    if (!hasPt && pm.querySelector('LineString, Polygon, LinearRing')) return;   // routes and areas aren't places
     const data = {};
-    pm.querySelectorAll('ExtendedData Data').forEach(d => { data[(d.getAttribute('name') || '').toLowerCase()] = (d.querySelector('value')?.textContent || '').trim(); });
+    pm.querySelectorAll('ExtendedData Data').forEach(d => { data[(d.getAttribute('name') || '').replace(/\uFEFF/g, '').trim().toLowerCase()] = (d.querySelector('value')?.textContent || '').trim(); });
     const folder = pm.closest('Folder')?.querySelector(':scope > name')?.textContent?.trim() || '';
-    out.push({name: (pm.querySelector(':scope > name')?.textContent || data.title || '').trim(), lat: c[1], lng: c[0],
-      url: data.url || '', note: [data.note, data.comment].filter(Boolean).join('\n'), folder});
+    const name = (pm.querySelector(':scope > name')?.textContent || data.title || data.name || data['名稱'] || data['名称'] || '').trim();
+    const links = Object.values(data).concat(pm.querySelector(':scope > address')?.textContent || '').join(' ').match(/https:\/\/[^\s<>"]+/g) || [];
+    const url = data.url || links.find(u => /google\.[^/]+\/maps\/(place|search)\//.test(u)) || '';
+    // address-only placemarks (My Maps shows them, but the export has no coordinates): looked up by name later
+    const q = hasPt ? '' : (() => { try { return new URL(url).searchParams.get('query') || ''; } catch (e) { return ''; } })()
+      || [name, (data['搜尋地區'] || data['搜索地区'] || '').replace(/\s*[(（][^)）]*[)）]/g, '')].filter(Boolean).join(' ')
+      || (pm.querySelector(':scope > address')?.textContent || '').trim();
+    if (!hasPt && !name && !q) return;
+    out.push({name, lat: hasPt ? c[1] : null, lng: hasPt ? c[0] : null, url, q,
+      note: [data.note, data.comment, data['備註'], data['备注']].filter(Boolean).join('\n'),
+      folder, cat: data['分類'] || data['分类'] || data.category || ''});
   });
   return out;
+}
+// A My Maps file with address-only places: look them all up like a Google list, around the file's own
+// pinned places (or the area it names), not around where you are now. Category becomes the tag.
+async function kmlAsList(name, items) {
+  const pts = items.filter(it => it.lat != null);
+  let near = pts.length ? {lat: pts.reduce((s, x) => s + x.lat, 0) / pts.length, lng: pts.reduce((s, x) => s + x.lng, 0) / pts.length} : null;
+  if (!near) { const it = items.find(x => x.q); near = it ? await photon(it.q.split(' ').slice(1).join(' ') || it.q).catch(() => null) : null; }
+  return {name, near, items: items.map(it => ({title: it.name, url: it.url, note: it.note, q: it.q, tag: it.cat || it.folder,
+    pt: it.lat != null ? {lat: it.lat, lng: it.lng} : null}))};
 }
 const nameKey = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 // Exact coordinates from My Maps: fix matching "Check" places in any map (by Google link, then name);
@@ -2755,9 +2774,14 @@ async function importFiles(files) {
   files = [...(files || [])]; if (!files.length) return;
   const csv = files.filter(f => /\.csv$/i.test(f.name)), kml = files.filter(f => /\.(kml|xml)$/i.test(f.name));
   for (const f of files.filter(f => !/\.(csv|kml|xml)$/i.test(f.name))) await importFile(f);
-  if (kml.length) { const items = []; for (const f of kml) items.push(...parseKML(await f.text())); applyKML(items); }
-  if (!csv.length) return;
   const lists = [];
+  if (kml.length) { const items = [];
+    for (const f of kml) { const text = await f.text(), its = parseKML(text);
+      if (its.some(x => x.lat == null)) lists.push(await kmlAsList(new DOMParser().parseFromString(text, 'application/xml').querySelector('Document > name')?.textContent.trim()
+        || f.name.replace(/(\.kml)?(\.xml)?$/i, ''), its));
+      else items.push(...its); }
+    if (items.length || !lists.length) applyKML(items); }
+  if (!csv.length && !lists.length) return;
   for (const f of csv) lists.push(parseGoogleList(f.name.replace(/\.csv$/i, ''), await f.text()));
   CSVQ = lists.filter(l => l.items.length);
   if (!CSVQ.length) return toast(t('csvNone'));
@@ -2789,23 +2813,25 @@ async function runCsvImport(lists, mode) {
     if (mode === 'maps') { createMap(l.name, listEmoji(l.name), !!CL.user); target = M(); }
     // the list name becomes a tag (first in its own map), so pins get the list's icon and color
     let tg = target.tags.find(c => tagName(c) === l.name);
-    if (!tg) { tg = normTag({id: uid(), name: l.name, emoji: listEmoji(l.name), color: PALETTE[(lists.indexOf(l) + 3) % PALETTE.length]});
+    if (!tg && l.items.some(it => !it.tag)) { tg = normTag({id: uid(), name: l.name, emoji: listEmoji(l.name), color: PALETTE[(lists.indexOf(l) + 3) % PALETTE.length]});
       mode === 'maps' ? target.tags.unshift(tg) : target.tags.push(tg); saveTags(); }
-    tagId = tg.id;
+    tagId = tg?.id || null;
+    const region = l.near || home, catTag = n => { let c = target.tags.find(x => tagName(x) === n);
+      if (!c) { c = normTag({id: uid(), name: n, emoji: listEmoji(n), color: PALETTE[target.tags.length % PALETTE.length]}); target.tags.push(c); saveTags(); } return c.id; };
     const found = [], batch = [];
-    const near = () => found.length ? {lat: found.reduce((s, x) => s + x.lat, 0) / found.length, lng: found.reduce((s, x) => s + x.lng, 0) / found.length} : home;
+    const near = () => found.length ? {lat: found.reduce((s, x) => s + x.lat, 0) / found.length, lng: found.reduce((s, x) => s + x.lng, 0) / found.length} : region;
     for (const it of l.items) {
       progress(it.title); done++;
       const id = 'gs' + hashStr(l.name + '|' + (it.url || it.title));
       if (target.places.some(p => p.id === id)) { skipped++; continue; }   // re-importing never duplicates or overwrites
-      const g = parseG(it.url || ''); let pt = g.coords, addr = '', needs = false, gid = '';
+      const g = parseG(it.url || ''); let pt = it.pt || g.coords, addr = '', needs = false, gid = '';
       if (!pt) {
         needs = true;
-        const r = geocodeName.stop ? null : await locateName(it.title || g.name, it.url, near(), home).catch(() => null);
+        const r = geocodeName.stop ? null : await locateName(it.q || it.title || g.name, it.url, near(), region).catch(() => null);
         if (r) { pt = r; addr = r.addr; gid = r.gid || ''; needs = !r.exact; } else pt = near();
       }
       if (!needs || (addr && !pt.areaOnly)) found.push({lat: pt.lat, lng: pt.lng});
-      batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: tagId ? [tagId] : [], needsCheck: needs, gid}));
+      batch.push(normP({id, name: it.title || g.name || t('untitled'), lat: pt.lat, lng: pt.lng, addr, note: it.note, gurl: it.url, tags: it.tag ? [catTag(it.tag)] : tagId ? [tagId] : [], needsCheck: needs, gid}));
       added++; if (needs) check++;
       putPlaces(batch.splice(0), target);   // save each place right away: nothing is lost if the app closes
     }
