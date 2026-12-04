@@ -42,13 +42,18 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>
+// the 8 looks: 4 light, 4 dark (colours in the CSS below; this is the phone's status-bar colour for each)
+window.THEME_BG = {classic: '#ffffff', paper: '#fffdf8', mint: '#fbfefd', lavender: '#fdfcff', midnight: '#141c2c', oled: '#000000', slate: '#23272f', grape: '#17131f'};
 (function(){
   var mq = matchMedia('(prefers-color-scheme: dark)');
   function apply(){
-    var m = 'auto'; try { m = localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) {}
-    var d = m === 'dark' || (m === 'auto' && mq.matches);
+    var m = 'auto', l = '', k = ''; try { m = localStorage.getItem('mapnote.theme') || 'auto'; l = localStorage.getItem('mapnote.themeL'); k = localStorage.getItem('mapnote.themeD'); } catch (e) {}
+    var d = m === 'dark' || (m === 'auto' && mq.matches), bg = window.THEME_BG;
+    if (!/^(classic|paper|mint|lavender)$/.test(l)) l = 'classic';
+    if (!/^(midnight|oled|slate|grape)$/.test(k)) k = 'midnight';
     document.documentElement.classList.toggle('dark', d);
-    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = d ? '#1e1d22' : '#ffffff';
+    document.documentElement.setAttribute('data-th', d ? k : l);
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = bg[d ? k : l];
   }
   window.applyTheme = apply; apply();
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
@@ -60,7 +65,7 @@
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{
-  --accent:#ff5a36; --accent-soft:#fff0eb; --good:#1f9d63;
+  --accent:#ff5a36; --accent-soft:#fff0eb; --good:#1f9d63; --on-accent:#fff; --seg-on:var(--surface);
   --surface:#ffffff; --surface-2:#f5f3f0; --ink:#1b1a1f; --ink-2:#5f5c66; --ink-3:#9a97a1;
   --line:rgba(20,16,30,.08); --shadow:0 8px 28px rgba(20,16,30,.14),0 1px 3px rgba(20,16,30,.08);
   --shadow-sm:0 2px 10px rgba(20,16,30,.10); --map-bg:#eceae6;
@@ -69,8 +74,18 @@
 html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* stop iOS enlarging some rows' text */
 html.dark{color-scheme:dark;
   --accent-soft:#3a2019; --surface:#1e1d22; --surface-2:#2a2930; --ink:#f3f1f5; --ink-2:#b9b6c0; --ink-3:#7d7a85;
-  --line:rgba(255,255,255,.08); --shadow:0 8px 28px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.4); --map-bg:#1a1a1d;
+  --line:rgba(255,255,255,.08); --shadow:0 8px 28px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.4); --map-bg:#1a1a1d; --seg-on:#45434d;
 }
+/* themes (Settings → Appearance): Classic is the default above */
+html[data-th="paper"]{--accent:#9b5b2c;--accent-soft:#f4e7d9;--surface:#fffdf8;--surface-2:#f3ede3;--ink:#2b241d;--ink-2:#6b6056;--ink-3:#a0948a;--map-bg:#ece5d8;--line:rgba(60,40,20,.09)}
+html[data-th="mint"]{--accent:#2b7a5f;--accent-soft:#e1f1ea;--surface:#fbfefd;--surface-2:#ecf4f0;--ink:#16221e;--ink-2:#53635d;--ink-3:#8c9d96;--map-bg:#e3ece7;--line:rgba(20,50,40,.09)}
+html[data-th="lavender"]{--accent:#5a44c8;--accent-soft:#ebe8fb;--surface:#fdfcff;--surface-2:#f2f0fa;--ink:#1d1a2b;--ink-2:#5d5873;--ink-3:#9590aa;--map-bg:#e9e7f2;--line:rgba(40,30,90,.09)}
+html[data-th="midnight"]{--accent:#5cc49a;--accent-soft:#163a2f;--on-accent:#08221a;--surface:#141c2c;--surface-2:#1f2a3e;--ink:#eef2f8;--ink-2:#aab5c8;--ink-3:#748097;--map-bg:#0f1522;--seg-on:#34425c}
+html[data-th="oled"]{--accent:#4fc38f;--accent-soft:#0e2a1f;--on-accent:#04170f;--surface:#000000;--surface-2:#141414;--ink:#f5f5f5;--ink-2:#b0b0b0;--ink-3:#7a7a7a;--map-bg:#000000;--line:rgba(255,255,255,.11);--seg-on:#2e2e2e}
+html[data-th="slate"]{--accent:#8fb7ea;--accent-soft:#22344b;--on-accent:#0c1a2c;--surface:#23272f;--surface-2:#2e333d;--ink:#eef0f4;--ink-2:#b4bac6;--ink-3:#808796;--map-bg:#1b1e24;--seg-on:#4a5261}
+html[data-th="grape"]{--accent:#b693f5;--accent-soft:#2f2342;--on-accent:#1b1030;--surface:#17131f;--surface-2:#231d2e;--ink:#f3eefa;--ink-2:#bdb3cc;--ink-3:#857b9e;--map-bg:#120e18;--seg-on:#3d3250}
+/* the welcome page keeps the brand colours whatever the theme */
+#welcome{--accent:#ff5a36;--on-accent:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--map-bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -106,11 +121,11 @@ html.dark .hint.gq{background:#3a2c10;color:#f5c66b}
 .selhead button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:6px 2px;cursor:pointer}
 .selgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.selgrid .btn{white-space:nowrap;padding:0 10px;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .selbar .row2{margin-top:0}.selbar .row2 .btn{width:auto;min-width:0}.selbar .row2{gap:8px}.selbar .row2 .btn{white-space:nowrap;padding:0 12px;gap:4px}.selbar .row2 .btn.soft{flex:none}.selbar .row2 .btn.ico{width:44px;padding:0;justify-content:center;color:#e0393e}.selbar .row2 .btn.ico .i{margin:0}
-.tck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ink-3);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-sizing:border-box}
+.tck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ink-3);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--on-accent);box-sizing:border-box}
 .tck.on,.tck.mix{border-color:var(--accent);background:var(--accent)}
 .tck.on::after{content:'✓'}.tck.mix::after{content:'–'}
 .pick.on{border-color:var(--accent);background:var(--accent)}
-.pick.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.pick.on::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:var(--on-accent);font-weight:800;font-size:14px}
 .pill.back{margin:0 0 10px}
 .nearc{width:14px;height:14px;border-radius:50%;background:#ff5a36;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .gattr{font-size:11px;color:var(--ink-3);text-align:right;margin-top:6px;font-family:Roboto,Arial,sans-serif}
@@ -152,7 +167,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 .fabs{display:flex;flex-direction:column;align-items:center;gap:12px}
 .fab-s{width:46px;height:46px;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:#2a7cff}
 .fab-s.lay{color:var(--ink)}
-.fab{width:62px;height:62px;border:0;border-radius:22px;background:var(--accent);color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 45%,transparent);display:grid;place-items:center}
+.fab{width:62px;height:62px;border:0;border-radius:22px;background:var(--accent);color:var(--on-accent);box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 45%,transparent);display:grid;place-items:center}
 .fab svg{width:28px;height:28px;stroke-width:2.5}
 .fab:active,.round:active,.chip:active,.listbtn:active{transform:scale(.95)}
 #sync{position:fixed;z-index:999;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 124px);font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface);padding:6px 12px;border-radius:12px;box-shadow:var(--shadow-sm);display:none;max-width:86vw;text-align:center}
@@ -193,7 +208,7 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .inwrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
 .inwrap input{padding-left:44px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:16px;background:var(--surface-2);font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);width:100%}
-.btn.primary{background:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
 .btn.soft{background:var(--accent-soft);color:var(--accent)}
 .btn.danger{color:#e0393e}
 .btn.google{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -278,7 +293,7 @@ a.cv2{color:#1a73e8!important}
 .item .more{border:0;background:none;color:var(--ink-3);padding:8px}
 .bdg{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--surface-2);color:var(--ink-2)}
 .bdg.cl{background:#e6efff;color:#2f6fe4}
-html.dark .seg button.on{background:#45434d}
+.seg button.on{background:var(--seg-on)}
 html.dark .bdg.cl{background:#1c2a44;color:#8db4ff}
 .empty{text-align:center;padding:30px 10px;color:var(--ink-3)}
 .empty .big{font-size:44px;margin-bottom:8px}
@@ -390,7 +405,7 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
 html.dark .wbtn.g{background:#131314;border-color:#8e918f;color:#e3e3e3}
 .wbtn.g svg{width:20px;height:20px}
 .wbtn.gst{background:var(--surface-2);color:var(--ink)}
-.wbtn.pri{background:var(--accent);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+.wbtn.pri{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
 .wbtn.pri:disabled{opacity:.45;box-shadow:none}
 .wbtn[aria-busy=true]{opacity:.6;pointer-events:none}
 .wsub{text-align:center;font-size:13px;color:var(--ink-3);margin:8px 0 0}
@@ -421,13 +436,20 @@ html.typing #welcome .wfoot{display:none}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 #toast button{border:0;background:none;color:#ff8a6b;font-weight:800;font-size:14px;padding:0}
 #sync.on{display:block}
+.thh{font-size:13px;color:var(--ink-3);margin:10px 0 0;line-height:1.45}
+.thg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 2px}
+.thc{border:0;background:none;padding:6px 2px 5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 2.5px transparent;cursor:pointer}
+.thc.on{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.sw{width:calc(100% - 8px);aspect-ratio:1.25;border-radius:14px;padding:9px;border:1px solid rgba(128,128,128,.28);display:flex}
+.sw i{flex:1;border-radius:8px;padding:8px 7px;display:flex;flex-direction:column;gap:6px}
+.sw b{height:7px;width:45%;border-radius:4px}.sw u{height:6px;width:75%;border-radius:4px;background:rgba(150,150,150,.45)}
 .verc{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:18px;padding:12px 14px;margin:0;border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .verc img{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .verc .vt{flex:1;min-width:0}.verc .vt b{display:block;font-size:15px;font-weight:700}.verc .vt small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;font-weight:500}
 .vok,.vchk,.vup{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;flex:none}
-.vok{color:#1f9d55;background:rgba(31,157,85,.12)}.vchk{color:var(--ink-3);background:var(--surface)}.vup{font-size:13px;font-weight:800;color:#fff;background:var(--accent);padding:8px 14px}
+.vok{color:#1f9d55;background:rgba(31,157,85,.12)}.vchk{color:var(--ink-3);background:var(--surface)}.vup{font-size:13px;font-weight:800;color:var(--on-accent);background:var(--accent);padding:8px 14px}
 #upd{position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);display:none;align-items:center;gap:12px;white-space:nowrap;background:var(--ink);color:var(--surface);padding:10px 12px 10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-#upd.on{display:flex}#upd button{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;padding:6px 12px;border-radius:999px}
+#upd.on{display:flex}#upd button{border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;padding:6px 12px;border-radius:999px}
 #mapEmoji.spin{font-size:0}#mapEmoji.spin::after{content:'';width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:mspin .8s linear infinite;display:block}
 @keyframes mspin{to{transform:rotate(360deg)}}
 .qsticky{position:sticky;top:-8px;z-index:2;background:var(--surface);padding:8px 0 6px;margin-top:-8px}
@@ -529,7 +551,7 @@ const L10N = {
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
     nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
     selBtn:'選擇', selCancel:'取消', selHint:'點選要分享的地點', selHintList:'點選地點，或按右邊「全選」', selAll:'全選', selNone:'取消全選', selCount:n=>`已選 ${n} 間`, setCheck:'設為待確認', checkOkDone:n=>`${n} 間已確認位置`, setCheckDone:n=>`${n} 間已設為待確認`, pickShareHead:'想去哪一間？👇', nearHint2:'按右上角「選擇」，勾幾間分享給朋友。',
-    language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
+    language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeHint:'「跟隨系統」時：手機是淺色就用你選的淺色主題，深色就用深色主題。', themeLight:'淺色主題', themeDarkSet:'深色主題', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
@@ -588,7 +610,7 @@ const L10N = {
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
     nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
     selBtn:'选择', selCancel:'取消', selHint:'点选要分享的地点', selHintList:'点选地点，或按右边「全选」', selAll:'全选', selNone:'取消全选', selCount:n=>`已选 ${n} 间`, setCheck:'设为待确认', checkOkDone:n=>`${n} 间已确认位置`, setCheckDone:n=>`${n} 间已设为待确认`, pickShareHead:'想去哪一间？👇', nearHint2:'按右上角「选择」，勾几间分享给朋友。',
-    language:'语言', theme:'外观', themeAuto:'跟随系统', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
+    language:'语言', theme:'外观', themeAuto:'跟随系统', themeHint:'「跟随系统」时：手机是浅色就用你选的浅色主题，深色就用深色主题。', themeLight:'浅色主题', themeDarkSet:'深色主题', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
@@ -647,7 +669,7 @@ const L10N = {
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
     nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', backSearch:'Back to search', sharePlace:'Share', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
     selBtn:'Select', selCancel:'Cancel', selHint:'Tap the places to share', selHintList:'Tap places, or “Select all” on the right', selAll:'Select all', selNone:'Deselect all', selCount:n=>`${n} selected`, setCheck:'Mark “Check”', checkOkDone:n=>`${n} places confirmed`, setCheckDone:n=>`${n} places marked “Check”`, pickShareHead:'Which one? 👇', nearHint2:'Tap “Select” to tick a few and share them.',
-    language:'Language', theme:'Appearance', themeAuto:'System', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
+    language:'Language', theme:'Appearance', themeAuto:'System', themeHint:'In System mode the app follows your phone: your light theme when the phone is light, your dark theme when it is dark.', themeLight:'Light theme', themeDarkSet:'Dark theme', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
 };
@@ -767,7 +789,9 @@ const PKEY = 'mapnote.prefs';
 const normPrefs = p => ({
   spots: (p.spots || []).filter(s => isFinite(s.lat) && isFinite(s.lng)).slice(0, 3).map((s, i) => ({id: safeId(s.id) || 's' + uid(), name: String(s.name || '').slice(0, 30),
     emoji: safeEmoji(s.emoji) || ['🏠', '🏢', '⭐'][i], lat: +s.lat, lng: +s.lng, label: String(s.label || '').slice(0, 120)})),
-  from: safeId(p.from) || 'me', mode: p.mode === 'transit' ? 'transit' : 'car', updated: +p.updated || 0});
+  from: safeId(p.from) || 'me', mode: p.mode === 'transit' ? 'transit' : 'car', updated: +p.updated || 0,
+  ...(/^(auto|light|dark)$/.test(p.theme) && {theme: p.theme}), ...(/^(classic|paper|mint|lavender)$/.test(p.themeL) && {themeL: p.themeL}),
+  ...(/^(midnight|oled|slate|grape)$/.test(p.themeD) && {themeD: p.themeD})});
 let PREFS = (() => {
   let p = null; try { p = JSON.parse(localStorage.getItem(PKEY)); } catch (e) {}
   if (!p) {   // first run of this version: the old single "home" becomes frequent place #1
@@ -895,7 +919,7 @@ function startSync() {
   CL.prefUnsub = CL.db.collection('users').doc(CL.user.uid).onSnapshot(doc => {
     if (doc.metadata.hasPendingWrites) return;
     const remote = doc.exists ? normPrefs(doc.data()) : null;
-    if (remote && remote.updated >= PREFS.updated) { PREFS = remote; try { localStorage.setItem(PKEY, JSON.stringify(PREFS)); } catch (e) {} render(); refreshSheet(); }
+    if (remote && remote.updated >= PREFS.updated) { PREFS = remote; themeFromPrefs(); try { localStorage.setItem(PKEY, JSON.stringify(PREFS)); } catch (e) {} render(); refreshSheet(); }
     else if (PREFS.updated || PREFS.spots.length) CL.db.collection('users').doc(CL.user.uid).set(clean(PREFS)).catch(() => {});
   }, e => console.warn(e));
   handleJoin();
@@ -1239,9 +1263,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '63';
+const APP_VERSION = '64';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-04T12:05:00Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-04T12:12:00Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2354,6 +2378,9 @@ function showSettings() {
     <div class="seg">${LANGS.map(([k, l]) => `<button class="${k === lang ? 'on' : ''}" onclick="setLang('${k}')">${l}</button>`).join('')}</div>
     <div class="sec">${t('theme')}</div>
     <div class="seg">${[['auto', ''], ['light', '☀︎ '], ['dark', '☾ ']].map(([k, sym]) => `<button class="${k === themeMode() ? 'on' : ''}" onclick="setTheme('${k}')">${sym}${t('theme' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
+    <p class="thh">${t('themeHint')}</p>
+    ${[['L', 'themeLight', THEMES.L], ['D', 'themeDarkSet', THEMES.D]].map(([g, lbl, ks]) => `<div class="sec">${t(lbl)}</div><div class="thg">${ks.map(k =>
+      `<button class="thc${themeOf(g) === k ? ' on' : ''}" onclick="setThemeOf('${g}','${k}')" aria-pressed="${themeOf(g) === k}"><span class="sw" style="background:${THEMES.c[k][1]}"><i style="background:${THEMES.c[k][0]}"><b style="background:${THEMES.c[k][2]}"></b><u></u></i></span>${THEMES.n[k]}</button>`).join('')}</div>`).join('')}
     <div class="sec">${esc(m.meta.emoji)} ${esc(mapName(m))}</div>
     ${m.meta.cloud ? `<div class="row2" style="margin:0 0 10px"><button class="btn primary" onclick="showInvite('${m.meta.id}')">${ic('users')}${t('invite')}</button></div>`
       : CL.user ? `<div class="row2" style="margin:0 0 10px"><button class="btn soft" onclick="uploadMap('${m.meta.id}')">${ic('users')}${t('makeShared')}</button></div>` : ''}
@@ -2377,8 +2404,26 @@ function showSettings() {
     ${CL.on ? '' : `<p class="hint">${t('cloudOff')}</p>`}
 `, () => showSettings());
 }
+// 4 light + 4 dark looks; you pick one of each, "Light"/"Dark"/"System" decides which is showing
+const THEMES = {L: ['classic', 'paper', 'mint', 'lavender'], D: ['midnight', 'oled', 'slate', 'grape'],
+  n: {classic: 'Classic', paper: 'Paper', mint: 'Mint', lavender: 'Lavender', midnight: 'Midnight', oled: 'OLED Black', slate: 'Slate', grape: 'Grape'},
+  c: {classic: ['#ffffff', '#f5f3f0', '#ff5a36'], paper: ['#fffdf8', '#f3ede3', '#9b5b2c'], mint: ['#fbfefd', '#ecf4f0', '#2b7a5f'], lavender: ['#fdfcff', '#f2f0fa', '#5a44c8'],
+      midnight: ['#1f2a3e', '#141c2c', '#5cc49a'], oled: ['#141414', '#000000', '#4fc38f'], slate: ['#2e333d', '#23272f', '#8fb7ea'], grape: ['#231d2e', '#17131f', '#b693f5']}};
+const themeOf = g => { let v = ''; try { v = localStorage.getItem('mapnote.theme' + g) || ''; } catch (e) {} return THEMES[g].includes(v) ? v : THEMES[g][0]; };
+// your look follows your account: saved with your other personal settings
+function setThemeOf(g, k) { try { localStorage.setItem('mapnote.theme' + g, k); } catch (e) {} PREFS['theme' + g] = k;
+  // picking a light look while dark is showing (or the other way round) switches to it, so you see what you chose
+  const dark = document.documentElement.classList.contains('dark');
+  if ((g === 'L') === dark) { try { localStorage.setItem('mapnote.theme', g === 'L' ? 'light' : 'dark'); } catch (e) {} PREFS.theme = g === 'L' ? 'light' : 'dark'; }
+  applyTheme(); savePrefs(); showSettings(); }
+function themeFromPrefs() {   // another phone changed your look
+  let ch = false;
+  for (const [k, v] of [['mapnote.theme', PREFS.theme], ['mapnote.themeL', PREFS.themeL], ['mapnote.themeD', PREFS.themeD]])
+    if (v) try { if (localStorage.getItem(k) !== v) { localStorage.setItem(k, v); ch = true; } } catch (e) {}
+  if (ch) { applyTheme(); }
+}
 const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) { return 'auto'; } };
-function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
+function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} PREFS.theme = m; applyTheme(); savePrefs(); showSettings(); }
 function setLang(l) { lang = l; try { localStorage.setItem('mapnote.lang', l); } catch (e) {} render(); showSettings(); }
 
 // Where you are right now, for "add at my location" / a frequent place: a fresh, accurate fix only —
