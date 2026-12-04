@@ -358,6 +358,52 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
 .me{width:18px;height:18px;border-radius:50%;background:#2a7cff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,124,255,.2)}
 #splash{position:fixed;inset:0;z-index:5000;background:radial-gradient(120% 80% at 50% 38%,#ff7a52 0%,#ff5a36 55%,#f0472a 100%);color:#fff;overflow:hidden;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
+/* ---- welcome (sign in / guest): same look as the launch screen, a card below ---- */
+:root{--wh-top:calc(env(safe-area-inset-top) + 74px);--wcard-h:432px}
+@media (max-height:720px){:root{--wh-top:calc(env(safe-area-inset-top) + 20px);--wcard-h:404px}#welcome .wlogo{width:72px!important;height:72px!important;border-radius:22px!important}#welcome .wlogo svg{width:40px;height:40px}#welcome .ss{display:none}#welcome .tt{margin-top:14px!important;font-size:24px!important}}
+#welcome{position:fixed;inset:0;z-index:4900;background:radial-gradient(120% 80% at 50% 38%,#ff7a52 0%,#ff5a36 55%,#f0472a 100%);color:#fff;overflow:hidden}
+#welcome[hidden]{display:none}
+#welcome .rings{position:absolute;left:50%;top:calc(var(--wh-top) + 52px)}
+#welcome .rings i{position:absolute;left:0;top:0;border:1.5px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%)}
+#welcome .hero{position:absolute;left:0;right:0;top:var(--wh-top);display:flex;flex-direction:column;align-items:center;transition:opacity .2s}
+#welcome .wlogo{width:104px;height:104px;border-radius:30px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px rgba(120,20,0,.28)}
+#welcome .tt{margin-top:22px;font-size:30px;font-weight:800;letter-spacing:.06em}
+#welcome .ss{margin-top:6px;font-size:13px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
+.wlang{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:16px;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:15px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.wlang svg{width:17px;height:17px}
+.wmenu{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 56px);right:16px;width:210px;background:var(--surface);color:var(--ink);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:6px}
+.wmenu button{width:100%;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:0;border-radius:12px;background:none;font-size:16px;font-weight:600;color:inherit}
+.wmenu button.on{background:var(--accent-soft);color:var(--accent)}
+.wdim{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.18)}
+.wcard{position:absolute;left:0;right:0;bottom:0;height:calc(var(--wcard-h) + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:30px 30px 0 0;padding:26px 24px calc(env(safe-area-inset-bottom) + 22px);box-shadow:0 -10px 40px rgba(0,0,0,.15);animation:wup .45s cubic-bezier(.2,.9,.25,1)}
+@keyframes wup{from{transform:translateY(100%)}}
+.wcard.pre{transform:translateY(105%);animation:none}.wcard.go{transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.wcard.still{animation:none}
+.wcard h2{margin:0 0 6px;font-size:24px;font-weight:800}
+.wlead{margin:0 0 22px;color:var(--ink-2);font-size:15px;line-height:1.5}
+.wbtn{width:100%;height:54px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;border:0}
+.wbtn:active{transform:scale(.98)}
+.wbtn.g{background:#fff;border:1.5px solid #dadce0;color:#1f1f1f}
+html.dark .wbtn.g{background:#131314;border-color:#8e918f;color:#e3e3e3}
+.wbtn.g svg{width:20px;height:20px}
+.wbtn.gst{background:var(--surface-2);color:var(--ink)}
+.wbtn.pri{background:var(--accent);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+.wbtn.pri:disabled{opacity:.45;box-shadow:none}
+.wbtn[aria-busy=true]{opacity:.6;pointer-events:none}
+.wsub{text-align:center;font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.wor{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:13px;margin:16px 0}
+.wor:before,.wor:after{content:"";flex:1;height:1px;background:var(--line)}
+.wfoot{margin:auto 0 0;padding-top:12px;font-size:12px;color:var(--ink-3);text-align:center;line-height:1.5}
+.wback{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:15px;font-weight:600;color:var(--ink-2);margin:-4px 0 14px}
+.wcard input{margin:0 0 6px}
+.wprev{font-size:13px;color:var(--ink-2);margin:0 0 18px;padding-left:2px}.wprev b{color:var(--ink)}
+.winv{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border-radius:18px;padding:14px;margin:0 0 20px}
+.winv .em{width:52px;height:52px;flex:none;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:28px}
+.winv small{display:block;color:var(--ink-2);font-size:13px;margin-bottom:2px}.winv b{font-size:19px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.winv span{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.winv>div:last-child{min-width:0}
+/* typing your name: the card moves up out of the keyboard's way */
+html.typing #welcome .wcard{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;height:auto;border-radius:24px;padding-bottom:18px;animation:none}
+html.typing #welcome .wfoot{display:none}
 #splash .rings{position:absolute;left:50%;top:42%}
 #splash .rings i{position:absolute;left:0;top:0;border:1.5px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%);animation:sp-pulse 2.4s ease-in-out infinite}
 #splash .rings i:nth-child(2){animation-delay:.2s}#splash .rings i:nth-child(3){animation-delay:.4s}#splash .rings i:nth-child(4){animation-delay:.6s}
@@ -382,9 +428,10 @@ html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #00
     <div class="tt" id="sp-t">地图笔记</div><div class="ss">Map Notes</div></div>
   <div class="bb" id="sp-b">收藏 · 分享 · 出发</div>
 </div>
-<script>(function(){var l;try{l=localStorage.getItem('mapnote.lang')}catch(e){}if(!l){var n=(navigator.language||'').toLowerCase();l=n.indexOf('zh')===0?(/cn|sg|hans/.test(n)?'zh-CN':'zh-TW'):'en'}
+<script>(function(){var l;try{l=localStorage.getItem('mapnote.lang');if(!l&&!localStorage.getItem('mapnote.v2')&&!localStorage.getItem('mapnote.view'))l='en'}catch(e){}if(!l){var n=(navigator.language||'').toLowerCase();l=n.indexOf('zh')===0?(/cn|sg|hans/.test(n)?'zh-CN':'zh-TW'):'en'}
 var T={'zh-TW':['地圖筆記','收藏 · 分享 · 出發'],'zh-CN':['地图笔记','收藏 · 分享 · 出发'],en:['Map Notes','SAVE · SHARE · GO']}[l]||['地图笔记','收藏 · 分享 · 出发'];
 document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b').textContent=T[1];if(l==='en')document.querySelector('#splash .ss').style.display='none';})();</script>
+<div id="welcome" hidden></div>
 <div id="map"></div>
 <div id="glogo" hidden aria-label="Google"><svg viewBox="0 0 64 20" width="59" height="18" aria-hidden="true"><text x="1" y="15" font-family="Roboto,Arial,sans-serif" font-size="16" font-weight="500" fill="#fff">Google</text></svg></div>
 <div id="top">
@@ -438,7 +485,11 @@ const L10N = {
     upload:'改為共享地圖', uploadDesc:'上傳到雲端，就能邀請朋友一起編輯，並在你所有裝置同步。', uploadDone:'已改為共享地圖',
     account:'帳號', signIn:'使用 Google 登入', signInDesc:'登入後可在多個裝置同步，並和朋友共享地圖', signOut:'登出',
     cloudOff:'雲端同步尚未設定（見 README），目前為本機模式。', joined:'已加入共享地圖！', joinNeedsSignIn:'朋友邀請你一起編輯地圖，請先使用 Google 登入。',
-    joinFail:'無法加入：連結無效或已失效', addedBy:n=>`由 ${n} 新增`,
+    joinFail:'無法加入：連結無效或已失效', addedBy:n=>`由 ${n} 新增`, wTitle:'歡迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登入', wGoogleSub:'換手機也能看到你的地圖', wOr:'或', wGuest:'以訪客身分繼續',
+    wFoot:'我們只用你的名字和頭像<br>來顯示「由誰新增」', wBack:'返回', wName:'你想怎麼稱呼？', wNameLead:'朋友會看到這個名字。', wNamePh:'你的名字', wPrev:n=>`地點上會顯示：「由 <b>${n}</b> 新增」`, wStart:'開始使用',
+    wGuestFoot:'訪客帳號只能在這台手機使用，換手機或刪掉 App 就找不回來。<br>之後可以在設定裡綁定 Google，資料都會保留。', wInvBy:n=>`${n} 邀請你加入`, wInvAnon:'你被邀請加入一張共享地圖', wInvCode:c=>`邀請碼 ${c}`, wGoogleSub2:'換手機也能看到這張地圖', wGuest2:'以訪客身分加入', wInvFoot:'加入後就能一起新增、編輯地點', wWait:'正在準備，請稍等一下…', wNet:'暫時連不上網路，請檢查網路後再試一次',
+    myName:'我的名字', myNameDesc:'朋友在地點上看到的名字', nameSaved:'名字已更新', nameAsk:'朋友要看到哪個名字？', nameAskDesc:'之前新增的地點也會一起更新。', nameCur:'目前的名字', nameGoogle:'Google 帳號的名字',
+    nagTitle:'綁定 Google，資料更安全', nagBody:n=>`你已經新增了 ${n} 個地點。訪客帳號只能在這台手機使用，換手機或刪掉 App 就找不回來。綁定 Google 後，換手機也能用 Google 登入找回全部地點。`, nagLater:'以後再說',
     share:'分享快照與備份', shareDesc:'快照連結會把這張地圖複製一份給朋友（不會同步）。要一起即時編輯，請用「共享地圖」。',
     makeLink:'產生快照連結', exportB:'匯出備份', importB:'匯入檔案',
     takeoutHint:'「匯入檔案」支援本 App 的備份檔，以及 Google Takeout 匯出的 Saved Places.json（會匯入目前地圖）。',
@@ -493,7 +544,11 @@ const L10N = {
     upload:'改为共享地图', uploadDesc:'上传到云端，就能邀请朋友一起编辑，并在你所有设备同步。', uploadDone:'已改为共享地图',
     account:'账号', signIn:'使用 Google 登录', signInDesc:'登录后可在多个设备同步，并和朋友共享地图', signOut:'退出登录',
     cloudOff:'云端同步尚未设置（见 README），目前为本机模式。', joined:'已加入共享地图！', joinNeedsSignIn:'朋友邀请你一起编辑地图，请先使用 Google 登录。',
-    joinFail:'无法加入：链接无效或已失效', addedBy:n=>`由 ${n} 添加`,
+    joinFail:'无法加入：链接无效或已失效', addedBy:n=>`由 ${n} 添加`, wTitle:'欢迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登录', wGoogleSub:'换手机也能看到你的地图', wOr:'或', wGuest:'以访客身份继续',
+    wFoot:'我们只用你的名字和头像<br>来显示「由谁添加」', wBack:'返回', wName:'你想怎么称呼？', wNameLead:'朋友会看到这个名字。', wNamePh:'你的名字', wPrev:n=>`地点上会显示：「由 <b>${n}</b> 添加」`, wStart:'开始使用',
+    wGuestFoot:'访客账号只能在这台手机使用，换手机或删掉 App 就找不回来。<br>之后可以在设置里绑定 Google，数据都会保留。', wInvBy:n=>`${n} 邀请你加入`, wInvAnon:'你被邀请加入一张共享地图', wInvCode:c=>`邀请码 ${c}`, wGoogleSub2:'换手机也能看到这张地图', wGuest2:'以访客身份加入', wInvFoot:'加入后就能一起添加、编辑地点', wWait:'正在准备，请稍等一下…', wNet:'暂时连不上网络，请检查网络后再试一次',
+    myName:'我的名字', myNameDesc:'朋友在地点上看到的名字', nameSaved:'名字已更新', nameAsk:'朋友要看到哪个名字？', nameAskDesc:'之前添加的地点也会一起更新。', nameCur:'现在的名字', nameGoogle:'Google 账号的名字',
+    nagTitle:'绑定 Google，数据更安全', nagBody:n=>`你已经添加了 ${n} 个地点。访客账号只能在这台手机使用，换手机或删掉 App 就找不回来。绑定 Google 后，换手机也能用 Google 登录找回全部地点。`, nagLater:'以后再说',
     share:'分享快照与备份', shareDesc:'快照链接会把这张地图复制一份给朋友（不会同步）。要一起实时编辑，请用「共享地图」。',
     makeLink:'生成快照链接', exportB:'导出备份', importB:'导入文件',
     takeoutHint:'「导入文件」支持本 App 的备份文件，以及 Google Takeout 导出的 Saved Places.json（会导入当前地图）。',
@@ -548,7 +603,11 @@ const L10N = {
     upload:'Make it a shared map', uploadDesc:'Upload to the cloud so friends can edit with you and it syncs across your devices.', uploadDone:'Now a shared map',
     account:'Account', signIn:'Sign in with Google', signInDesc:'Sync across devices and share maps with friends', signOut:'Sign out',
     cloudOff:'Cloud sync isn’t set up (see README) — running in local mode.', joined:'You joined the shared map!', joinNeedsSignIn:'A friend invited you to edit a map. Sign in with Google first.',
-    joinFail:'Couldn’t join: the link is invalid or expired', addedBy:n=>`Added by ${n}`,
+    joinFail:'Couldn’t join: the link is invalid or expired', addedBy:n=>`Added by ${n}`, wTitle:'Welcome 👋', wLead:'Save places you want to try, and share them with friends.', wGoogle:'Continue with Google', wGoogleSub:'See your maps on any phone', wOr:'or', wGuest:'Continue as guest',
+    wFoot:'We only use your name and photo to show<br>who added each place.', wBack:'Back', wName:'What should we call you?', wNameLead:'Friends will see this name.', wNamePh:'Your name', wPrev:n=>`Places will show: “Added by <b>${n}</b>”`, wStart:'Get started',
+    wGuestFoot:'A guest account only works on this phone — it can’t be recovered on a new phone.<br>Link Google later in Settings to keep everything.', wInvBy:n=>`${n} invited you to`, wInvAnon:'You’ve been invited to a shared map', wInvCode:c=>`Invite code ${c}`, wGoogleSub2:'See this map on any phone', wGuest2:'Join as guest', wInvFoot:'Once you join, you can add and edit places together', wWait:'Getting ready, one moment…', wNet:'Can’t connect right now. Check your internet and try again.',
+    myName:'My name', myNameDesc:'The name friends see on places', nameSaved:'Name updated', nameAsk:'Which name should friends see?', nameAskDesc:'Places you added before will update too.', nameCur:'Current name', nameGoogle:'Your Google name',
+    nagTitle:'Link Google to keep your places safe', nagBody:n=>`You’ve added ${n} places. A guest account only works on this phone and can’t be recovered if you switch phones or delete the app. Link Google to sign in anywhere and keep them all.`, nagLater:'Maybe later',
     share:'Snapshot & backup', shareDesc:'A snapshot link gives friends a copy of this map (no sync). To edit together in real time, use a shared map.',
     makeLink:'Create snapshot link', exportB:'Export backup', importB:'Import file',
     takeoutHint:'“Import file” accepts this app’s backups and Saved Places.json from Google Takeout (imported into the current map).',
@@ -581,11 +640,15 @@ const L10N = {
   },
 };
 const LANGS = [['zh-TW','繁中'],['zh-CN','简中'],['en','EN']];
+// someone opening the app for the very first time (nothing saved on this phone yet)
+const FIRST_RUN = (() => { try { return !localStorage.getItem('mapnote.v2') && !localStorage.getItem('mapnote.view') && !localStorage.getItem('mapnote.welcome'); } catch (e) { return false; } })();
 let lang = (() => {
   try { const l = localStorage.getItem('mapnote.lang'); if (L10N[l]) return l; } catch (e) {}
+  if (FIRST_RUN && window.FIREBASE_CONFIG) return 'en';   // new people start in English and switch on the welcome page
   const n = (navigator.language || '').toLowerCase();
   return n.startsWith('zh') ? (/cn|sg|hans/.test(n) ? 'zh-CN' : 'zh-TW') : 'en';
 })();
+try { if (!localStorage.getItem('mapnote.welcome')) localStorage.setItem('mapnote.welcome', FIRST_RUN ? 'show' : 'done'); } catch (e) {}
 const t = (k, ...a) => { const v = L10N[lang][k] ?? L10N.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 
 /* ================= icons ================= */
@@ -657,7 +720,7 @@ const normTag = c => ({...c, id: safeId(c.id) || uid(), name: String(c.name ?? '
 const normP = (p, fallbackTag) => ({...p, id: safeId(p.id) || uid(), name: String(p.name || t('untitled')), lat: +p.lat, lng: +p.lng,
   tags: (Array.isArray(p.tags) ? p.tags : p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []).map(safeId),
   status: p.status === 'been' ? 'been' : 'want', rating: Math.min(5, Math.max(0, Math.round(+p.rating || 0))),
-  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), deleted: !!p.deleted, needsCheck: !!p.needsCheck, gid: safeGid(p.gid)});
+  note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), byUid: safeId(p.byUid) || '', deleted: !!p.deleted, needsCheck: !!p.needsCheck, gid: safeGid(p.gid)});
 const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
@@ -731,6 +794,8 @@ const CL = {on: false, user: null, db: null, auth: null, unsubs: {}, mapsUnsub: 
 const mapRef = id => CL.db.collection('maps').doc(id);
 const placesRef = id => mapRef(id).collection('places');
 const nick = () => { try { return localStorage.getItem('mapnote.nick') || ''; } catch (e) { return ''; } };
+// who added a place: their current name on this map (so renaming updates old places too), else the name saved then
+const byName = (p, m = M()) => (p.byUid && m.meta.memberInfo?.[p.byUid]?.name) || p.by;
 const me = () => ({name: CL.user.displayName || nick() || (CL.user.email || '').split('@')[0] || t('guest'), photo: CL.user.photoURL || ''});
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O/1/I to avoid typos
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -738,18 +803,24 @@ const isShortCode = c => /^[A-Z0-9]{6,12}$/.test(c || '');
 const codeRef = c => CL.db.collection('codes').doc(c);
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
+let cloudReady; CL.ready = new Promise(r => cloudReady = r);
 async function initCloud() {
-  if (!window.FIREBASE_CONFIG) return;
+  if (!window.FIREBASE_CONFIG) return cloudReady();
+  if (welcomeWanted()) showWelcome();   // first visit: welcome right away, while the sign-in code loads
   try { await Promise.all(['app', 'auth', 'firestore'].map(f => loadScript(`vendor/firebase-${f}-compat.js`))); }   // fetched together, run in order
-  catch (e) { return; }
+  catch (e) { return cloudReady(); }
   firebase.initializeApp(window.FIREBASE_CONFIG);
   CL.on = true; CL.auth = firebase.auth(); CL.db = firebase.firestore();
   const emu = window.FIREBASE_CONFIG.emulatorHost;   // local testing only
   if (emu) { CL.auth.useEmulator(`http://${emu}:9099`); CL.db.useEmulator(emu, 8080); }
   try { await CL.db.enablePersistence({synchronizeTabs: true}); } catch (e) {}
   CL.auth.getRedirectResult().catch(e => toast(e.message));
-  CL.auth.onAuthStateChanged(u => { CL.user = u; u ? startSync() : stopSync(); render(); });
-  render();
+  CL.auth.onAuthStateChanged(u => {
+    CL.user = u; u ? startSync() : stopSync(); render();
+    if (u) { try { localStorage.setItem('mapnote.welcome', 'done'); } catch (e) {} hideWelcome(); }
+    else if (welcomeWanted() || pendingJoin()) showWelcome();
+  });
+  cloudReady(); render();
 }
 function startSync() {
   stopSync();
@@ -811,7 +882,8 @@ function migrateLocal() {
       .catch(e => { m.meta.uploading = false; toast(e.message); });
     if (id === wasCur) newCur = DB.cur;
   }
-  if (!Object.values(DB.maps).some(m => m.meta.cloud) && !pendingJoin() && !CL.joining && !CL.user.isAnonymous) { createMap('', '🗺️', true); newCur = newCur || DB.cur; }
+  // everyone (guests too) starts with a shared map, so they can invite friends right away
+  if (!Object.values(DB.maps).some(m => m.meta.cloud) && !pendingJoin() && !CL.joining) { createMap('', '🗺️', true); newCur = newCur || DB.cur; }
   DB.cur = newCur || (DB.maps[wasCur] ? wasCur : Object.keys(DB.maps)[0]);
   F.tags.clear(); persist(); render();
   if (moved) toast(t('movedToCloud', moved));
@@ -850,15 +922,19 @@ async function signIn() {
 }
 function signOut() {
   if (CL.user?.isAnonymous && !confirm(t('guestSignOutWarn'))) return;
+  try { localStorage.setItem('mapnote.welcome', 'show'); } catch (e) {}   // back to the welcome page
   CL.auth.signOut(); closeSheet();
 }
 async function linkGoogle() {
   const prov = new firebase.auth.GoogleAuthProvider();
+  const before = me().name, hadName = !!(CL.user.displayName || nick());
   try {
     await CL.user.linkWithPopup(prov); await CL.user.reload(); CL.user = CL.auth.currentUser;
-    // refresh my name/photo on every shared map
-    Object.values(DB.maps).filter(m => m.meta.cloud).forEach(m => mapRef(m.meta.id).update({[`memberInfo.${CL.user.uid}`]: me()}).catch(() => {}));
-    toast(t('linked')); render(); showSettings();
+    const gName = (CL.user.providerData.find(x => x.providerId === 'google.com') || {}).displayName || '';
+    // keep the name friends already know; if Google's is different, ask which one to use
+    if (hadName && CL.user.displayName !== before) await CL.user.updateProfile({displayName: before}).catch(() => {});
+    pushMyInfo(); toast(t('linked')); render();
+    if (hadName && gName && gName !== before) showNameChoice(before, gName); else showSettings();
   } catch (e) {
     if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') toast(t('linkInUse'));
     else if (e.code !== 'auth/popup-closed-by-user') toast(e.message);
@@ -913,13 +989,106 @@ async function joinFlow(mode) {
   try { await CL.auth.signInAnonymously(); }
   catch (e) { toast(e.code === 'auth/operation-not-allowed' || e.code === 'auth/admin-restricted-operation' ? t('anonOff') : e.message); }
 }
-function showSignInPrompt() { showJoin(pendingJoin() || ''); }
+function showSignInPrompt() { CL.on && !CL.user ? showWelcome() : showJoin(pendingJoin() || ''); }
+
+/* ---- welcome page: Google or guest (first visit, after signing out, or opening an invite) ---- */
+const welcomeWanted = () => { try { return localStorage.getItem('mapnote.welcome') === 'show'; } catch (e) { return false; } };
+const joinInfo = () => { try { return JSON.parse(localStorage.getItem('mapnote.joinInfo')) || {}; } catch (e) { return {}; } };
+const W = {step: 'start', menu: false, shown: false};
+const WLANGS = [['en', 'English'], ['zh-TW', '繁體中文'], ['zh-CN', '简体中文']];
+const WLOGO = '<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#ff5a36" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="#ff5a36" fill-opacity=".12"/><circle cx="12" cy="10" r="2.6" fill="#ff5a36"/></svg>';
+const GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
+function showWelcome(step = 'start') {
+  if (!window.FIREBASE_CONFIG || CL.user) return;
+  const first = !W.shown; W.step = step; W.menu = false; W.shown = true;
+  closeSheet(); renderWelcome(!first); $('#welcome').hidden = false;
+}
+function hideWelcome() { if (!W.shown) return; W.shown = false; $('#welcome').hidden = true; $('#welcome').innerHTML = ''; document.documentElement.classList.remove('typing'); }
+function renderWelcome(still = true) {
+  const j = pendingJoin(), inv = j ? joinInfo() : null, code = j && !j.includes('.') ? j.toUpperCase() : '';
+  const wl = WLANGS.find(x => x[0] === lang) || WLANGS[0];
+  const gBtn = (sub) => `<button class="wbtn g" onclick="welcomeGoogle(this)">${GLOGO}${t('wGoogle')}</button><p class="wsub">${t(sub)}</p>`;
+  const card = W.step === 'guest'
+    ? `<button class="wback" onclick="showWelcome()">‹ ${t('wBack')}</button><h2>${t('wName')}</h2><p class="wlead" style="margin-bottom:16px">${t('wNameLead')}</p>
+       <input id="w-name" maxlength="30" autocomplete="name" enterkeyhint="go" placeholder="${esc(t('wNamePh'))}" value="${esc(nick())}">
+       <p class="wprev" id="w-prev"></p><button class="wbtn pri" id="w-go" onclick="welcomeGuest(this)">${t('wStart')}</button><p class="wfoot">${t('wGuestFoot')}</p>`
+    : inv ? `<div class="winv"><div class="em">${esc(safeEmoji(inv.e) || '🗺️')}</div><div>${inv.n
+          ? `<small>${esc(inv.by ? t('wInvBy', inv.by) : t('wInvAnon'))}</small><b>${esc(inv.n)}</b>`
+          : `<b style="font-size:16px;white-space:normal">${t('wInvAnon')}</b>`}${code ? `<span>${esc(t('wInvCode', code))}</span>` : ''}</div></div>
+       ${gBtn('wGoogleSub2')}<div class="wor">${t('wOr')}</div><button class="wbtn gst" onclick="showWelcome('guest')">${t('wGuest2')}</button><p class="wfoot">${t('wInvFoot')}</p>`
+    : `<h2>${t('wTitle')}</h2><p class="wlead">${t('wLead')}</p>${gBtn('wGoogleSub')}<div class="wor">${t('wOr')}</div>
+       <button class="wbtn gst" onclick="showWelcome('guest')">${t('wGuest')}</button><p class="wfoot">${t('wFoot')}</p>`;
+  $('#welcome').innerHTML = `<div class="rings">${[220, 340, 470, 620].map(w => `<i style="width:${w}px;height:${w}px"></i>`).join('')}</div>
+    <button class="wlang" onclick="W.menu=!W.menu;renderWelcome()" aria-haspopup="true">${GLOBE}${wl[1]} ▾</button>
+    <div class="hero"><div class="wlogo">${WLOGO}</div><div class="tt">${t('app')}</div><div class="ss">${lang === 'en' ? 'Save · Share · Go' : 'Map Notes'}</div></div>
+    <div class="wcard${$('#splash') ? ' pre' : still ? ' still' : ''}">${card}</div>
+    ${W.menu ? `<div class="wdim" onclick="W.menu=false;renderWelcome()"></div><div class="wmenu">${WLANGS.map(([k, n]) => `<button class="${k === lang ? 'on' : ''}" onclick="welcomeLang('${k}')">${n}${k === lang ? ' ✓' : ''}</button>`).join('')}</div>` : ''}`;
+  const inp = $('#w-name');
+  if (inp) {
+    const upd = () => { const v = inp.value.trim(); $('#w-go').disabled = !v; $('#w-prev').innerHTML = v ? t('wPrev', esc(v)) : '&nbsp;'; };
+    inp.oninput = upd; inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) welcomeGuest($('#w-go')); }; upd();
+    inp.onfocus = () => { if (matchMedia('(pointer: coarse)').matches && innerWidth < 760) document.documentElement.classList.add('typing'); };
+    inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) document.documentElement.classList.remove('typing'); }, 150);
+  }
+}
+function welcomeLang(l) { lang = l; try { localStorage.setItem('mapnote.lang', l); } catch (e) {} W.menu = false; render(); renderWelcome(); }
+async function welcomeReady(btn) {
+  if (CL.on) return true;
+  btn.setAttribute('aria-busy', 'true'); toast(t('wWait'));
+  await Promise.race([CL.ready, sleep(15000)]); btn.removeAttribute('aria-busy');
+  if (!CL.on) { toast(t('wNet')); return false; }
+  return true;
+}
+async function welcomeGoogle(btn) { if (await welcomeReady(btn)) signIn(); }
+async function welcomeGuest(btn) {
+  const name = ($('#w-name')?.value || '').trim().slice(0, 30); if (!name) return $('#w-name')?.focus();
+  try { localStorage.setItem('mapnote.nick', name); } catch (e) {}
+  document.activeElement?.blur();
+  if (!(await welcomeReady(btn))) return;
+  btn.setAttribute('aria-busy', 'true');
+  try { const r = await CL.auth.signInAnonymously(); await r.user.updateProfile({displayName: name}).catch(() => {}); pushMyInfo(); }
+  catch (e) { toast(e.code === 'auth/operation-not-allowed' || e.code === 'auth/admin-restricted-operation' ? t('anonOff') : e.code === 'auth/network-request-failed' ? t('wNet') : e.message); }
+  finally { btn.removeAttribute('aria-busy'); }
+}
+
+/* ---- my name: one name everywhere; changing it updates every shared map (and the places I added) ---- */
+function pushMyInfo() {
+  if (!CL.user) return;
+  Object.values(DB.maps).filter(m => m.meta.cloud && (m.meta.members || []).includes(CL.user.uid))
+    .forEach(m => { m.meta.memberInfo = {...m.meta.memberInfo, [CL.user.uid]: me()}; mapRef(m.meta.id).update({[`memberInfo.${CL.user.uid}`]: me()}).catch(() => {}); });
+}
+async function setMyName(n) {
+  n = String(n || '').trim().slice(0, 30); if (!n || !CL.user) return;
+  try { localStorage.setItem('mapnote.nick', n); } catch (e) {}
+  await CL.user.updateProfile({displayName: n}).catch(() => {});
+  pushMyInfo(); render(); toast(t('nameSaved')); showSettings();
+}
+function showMyName() {
+  sheet(t('myName'), `<label class="field"><span>${t('myNameDesc')}</span><input id="my-name" maxlength="30" value="${esc(me().name)}" autocomplete="name"></label>
+    <div class="row2"><button class="btn" onclick="showSettings()">${t('cancel')}</button><button class="btn primary" onclick="setMyName($('#my-name').value)">${t('save')}</button></div>`);
+}
+function showNameChoice(cur, gName) {
+  sheet(t('nameAsk'), `<p class="hint" style="margin-top:0">${t('nameAskDesc')}</p>
+    <div class="menu"><button onclick="setMyName(${esc(JSON.stringify(cur))})"><span class="lbl">${esc(cur)}<small>${t('nameCur')}</small></span><span class="bdg">✓</span></button>
+    <button onclick="setMyName(${esc(JSON.stringify(gName))})"><span class="mi">${GLOGO}</span><span class="lbl">${esc(gName)}<small>${t('nameGoogle')}</small></span></button></div>`);
+}
+// a guest who has added 10 places gets one gentle reminder to link Google
+function maybeNagLink() {
+  if (!CL.user?.isAnonymous) return;
+  try { if (localStorage.getItem('mapnote.nag')) return; } catch (e) { return; }
+  const n = Object.values(DB.maps).reduce((a, m) => a + live(m).filter(p => p.byUid === CL.user.uid).length, 0);
+  if (n < 10) return;
+  try { localStorage.setItem('mapnote.nag', '1'); } catch (e) {}
+  setTimeout(() => sheet(t('nagTitle'), `<p class="hint" style="margin-top:0">${t('nagBody', n)}</p>
+    <button class="btn google" onclick="linkGoogle()">${GLOGO}${t('linkGoogle')}</button>
+    <div class="row2" style="margin-top:10px"><button class="btn" onclick="closeSheet()">${t('nagLater')}</button></div>`), 1200);
+}
 
 /* ================= data mutations (local or cloud) ================= */
 // Create or fully replace places (new places, imports, uploads). Returns a promise that resolves
 // once the server has every write (immediately for local maps).
 function putPlaces(list, m = M()) {
-  list.forEach(p => { p.updated = Date.now(); if (CL.user && m.meta.cloud && !p.by) p.by = me().name;
+  list.forEach(p => { p.updated = Date.now(); if (CL.user && m.meta.cloud && !p.by) { p.by = me().name; p.byUid = CL.user.uid; }
     const i = m.places.findIndex(x => x.id === p.id); i < 0 ? m.places.push(p) : m.places[i] = p; });
   let done = Promise.resolve();
   if (m.meta.cloud) {
@@ -929,6 +1098,7 @@ function putPlaces(list, m = M()) {
       commits.push(b.commit());
     }
     done = Promise.all(commits); done.catch(e => toast(e.message));
+    maybeNagLink();
   } else persist();
   render();
   return done;
@@ -1011,7 +1181,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '54';
+const APP_VERSION = '55';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1433,7 +1603,7 @@ function showPlace(id, pan = true) {
       ${GKEY() ? `<div class="row2"><button class="btn primary" onclick="gFixOne('${p.id}',this)">🔎 ${t('gFix')}</button></div>` : ''}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-    <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
+    <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}));
   if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
@@ -1984,7 +2154,10 @@ function showMapSettings(id) {
   $('#ms-save').onclick = save;
   $('#ms-n').onkeydown = e => { if (e.key === 'Enter') save(); };
 }
-function inviteURL(code) { return location.href.split('#')[0] + '#join=' + code; }
+function inviteURL(code, m) {
+  const q = m ? `&n=${encodeURIComponent(mapName(m).slice(0, 40))}&e=${encodeURIComponent(m.meta.emoji || '')}${CL.user ? `&by=${encodeURIComponent(me().name.slice(0, 30))}` : ''}` : '';
+  return location.href.split('#')[0] + '#join=' + code + q;
+}
 async function showInvite(id) {
   const m = DB.maps[id]; if (!m?.meta.cloud) return;
   if (!isShortCode(m.meta.joinCode)) await setCode(id, genCode(), true);   // older maps: create a short code
@@ -2011,7 +2184,7 @@ async function setCode(id, code, quiet) {
   catch (e) { toast(e.code === 'permission-denied' ? t('codeTaken') : e.message); }
 }
 async function shareInvite(id) {
-  const m = DB.maps[id], url = inviteURL(m.meta.joinCode), text = t('inviteText', mapName(m), m.meta.joinCode);
+  const m = DB.maps[id], url = inviteURL(m.meta.joinCode, m), text = t('inviteText', mapName(m), m.meta.joinCode);
   if (navigator.share) { try { await navigator.share({title: mapName(m), text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast(t('inviteCopied')); } catch (e) { prompt(t('copyPrompt'), url); }
 }
@@ -2071,6 +2244,7 @@ function showSettings() {
   sheet(t('settings'), `
     ${CL.on ? `<div class="sec" style="margin-top:0">${t('account')}</div>${CL.user
       ? `<div class="menu"><div><span class="av">${CL.user.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : esc((me().name || '?')[0])}</span><span class="lbl">${esc(me().name)}<small>${esc(CL.user.isAnonymous ? t('guest') : CL.user.email || '')}</small></span></div>
+         <button onclick="showMyName()"><span class="mi">${ic('edit')}</span><span class="lbl">${t('myName')}<small>${esc(me().name)}</small></span></button>
          ${CL.user.isAnonymous ? `<button onclick="linkGoogle()"><span class="mi">${GLOGO}</span><span class="lbl">${t('linkGoogle')}<small>${t('linkGoogleDesc')}</small></span></button>` : ''}
          <button onclick="signOut()"><span class="mi">${ic('out')}</span><span class="lbl">${t('signOut')}</span></button></div>`
       : `<button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button><p class="hint">${t('signInDesc')}</p>`}` : ''}
@@ -2444,7 +2618,7 @@ async function unpack(tk) {
   const st = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(st).text());
 }
-const snapshot = () => { const m = M(); return {name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m).map(p => ({...p, by: '', updatedBy: ''}))}; };
+const snapshot = () => { const m = M(); return {name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m).map(p => ({...p, by: '', byUid: '', updatedBy: ''}))}; };
 function showShare() {
   sheet(t('shareCopy'), `<p class="hint" style="margin-top:0">${t('shareCopyDesc')}</p>
     <div class="row2"><button class="btn primary" onclick="shareLink()">${ic('link')}${t('makeLink')}</button></div>`);
@@ -2674,7 +2848,10 @@ async function importFile(f) {
 async function checkHash() {
   const h = location.hash;
   const j = h.match(/#join=([\w-]+(?:\.[\w-]+)?)/);
-  if (j) { try { localStorage.setItem('mapnote.join', j[1]); } catch (e) {} }
+  if (j) {
+    const q = new URLSearchParams(h.slice(1)), info = {n: (q.get('n') || '').slice(0, 40), e: q.get('e') || '', by: (q.get('by') || '').slice(0, 30)};
+    try { localStorage.setItem('mapnote.join', j[1]); localStorage.setItem('mapnote.joinInfo', JSON.stringify(info)); } catch (e) {}
+  }
   const s = h.match(/#d=(.+)/);
   if (j || s) history.replaceState(null, '', location.pathname + location.search);
   if (s) {
@@ -2728,7 +2905,20 @@ render(); checkHash(); initCloud(); locateOnLaunch();
 (() => {
   const t0 = performance.now();
   const hide = () => { const sp = $('#splash'); if (!sp || sp.classList.contains('out')) return;
+    if (W.shown) return setTimeout(() => toWelcome(sp), Math.max(0, 350 - (performance.now() - t0)));
     setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); document.documentElement.classList.add('ready'); }, 500); }, Math.max(0, 350 - (performance.now() - t0))); };
+  // first visit: the logo glides up into place and the welcome card slides in (the background is the same)
+  const toWelcome = sp => {
+    sp.classList.add('out'); sp.style.transition = 'none'; sp.style.opacity = 1; sp.style.visibility = 'visible'; sp.style.background = 'transparent';
+    const c = sp.querySelector('.c'), a = sp.querySelector('.logo').getBoundingClientRect(), wl = $('#welcome .wlogo'), hero = $('#welcome .hero');
+    if (!wl) { sp.remove(); return; }
+    const b = wl.getBoundingClientRect(); hero.style.opacity = 0;
+    sp.querySelectorAll('.rings,.bb').forEach(x => { x.style.transition = 'opacity .3s'; x.style.opacity = 0; });
+    c.style.transformOrigin = '50% 0'; c.style.transition = 'transform .5s cubic-bezier(.2,.9,.25,1)';
+    c.style.transform = `translateY(calc(-50% + ${b.top - a.top}px)) scale(${b.width / a.width})`;   // logo is the top of .c
+    const card = $('#welcome .wcard'); if (card) { card.classList.add('go'); requestAnimationFrame(() => card.classList.remove('pre')); }
+    setTimeout(() => { hero.style.opacity = ''; sp.remove(); document.documentElement.classList.add('ready'); }, 520);
+  };
   if (tileLayer) tileLayer.once('load', hide); else tileReady.fns = [hide];
   setTimeout(hide, 2500);
 })();
