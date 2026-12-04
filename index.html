@@ -483,7 +483,7 @@ const L10N = {
     members:'成員', owner:'建立者', you:'你', leave:'退出這張地圖', leaveConfirm:'確定退出？之後需要重新邀請才能加入。',
     deleteMap:'刪除這張地圖', deleteMapConfirm:'地圖和裡面所有地點都會刪除，無法復原。確定？',
     upload:'改為共享地圖', uploadDesc:'上傳到雲端，就能邀請朋友一起編輯，並在你所有裝置同步。', uploadDone:'已改為共享地圖',
-    account:'帳號', signIn:'使用 Google 登入', signInDesc:'登入後可在多個裝置同步，並和朋友共享地圖', signOut:'登出',
+    account:'帳號', signIn:'使用 Google 登入', signInDesc:'登入後可在多個裝置同步，並和朋友共享地圖', signOut:'登出', signOutAsk:'確定要登出嗎？\n\n你的地圖已存在 Google 帳號裡，重新登入就會回來。',
     cloudOff:'雲端同步尚未設定（見 README），目前為本機模式。', joined:'已加入共享地圖！', joinNeedsSignIn:'朋友邀請你一起編輯地圖，請先使用 Google 登入。',
     joinFail:'無法加入：連結無效或已失效', addedBy:n=>`由 ${n} 新增`, wTitle:'歡迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登入', wGoogleSub:'換手機也能看到你的地圖', wOr:'或', wGuest:'以訪客身分繼續',
     wFoot:'我們只用你的名字和頭像<br>來顯示「由誰新增」', wBack:'返回', wName:'你想怎麼稱呼？', wNameLead:'朋友會看到這個名字。', wNamePh:'你的名字', wPrev:n=>`地點上會顯示：「由 <b>${n}</b> 新增」`, wStart:'開始使用',
@@ -542,7 +542,7 @@ const L10N = {
     members:'成员', owner:'创建者', you:'你', leave:'退出这张地图', leaveConfirm:'确定退出？之后需要重新邀请才能加入。',
     deleteMap:'删除这张地图', deleteMapConfirm:'地图和里面所有地点都会删除，无法恢复。确定？',
     upload:'改为共享地图', uploadDesc:'上传到云端，就能邀请朋友一起编辑，并在你所有设备同步。', uploadDone:'已改为共享地图',
-    account:'账号', signIn:'使用 Google 登录', signInDesc:'登录后可在多个设备同步，并和朋友共享地图', signOut:'退出登录',
+    account:'账号', signIn:'使用 Google 登录', signInDesc:'登录后可在多个设备同步，并和朋友共享地图', signOut:'退出登录', signOutAsk:'确定要退出登录吗？\n\n你的地图已保存在 Google 账号里，重新登录就会回来。',
     cloudOff:'云端同步尚未设置（见 README），目前为本机模式。', joined:'已加入共享地图！', joinNeedsSignIn:'朋友邀请你一起编辑地图，请先使用 Google 登录。',
     joinFail:'无法加入：链接无效或已失效', addedBy:n=>`由 ${n} 添加`, wTitle:'欢迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登录', wGoogleSub:'换手机也能看到你的地图', wOr:'或', wGuest:'以访客身份继续',
     wFoot:'我们只用你的名字和头像<br>来显示「由谁添加」', wBack:'返回', wName:'你想怎么称呼？', wNameLead:'朋友会看到这个名字。', wNamePh:'你的名字', wPrev:n=>`地点上会显示：「由 <b>${n}</b> 添加」`, wStart:'开始使用',
@@ -601,7 +601,7 @@ const L10N = {
     members:'Members', owner:'Owner', you:'you', leave:'Leave this map', leaveConfirm:'Leave this map? You’ll need a new invite to rejoin.',
     deleteMap:'Delete this map', deleteMapConfirm:'The map and all its places will be deleted permanently. Continue?',
     upload:'Make it a shared map', uploadDesc:'Upload to the cloud so friends can edit with you and it syncs across your devices.', uploadDone:'Now a shared map',
-    account:'Account', signIn:'Sign in with Google', signInDesc:'Sync across devices and share maps with friends', signOut:'Sign out',
+    account:'Account', signIn:'Sign in with Google', signInDesc:'Sync across devices and share maps with friends', signOut:'Sign out', signOutAsk:'Sign out?\n\nYour maps are saved to your Google account and come back when you sign in again.',
     cloudOff:'Cloud sync isn’t set up (see README) — running in local mode.', joined:'You joined the shared map!', joinNeedsSignIn:'A friend invited you to edit a map. Sign in with Google first.',
     joinFail:'Couldn’t join: the link is invalid or expired', addedBy:n=>`Added by ${n}`, wTitle:'Welcome 👋', wLead:'Save places you want to try, and share them with friends.', wGoogle:'Continue with Google', wGoogleSub:'See your maps on any phone', wOr:'or', wGuest:'Continue as guest',
     wFoot:'We only use your name and photo to show<br>who added each place.', wBack:'Back', wName:'What should we call you?', wNameLead:'Friends will see this name.', wNamePh:'Your name', wPrev:n=>`Places will show: “Added by <b>${n}</b>”`, wStart:'Get started',
@@ -921,7 +921,7 @@ async function signIn() {
   }
 }
 function signOut() {
-  if (CL.user?.isAnonymous && !confirm(t('guestSignOutWarn'))) return;
+  if (!confirm(t(CL.user?.isAnonymous ? 'guestSignOutWarn' : 'signOutAsk'))) return;
   try { localStorage.setItem('mapnote.welcome', 'show'); } catch (e) {}   // back to the welcome page
   CL.auth.signOut(); closeSheet();
 }
@@ -1181,7 +1181,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '57';
+const APP_VERSION = '58';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
