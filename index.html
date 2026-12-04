@@ -421,6 +421,11 @@ html.typing #welcome .wfoot{display:none}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 #toast button{border:0;background:none;color:#ff8a6b;font-weight:800;font-size:14px;padding:0}
 #sync.on{display:block}
+.verc{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:18px;padding:12px 14px;margin:0;border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.verc img{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.verc .vt{flex:1;min-width:0}.verc .vt b{display:block;font-size:15px;font-weight:700}.verc .vt small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;font-weight:500}
+.vok,.vchk,.vup{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;flex:none}
+.vok{color:#1f9d55;background:rgba(31,157,85,.12)}.vchk{color:var(--ink-3);background:var(--surface)}.vup{font-size:13px;font-weight:800;color:#fff;background:var(--accent);padding:8px 14px}
 #upd{position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);display:none;align-items:center;gap:12px;white-space:nowrap;background:var(--ink);color:var(--surface);padding:10px 12px 10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #upd.on{display:flex}#upd button{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;padding:6px 12px;border-radius:999px}
 #mapEmoji.spin{font-size:0}#mapEmoji.spin::after{content:'';width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:mspin .8s linear infinite;display:block}
@@ -507,7 +512,7 @@ const L10N = {
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
-    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', updating:'更新中…', loadingMaps:'正在載入你的地圖…', loadingSub:'請稍等，資料在雲端', loadingWait:'還在載入，請稍等一下再改', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
+    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'檢查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在載入你的地圖…', loadingSub:'請稍等，資料在雲端', loadingWait:'還在載入，請稍等一下再改', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
     gImport:'從 Google Maps 匯入', gImportSub:'匯入你在 Google Maps 存的清單和星號地點',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打開 <b>takeout.google.com</b>，先按「取消全選」，只勾選 <b>已儲存 (Saved)</b> 和 <b>地圖（你的地點）</b> → 建立匯出。</li><li>收到 Email 後下載 zip，在「檔案」App 點一下解壓縮。</li><li>回來按下面的「選擇檔案」：清單在 <b>Takeout › Saved</b>（可以一次選多個 .csv）；星號地點在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'選擇檔案', csvTitle:'匯入 Google Maps 清單', csvDesc:'Google 匯出的清單沒有座標，App 會用店名自動找位置。找到的位置會標「待確認」，請檢查一下。',
@@ -566,7 +571,7 @@ const L10N = {
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
-    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', updating:'更新中…', loadingMaps:'正在载入你的地图…', loadingSub:'请稍等，资料在云端', loadingWait:'还在载入，请稍等一下再改', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
+    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'检查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在载入你的地图…', loadingSub:'请稍等，资料在云端', loadingWait:'还在载入，请稍等一下再改', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
     gImport:'从 Google Maps 导入', gImportSub:'导入你在 Google Maps 存的清单和星号地点',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打开 <b>takeout.google.com</b>，先按「取消全选」，只勾选 <b>已保存 (Saved)</b> 和 <b>地图（您的地点）</b> → 创建导出。</li><li>收到邮件后下载 zip，在「文件」App 点一下解压。</li><li>回来按下面的「选择文件」：清单在 <b>Takeout › Saved</b>（可以一次选多个 .csv）；星号地点在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'选择文件', csvTitle:'导入 Google Maps 清单', csvDesc:'Google 导出的清单没有坐标，App 会用店名自动查位置。查到的位置会标「待确认」，请检查一下。',
@@ -625,7 +630,7 @@ const L10N = {
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
-    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', synced:'Synced', updReady:'New version available', updNow:'Update', updDone:'Updated to the new version', updating:'Updating…', loadingMaps:'Loading your maps…', loadingSub:'Just a moment, they’re in the cloud', loadingWait:'Still loading — try again in a moment', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
+    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', synced:'Synced', updReady:'New version available', updNow:'Update', updDone:'Updated to the new version', verLatest:'Up to date', verChecking:'Checking…', verUpdate:'Update', verNone:'You have the latest version', verDate:d=>`Published ${d}`, updating:'Updating…', loadingMaps:'Loading your maps…', loadingSub:'Just a moment, they’re in the cloud', loadingWait:'Still loading — try again in a moment', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
     gImport:'Import from Google Maps', gImportSub:'Bring in your Google Maps lists and starred places',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>Open <b>takeout.google.com</b>, tap “Deselect all”, then tick only <b>Saved</b> and <b>Maps (your places)</b> → Create export.</li><li>When the email arrives, download the zip and tap it in the Files app to unzip.</li><li>Come back and tap “Choose files” below: lists are in <b>Takeout › Saved</b> (pick several .csv at once); starred places are <b>Maps (your places) › Saved Places.json</b>.</li></ol>',
     chooseFiles:'Choose files', csvTitle:'Import Google Maps lists', csvDesc:'Google’s list export has no coordinates, so the app looks places up by name. Found locations are marked “Check” — please review them.',
@@ -1234,7 +1239,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '62';
+const APP_VERSION = '63';
+const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
+const APP_DATE = '2026-12-04T12:05:00Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2319,16 +2326,31 @@ function showStyles() {
 function setStyle(k) { try { localStorage.setItem('mapnote.style', k); } catch (e) {} useTiles(k); showStyles(); }
 
 /* ================= settings ================= */
+// Settings: which version this is, when it was published, and whether a newer one is waiting (tap to check now)
+const verDate = () => { try { return new Intl.DateTimeFormat(lang === 'en' ? 'en' : lang, {month: lang === 'en' ? 'short' : 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(APP_DATE)); } catch (e) { return ''; } };
+function verCard() {
+  const st = UPD.ready ? `<span class="vup">${t('verUpdate')}</span>` : UPD.checking ? `<span class="vchk">${t('verChecking')}</span>` : `<span class="vok">✓ ${t('verLatest')}</span>`;
+  return `<button class="verc" id="verc" onclick="${UPD.ready ? 'applyUpdate()' : 'checkNow()'}"><img src="icon-192.png" alt=""><span class="vt"><b>Map Notes v${APP_VERSION}</b><small>${esc(t('verDate', verDate()))}</small></span>${st}</button>`;
+}
+const paintVer = () => { const el = $('#verc'); if (el) el.outerHTML = verCard(); };
+async function checkNow() {
+  if (UPD.checking) return; UPD.checking = true; paintVer();
+  let coming = false;
+  try { await Promise.race([UPD.reg?.update(), sleep(8000)]); coming = !!(UPD.reg?.installing || UPD.reg?.waiting); } catch (e) {}
+  if (coming) await Promise.race([new Promise(r => { const iv = setInterval(() => { if (UPD.ready) { clearInterval(iv); r(); } }, 200); }), sleep(10000)]);
+  UPD.checking = false; paintVer();
+  if (!UPD.ready) toast(navigator.onLine ? '✓ ' + t('verNone') : t('offline'));
+}
 function showSettings() {
   const m = M();
-  sheet(t('settings'), `
-    ${CL.on ? `<div class="sec" style="margin-top:0">${t('account')}</div>${CL.user
+  sheet(t('settings'), `${verCard()}
+    ${CL.on ? `<div class="sec">${t('account')}</div>${CL.user
       ? `<div class="menu"><div><span class="av">${CL.user.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : esc((me().name || '?')[0])}</span><span class="lbl">${esc(me().name)}<small>${esc(CL.user.isAnonymous ? t('guest') : CL.user.email || '')}</small></span></div>
          <button onclick="showMyName()"><span class="mi">${ic('edit')}</span><span class="lbl">${t('myName')}<small>${esc(me().name)}</small></span></button>
          ${CL.user.isAnonymous ? `<button onclick="linkGoogle()"><span class="mi">${GLOGO}</span><span class="lbl">${t('linkGoogle')}<small>${t('linkGoogleDesc')}</small></span></button>` : ''}
          <button onclick="signOut()"><span class="mi">${ic('out')}</span><span class="lbl">${t('signOut')}</span></button></div>`
       : `<button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button><p class="hint">${t('signInDesc')}</p>`}` : ''}
-    <div class="sec" ${CL.on ? '' : 'style="margin-top:0"'}>${t('language')}</div>
+    <div class="sec">${t('language')}</div>
     <div class="seg">${LANGS.map(([k, l]) => `<button class="${k === lang ? 'on' : ''}" onclick="setLang('${k}')">${l}</button>`).join('')}</div>
     <div class="sec">${t('theme')}</div>
     <div class="seg">${[['auto', ''], ['light', '☀︎ '], ['dark', '☾ ']].map(([k, sym]) => `<button class="${k === themeMode() ? 'on' : ''}" onclick="setTheme('${k}')">${sym}${t('theme' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div>
@@ -2353,7 +2375,7 @@ function showSettings() {
     <div class="sec">${t('mode')}</div>
     <div class="seg">${[['car', '🚗 '], ['transit', '🚌 ']].map(([k, sym]) => `<button class="${PREFS.mode === k ? 'on' : ''}" onclick="PREFS.mode='${k}';savePrefs();showSettings()">${sym}${t(k === 'car' ? 'modeCar' : 'modeTransit')}</button>`).join('')}</div>
     ${CL.on ? '' : `<p class="hint">${t('cloudOff')}</p>`}
-    <p class="hint" style="text-align:center;margin-top:18px">Map Notes v${APP_VERSION} · ${curStyle}</p>`, () => showSettings());
+`, () => showSettings());
 }
 const themeMode = () => { try { return localStorage.getItem('mapnote.theme') || 'auto'; } catch (e) { return 'auto'; } };
 function setTheme(m) { try { localStorage.setItem('mapnote.theme', m); } catch (e) {} applyTheme(); showSettings(); }
@@ -3034,7 +3056,6 @@ render(); checkHash(); initCloud(); locateOnLaunch();
 /* ---- New versions without closing the app: checked at launch, every time you come back to the app and
    every 30 min. Applied right away when you've just opened / come back (and aren't in the middle of something),
    otherwise a small "New version · Update" bar, and quietly when the app goes to the background. ---- */
-const UPD = {reg: null, ready: false, seen: Date.now()};
 // never reload over an unsaved form, while typing, or during an import
 const safeToReload = () => !draft && !BULK && !$('#cprog') && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
 function applyUpdate() {
@@ -3045,6 +3066,7 @@ function applyUpdate() {
 function updateFound() {
   if (UPD.ready) return; UPD.ready = true;
   if (document.hidden || (Date.now() - UPD.seen < 5000 && safeToReload())) return applyUpdate();   // just opened / came back
+  paintVer();
   const el = $('#upd'); el.innerHTML = `✨ ${t('updReady')} <button onclick="applyUpdate()">${t('updNow')}</button>`; el.classList.add('on');
 }
 function checkUpdate() { UPD.reg?.update().catch(() => {}); }
