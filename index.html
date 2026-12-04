@@ -162,6 +162,7 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 /* iPhone keyboard open: sit right above it and fit what's still visible, so the search box stays in view */
 html.kb #sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 16px);padding-bottom:12px;transition:none}
 html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
+@media (max-width:759px){html.typing:not(.kb) #sheet{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:12px;transition:none}}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
@@ -180,6 +181,9 @@ input[type=text],input[type=search],input:not([type]),textarea{-webkit-appearanc
 input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
 .inwrap{position:relative}
+.pastewrap{display:flex;gap:8px}.pastewrap input{flex:1;min-width:0}
+.paste{flex:none;border:0;border-radius:14px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.paste:active{transform:scale(.96)}
 .inwrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
 .inwrap input{padding-left:44px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:16px;background:var(--surface-2);font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);width:100%}
@@ -410,7 +414,7 @@ const L10N = {
   'zh-TW': {
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
-    notePh:'推薦菜色、心得、適合誰…', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
+    notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
     dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
     want:'想去', been:'去過', rating:'我的評分', fromHome:d=>`離家 <b>${d}</b>`, noHome:'設定家的位置即可顯示距離',
     info:'評價·營業', directions:'Google Maps', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
@@ -465,7 +469,7 @@ const L10N = {
   'zh-CN': {
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
-    notePh:'推荐菜、心得、适合谁…', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
+    notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
     dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
     want:'想去', been:'去过', rating:'我的评分', fromHome:d=>`离家 <b>${d}</b>`, noHome:'设置家的位置即可显示距离',
     info:'评价·营业', directions:'Google Maps', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
@@ -520,7 +524,7 @@ const L10N = {
   en: {
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
-    notePh:'What to order, tips, who it’s good for…', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
+    notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
     dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
     want:'Want to go', been:'Been there', rating:'My rating', fromHome:d=>`<b>${d}</b> from home`, noHome:'Set your home to see distances',
     info:'Reviews', directions:'Google Maps', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
@@ -1004,7 +1008,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '51';
+const APP_VERSION = '52';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1331,7 +1335,7 @@ const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : ''
 /* ================= sheet ================= */
 let openView = null;
 function sheet(title, body, view = null, opts = {}) {
-  openView = view;
+  openView = view; document.documentElement.classList.remove('typing');
   if (!opts.sel && SEL.on) selEnd();   // selecting only lives in the search, list and "around" views
   SEL.head = opts.selHead || ''; SEL.tags = !!opts.selTags;
   $('#sheet').classList.toggle('compact', !!opts.compact);
@@ -1491,6 +1495,15 @@ function fromSearch(mapId, id) {
 }
 function quick(id, k, v) { patchPlace(id, {[k]: v}); showPlace(id, false); }
 function delPlace(id) { selId = null; removePlace(id); closeSheet(); }
+// paste the Google Maps link straight from the clipboard: no keyboard needed
+async function pasteGurl(e) {
+  e.preventDefault(); const inp = $('#f-gurl');
+  try {
+    const txt = (await navigator.clipboard.readText() || '').trim(), url = (txt.match(/https?:\/\/\S+/) || [txt])[0];
+    if (!url) { toast(t('pasteEmpty')); return; }
+    inp.value = url; toast(t('pasted'));
+  } catch (x) { inp.focus(); toast(t('pasteManual')); }
+}
 function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
 
 /* ================= add / edit form ================= */
@@ -1511,7 +1524,7 @@ function editForm(p) {
       <div class="stars" id="f-rate">${[1,2,3,4,5].map(i => `<button type="button" data-v="${i}">★</button>`).join('')}</div>
     </div>
     <label class="field"><span>${t('note')}</span><textarea id="f-note" placeholder="${esc(t('notePh'))}">${esc(p.note)}</textarea></label>
-    <label class="field"><span>${t('gurl')}</span><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…"><div class="hint">${t('gurlHint')}</div></label>
+    <label class="field"><span>${t('gurl')}</span><div class="pastewrap"><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…" inputmode="url" autocomplete="off" autocapitalize="off"><button type="button" class="paste" onclick="pasteGurl(event)">${t('paste')}</button></div><div class="hint">${t('gurlHint')}</div></label>
     <div class="row2"><button class="btn" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`, null, {compact: true, noScrim: true});
   // only zoom in when the map is too far out to place a pin precisely
   focusOn([p.lat, p.lng], map.getZoom() < 14 ? 16 : map.getZoom());
@@ -2666,9 +2679,27 @@ if (window.visualViewport) {
     root.classList.toggle('kb', open);
     if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); }
     if (open && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0);   // undo Safari's page scroll
+    if (open) { root.classList.remove('typing'); requestAnimationFrame(keepInView); }
   };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
 }
+// the box being typed in stays visible inside the (now shorter) sheet, so the phone doesn't push the page around
+function keepInView() {
+  const el = document.activeElement, sh = $('#sheet');
+  if (!el || !sh.contains(el) || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
+  const r = el.getBoundingClientRect(), s = sh.getBoundingClientRect();
+  if (r.top < s.top + 8 || r.bottom > s.bottom - 8) sh.scrollTop += r.top - s.top - Math.max(8, (s.height - r.height) / 3);
+}
+// Some iPhones (home-screen app) don't tell the page that the keyboard is up, and it then covers the form.
+// If typing starts and no keyboard was reported, move the sheet to the top half of the screen instead.
+(() => {
+  const root = document.documentElement, typingBox = () => { const el = document.activeElement; return el && $('#sheet').contains(el) && /^(INPUT|TEXTAREA)$/.test(el.tagName); };
+  $('#sheet').addEventListener('focusin', () => setTimeout(() => {
+    if (!typingBox() || root.classList.contains('kb') || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
+    root.classList.add('typing'); requestAnimationFrame(keepInView);
+  }, 450));
+  $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
+})();
 render(); checkHash(); initCloud(); locateOnLaunch();
 // fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.6s
 (() => {
