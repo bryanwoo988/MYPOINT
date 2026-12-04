@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="地图笔记">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=2">
@@ -42,8 +42,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>
-// the 8 looks: 4 light, 4 dark (colours in the CSS below; this is the phone's status-bar colour for each)
-window.THEME_BG = {classic: '#ffffff', paper: '#fffdf8', mint: '#fbfefd', lavender: '#fdfcff', midnight: '#141c2c', oled: '#000000', slate: '#23272f', grape: '#17131f'};
+// the 8 looks: 4 light, 4 dark (colours in the CSS below; this is the status-bar colour for each, = --sbar)
+window.THEME_BG = {classic: '#ff5a36', paper: '#9b5b2c', mint: '#2b7a5f', lavender: '#5a44c8', midnight: '#141c2c', oled: '#000000', slate: '#23272f', grape: '#17131f'};
 (function(){
   var mq = matchMedia('(prefers-color-scheme: dark)');
   function apply(){
@@ -65,7 +65,7 @@ window.THEME_BG = {classic: '#ffffff', paper: '#fffdf8', mint: '#fbfefd', lavend
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{
-  --accent:#ff5a36; --accent-soft:#fff0eb; --good:#1f9d63; --on-accent:#fff; --seg-on:var(--surface);
+  --accent:#ff5a36; --accent-soft:#fff0eb; --good:#1f9d63; --on-accent:#fff; --seg-on:var(--surface); --sbar:#ff5a36;
   --surface:#ffffff; --surface-2:#f5f3f0; --ink:#1b1a1f; --ink-2:#5f5c66; --ink-3:#9a97a1;
   --line:rgba(20,16,30,.08); --shadow:0 8px 28px rgba(20,16,30,.14),0 1px 3px rgba(20,16,30,.08);
   --shadow-sm:0 2px 10px rgba(20,16,30,.10); --map-bg:#eceae6;
@@ -77,15 +77,18 @@ html.dark{color-scheme:dark;
   --line:rgba(255,255,255,.08); --shadow:0 8px 28px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.4); --map-bg:#1a1a1d; --seg-on:#45434d;
 }
 /* themes (Settings → Appearance): Classic is the default above */
-html[data-th="paper"]{--accent:#9b5b2c;--accent-soft:#f4e7d9;--surface:#fffdf8;--surface-2:#f3ede3;--ink:#2b241d;--ink-2:#6b6056;--ink-3:#a0948a;--map-bg:#ece5d8;--line:rgba(60,40,20,.09)}
-html[data-th="mint"]{--accent:#2b7a5f;--accent-soft:#e1f1ea;--surface:#fbfefd;--surface-2:#ecf4f0;--ink:#16221e;--ink-2:#53635d;--ink-3:#8c9d96;--map-bg:#e3ece7;--line:rgba(20,50,40,.09)}
-html[data-th="lavender"]{--accent:#5a44c8;--accent-soft:#ebe8fb;--surface:#fdfcff;--surface-2:#f2f0fa;--ink:#1d1a2b;--ink-2:#5d5873;--ink-3:#9590aa;--map-bg:#e9e7f2;--line:rgba(40,30,90,.09)}
-html[data-th="midnight"]{--accent:#5cc49a;--accent-soft:#163a2f;--on-accent:#08221a;--surface:#141c2c;--surface-2:#1f2a3e;--ink:#eef2f8;--ink-2:#aab5c8;--ink-3:#748097;--map-bg:#0f1522;--seg-on:#34425c}
-html[data-th="oled"]{--accent:#4fc38f;--accent-soft:#0e2a1f;--on-accent:#04170f;--surface:#000000;--surface-2:#141414;--ink:#f5f5f5;--ink-2:#b0b0b0;--ink-3:#7a7a7a;--map-bg:#000000;--line:rgba(255,255,255,.11);--seg-on:#2e2e2e}
-html[data-th="slate"]{--accent:#8fb7ea;--accent-soft:#22344b;--on-accent:#0c1a2c;--surface:#23272f;--surface-2:#2e333d;--ink:#eef0f4;--ink-2:#b4bac6;--ink-3:#808796;--map-bg:#1b1e24;--seg-on:#4a5261}
-html[data-th="grape"]{--accent:#b693f5;--accent-soft:#2f2342;--on-accent:#1b1030;--surface:#17131f;--surface-2:#231d2e;--ink:#f3eefa;--ink-2:#bdb3cc;--ink-3:#857b9e;--map-bg:#120e18;--seg-on:#3d3250}
+html[data-th="paper"]{--sbar:#9b5b2c;--accent:#9b5b2c;--accent-soft:#f4e7d9;--surface:#fffdf8;--surface-2:#f3ede3;--ink:#2b241d;--ink-2:#6b6056;--ink-3:#a0948a;--map-bg:#ece5d8;--line:rgba(60,40,20,.09)}
+html[data-th="mint"]{--sbar:#2b7a5f;--accent:#2b7a5f;--accent-soft:#e1f1ea;--surface:#fbfefd;--surface-2:#ecf4f0;--ink:#16221e;--ink-2:#53635d;--ink-3:#8c9d96;--map-bg:#e3ece7;--line:rgba(20,50,40,.09)}
+html[data-th="lavender"]{--sbar:#5a44c8;--accent:#5a44c8;--accent-soft:#ebe8fb;--surface:#fdfcff;--surface-2:#f2f0fa;--ink:#1d1a2b;--ink-2:#5d5873;--ink-3:#9590aa;--map-bg:#e9e7f2;--line:rgba(40,30,90,.09)}
+html[data-th="midnight"]{--sbar:#141c2c;--accent:#5cc49a;--accent-soft:#163a2f;--on-accent:#08221a;--surface:#141c2c;--surface-2:#1f2a3e;--ink:#eef2f8;--ink-2:#aab5c8;--ink-3:#748097;--map-bg:#0f1522;--seg-on:#34425c}
+html[data-th="oled"]{--sbar:#000000;--accent:#4fc38f;--accent-soft:#0e2a1f;--on-accent:#04170f;--surface:#000000;--surface-2:#141414;--ink:#f5f5f5;--ink-2:#b0b0b0;--ink-3:#7a7a7a;--map-bg:#000000;--line:rgba(255,255,255,.11);--seg-on:#2e2e2e}
+html[data-th="slate"]{--sbar:#23272f;--accent:#8fb7ea;--accent-soft:#22344b;--on-accent:#0c1a2c;--surface:#23272f;--surface-2:#2e333d;--ink:#eef0f4;--ink-2:#b4bac6;--ink-3:#808796;--map-bg:#1b1e24;--seg-on:#4a5261}
+html[data-th="grape"]{--sbar:#17131f;--accent:#b693f5;--accent-soft:#2f2342;--on-accent:#1b1030;--surface:#17131f;--surface-2:#231d2e;--ink:#f3eefa;--ink-2:#bdb3cc;--ink-3:#857b9e;--map-bg:#120e18;--seg-on:#3d3250}
 /* the welcome page keeps the brand colours whatever the theme */
 #welcome{--accent:#ff5a36;--on-accent:#fff}
+/* iPhone home-screen app: the status bar (time, battery) is see-through with white text, and this strip behind it
+   takes the theme's colour — iOS itself only knows one fixed colour */
+#sbar{position:fixed;z-index:4800;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sbar);pointer-events:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--map-bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -487,7 +490,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 </div>
 <div id="scrim" onclick="closeSheet()"></div>
 <div id="sheet"></div>
-<div id="sync" role="status"></div><div id="upd" role="status"></div>
+<div id="sbar" aria-hidden="true"></div><div id="sync" role="status"></div><div id="upd" role="status"></div>
 <div id="toast"></div>
 
 <script src="vendor/leaflet.js"></script>
@@ -1263,9 +1266,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '64';
+const APP_VERSION = '65';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-04T12:12:00Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-04T12:43:00Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
