@@ -118,5 +118,29 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  ok('… with who changed it',await B.evaluate(id=>DB.maps[id].places.find(q=>q.id==='bk1').updatedBy==='Alice',mapIdBulk));
  ok('… and nothing left "syncing"',!(await A.evaluate(()=>pending())));
 
- const all=[A,B,G,X,C,D].flatMap(p=>p.errs);ok('no JS errors',all.length===0,all);
+ // ---------- opening the app / signing back in: maps show at once from the phone's copy ----------
+ await A.evaluate(()=>{const id=Object.keys(DB.maps).find(k=>DB.maps[k].meta.cloud&&live(DB.maps[k]).length);switchMap(id);});await sleep(1500);
+ const aCount=await A.evaluate(()=>live(M()).length), aName=await A.evaluate(()=>M().meta.name);
+ await A.ctx.route('**/vendor/firebase-*',async r=>{await sleep(2500);r.continue();});   // Firebase slow to start
+ await A.reload({waitUntil:'domcontentloaded'});await sleep(400);
+ const early=await A.evaluate(()=>({user:!!CL.user,n:live(M()).length,cloud:M().meta.cloud,sub:$('#mapSub').textContent}));
+ ok('reopening: places show before Firebase has even started',!early.user&&early.cloud&&early.n===aCount,early);
+ await A.waitForFunction(()=>CL.fresh,null,{timeout:20000});await A.ctx.unroute('**/vendor/firebase-*');
+ ok('… then the cloud takes over (same places)',await A.evaluate(n=>live(M()).length===n&&!M().meta.cached,aCount));
+ ok('editing works once connected',await A.evaluate(()=>{const p=live(M())[0];patchPlace(p.id,{rating:4});return M().places.find(x=>x.id===p.id).rating===4;}));
+ // a phone that has never had this account: "Loading your maps…", never an empty "0 places · this device"
+ const F2=await open();await F2.ctx.route(/127\.0\.0\.1:8080/,async r=>{await sleep(1500);r.continue().catch(()=>{});});
+ google(F2,'Alice','alice');await F2.waitForFunction(()=>!!CL.user,null,{timeout:15000});await sleep(150);
+ const ld=await F2.evaluate(()=>({name:$('#mapName').textContent,sub:$('#mapSub').textContent,spin:$('#mapEmoji').classList.contains('spin')}));
+ ok('new phone: shows "loading your maps" while they come',/载入|Loading/.test(ld.name+ld.sub)&&ld.spin&&!/0 个地点|0 places/.test(ld.sub),ld);
+ await F2.waitForFunction(()=>CL.fresh&&Object.values(DB.maps).some(m=>m.meta.cloud&&live(m).length),null,{timeout:20000});await sleep(1500);
+ ok('… then the maps arrive',await F2.evaluate(()=>!$('#mapEmoji').classList.contains('spin')&&/\d+ (个地点|places)/.test($("#mapSub").textContent)));
+ // signing out and back in on the same phone: instant
+ await F2.evaluate(()=>CL.auth.signOut());await sleep(1000);await F2.ctx.unroute(/127\.0\.0\.1:8080/);
+ await F2.ctx.route(/127\.0\.0\.1:8080/,async r=>{await sleep(2000);r.continue().catch(()=>{});});
+ google(F2,'Alice','alice');await F2.waitForFunction(()=>!!CL.user,null,{timeout:15000});await sleep(100);
+ ok('sign out → sign in again: maps are there right away',await F2.evaluate(()=>Object.values(DB.maps).some(m=>m.meta.cloud&&live(m).length)));
+ F2.ctx.unroute(/127\.0\.0\.1:8080/);
+
+ const all=[A,B,G,X,C,D,F2].flatMap(p=>p.errs);ok('no JS errors',all.length===0,all);
  console.log(fails?`\n${fails} FAILED`:'\nALL PASSED');await b.close();})().catch(e=>{console.error(e);process.exit(1)});
