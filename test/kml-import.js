@@ -54,4 +54,22 @@ await p.evaluate(()=>{createMap('中壢','🗺️',false);closeSheet()});
 await p.evaluate(()=>showGImport());ok('file picker accepts .xml',/\.xml/.test(await p.$eval('#fi',x=>x.accept)));await p.setInputFiles('#fi',D+'zhongli.kml.xml');await sleep(800);
 const zl=await p.evaluate(()=>live(M()).map(x=>x.name+'|'+tagName(mainTag(x))).sort());
 ok('.kml.xml file imports both layers as tags',zl.join()==='中壢夜市|中壢地圖,新家|新家地址',zl);
+// My Maps layer imported from a sheet: placemarks with only <address>/links, no coordinates → looked up by name near the file's own pin
+fs.writeFileSync(D+'addr.kml.xml',`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Test Town Map</name>
+<Folder><name>Home</name><Placemark><name>Our Home</name><Point><coordinates>121.2250,24.9570,0</coordinates></Point></Placemark></Folder>
+<Folder><name>Test Town Map</name>
+<Placemark><name>Green Veg Shop</name><address>Green Veg Shop https://www.google.com/maps/search/?api=1&amp;query=Green%20Veg%20Shop%20Testtown</address>
+<ExtendedData><Data name="\uFEFF分類"><value>素食</value></Data><Data name="備註"><value>check hours</value></Data></ExtendedData></Placemark>
+<Placemark><name>Bread Corner</name><address>Bread Corner Testtown</address><ExtendedData><Data name="分類"><value>烘焙</value></Data></ExtendedData></Placemark>
+<Placemark><name>A Route</name><LineString><coordinates>121,24 121.1,24.1</coordinates></LineString></Placemark>
+</Folder></Document></kml>`);
+urls.length=0;
+await p.evaluate(()=>showGImport());await p.setInputFiles('#fi',D+'addr.kml.xml');await sleep(800);
+ok('address-only KML opens the lookup import',(await p.$eval('#sheet',x=>x.innerText)).includes('Test Town Map'));
+await p.click('#cgo');await p.waitForSelector('#sheet .empty .big:text("✅")',{timeout:60000});
+const am=await p.evaluate(()=>({map:M().meta.name,ps:live(M()).map(x=>({n:x.name,c:!!x.needsCheck,t:x.tags.map(i=>tagName(M().tags.find(t=>t.id===i))).join(),note:x.note,lat:x.lat})).sort((a,b)=>a.n<b.n?-1:1)}));
+ok('all 3 places (not the route) go into a new map named after the file',am.map==='Test Town Map'&&am.ps.length===3,am);
+ok('pinned place keeps its exact spot',am.ps.find(x=>x.n==='Our Home').lat===24.957&&!am.ps.find(x=>x.n==='Our Home').c);
+ok('category becomes the tag; note kept',am.ps.find(x=>x.n==='Green Veg Shop').t==='素食'&&am.ps.find(x=>x.n==='Bread Corner').t==='烘焙'&&am.ps.find(x=>x.n==='Green Veg Shop').note==='check hours',am.ps);
+ok('lookups use the link text and search around the file, not around you',urls.some(s=>s.includes('Green+Veg+Shop+Testtown')||s.includes('Green%20Veg%20Shop%20Testtown'))&&urls.every(s=>/bbox=115\.7/.test(s)),urls.slice(0,2));
 ok('no JS errors',e.length===0,e);console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();})();
