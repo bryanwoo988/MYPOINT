@@ -22,6 +22,18 @@ publish();await p.goto('http://localhost:8767/');await sleep(2500);
 ok('reopening after an update: new version on the first launch, no second reload needed',(await ver())===String(cur),await ver());
 const n1=await p.evaluate(()=>performance.getEntriesByType('navigation').length);
 await sleep(2000);ok('… and it does not reload again by itself',(await ver())===String(cur)&&await p.evaluate(()=>!sessionStorage.getItem('x'))&&n1===1);
+// Settings card: version, publish date, "up to date"; tap to check now
+await p.evaluate(()=>{UPD.seen=0;showSettings();});await sleep(300);
+const card=await p.$eval('#verc',x=>x.textContent);
+ok('Settings shows the version card at the top: version, date, "已是最新"',card.includes('Map Notes v'+cur)&&/\d+月\d+日/.test(card)&&card.includes('已是最新')&&await p.evaluate(()=>$('#sheet .sh-h').nextElementSibling?.id==='verc'||$('#sheet #verc')===$('#sheet button')),card);
+await p.click('#verc');await sleep(200);
+const chk=await p.$eval('#verc',x=>x.textContent);
+const said=await p.waitForFunction(()=>$('#toast').textContent.includes('已是最新版本'),null,{timeout:10000}).then(()=>true).catch(()=>false);
+ok('tap with no new version: "检查中…" then "已是最新版本"',chk.includes('检查中')&&said,[chk,await p.$eval('#toast',x=>x.textContent)]);
+publish();await p.click('#verc');await p.waitForFunction(()=>UPD.ready,null,{timeout:15000}).catch(()=>{});await sleep(500);
+ok('tap after a new version is out: card offers "有新版本 · 更新"',(await p.$eval('#verc',x=>x.textContent)).includes('有新版本 · 更新'));
+await Promise.all([p.waitForNavigation({timeout:10000}).catch(()=>{}),p.click('#verc')]);await sleep(2000);
+ok('… tap it: updated',(await ver())===String(cur));
 // 2) in use (not just opened): small "update" bar, no reload in your face
 await p.evaluate(()=>{UPD.seen=0;sessionStorage.setItem('x','still here');});publish();
 await p.evaluate(()=>checkUpdate());await p.waitForFunction(()=>UPD.ready,null,{timeout:15000}).catch(()=>{});await sleep(300);
