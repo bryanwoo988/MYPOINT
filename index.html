@@ -1181,7 +1181,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '55';
+const APP_VERSION = '56';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2632,7 +2632,7 @@ async function shareLink() {
 function showGImport() {
   sheet(t('importAny'), `<div class="sec" style="margin-top:0">Google Maps</div><div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
     <div class="row2"><button class="btn primary" onclick="$('#fi').click()">${ic('ul')}${t('chooseFiles')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,application/json,text/csv,application/vnd.google-earth.kml+xml" multiple hidden onchange="importFiles(this.files)">
+    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,.xml,application/json,text/csv,application/vnd.google-earth.kml+xml,text/xml,application/xml" multiple hidden onchange="importFiles(this.files)">
     <p class="hint">${t('importBackupHint')}</p>
     <div class="hint">${t('gImportMyMaps')}</div>`);
 }
@@ -2753,8 +2753,8 @@ async function recheckNearby() {
 let CSVQ = [];
 async function importFiles(files) {
   files = [...(files || [])]; if (!files.length) return;
-  const csv = files.filter(f => /\.csv$/i.test(f.name)), kml = files.filter(f => /\.kml$/i.test(f.name));
-  for (const f of files.filter(f => !/\.(csv|kml)$/i.test(f.name))) await importFile(f);
+  const csv = files.filter(f => /\.csv$/i.test(f.name)), kml = files.filter(f => /\.(kml|xml)$/i.test(f.name));
+  for (const f of files.filter(f => !/\.(csv|kml|xml)$/i.test(f.name))) await importFile(f);
   if (kml.length) { const items = []; for (const f of kml) items.push(...parseKML(await f.text())); applyKML(items); }
   if (!csv.length) return;
   const lists = [];

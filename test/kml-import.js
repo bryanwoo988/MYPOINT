@@ -46,4 +46,12 @@ ok('list shows "look up again nearby" + My Maps buttons',(await p.$$eval('#sheet
 await p.screenshot({path:'/tmp/claude-0/test/k1.png'});
 await p.evaluate(()=>recheckNearby());await sleep(2500);
 ok('recheck moves a far-off place back into the region',(await p.evaluate(()=>live(M()).find(x=>x.id==='x1').lat))===1.5);
+// iPhone Safari saves the My Maps download as "name.kml.xml" → must still be pickable and import
+fs.writeFileSync(D+'zhongli.kml.xml',`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>中壢地圖</name>
+<Folder><name>新家地址</name><Placemark><name>新家</name><Point><coordinates>121.2250,24.9570,0</coordinates></Point></Placemark></Folder>
+<Folder><name>中壢地圖</name><Placemark><name>中壢夜市</name><Point><coordinates>121.2300,24.9600,0</coordinates></Point></Placemark></Folder></Document></kml>`);
+await p.evaluate(()=>{createMap('中壢','🗺️',false);closeSheet()});
+await p.evaluate(()=>showGImport());ok('file picker accepts .xml',/\.xml/.test(await p.$eval('#fi',x=>x.accept)));await p.setInputFiles('#fi',D+'zhongli.kml.xml');await sleep(800);
+const zl=await p.evaluate(()=>live(M()).map(x=>x.name+'|'+tagName(mainTag(x))).sort());
+ok('.kml.xml file imports both layers as tags',zl.join()==='中壢夜市|中壢地圖,新家|新家地址',zl);
 ok('no JS errors',e.length===0,e);console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();})();
