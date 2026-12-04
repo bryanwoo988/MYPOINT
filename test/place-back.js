@@ -19,6 +19,7 @@ const y0=await p.evaluate(()=>$('#sheet').scrollTop);
 await p.evaluate(()=>[...document.querySelectorAll('#sheet .item')].find(e=>e.textContent.includes('Gombak Place 12')).click());await sleep(400);
 const back=p.locator('#sheet .pill.back');
 ok('list → place shows "返回清单"',(await back.count())===1&&(await back.innerText()).includes('返回清单'));
+ok('card opens at its top, not where the list was scrolled',await p.evaluate(()=>$('#sheet').scrollTop===0));
 ok('share button on the card',await p.locator('#sheet .pshare').isVisible());
 // share + close don't overlap the title
 const bx=await p.evaluate(()=>{const r=e=>$(e).getBoundingClientRect();return {s:r('#sheet .pshare'),x:r('#sheet .pclose'),h:r('#sheet .ph h2')||r('#sheet .ph')};});
@@ -38,6 +39,11 @@ await p.evaluate(()=>[...document.querySelectorAll('#sheet .item')].find(e=>e.te
 await p.evaluate(()=>closeSheet());await sleep(300);
 await p.evaluate(()=>showPlace('p5'));await sleep(300);
 ok('after closing, opening from the map has no back button',(await back.count())===0);
+// list → place → open search (sheet still open) → back button gone
+await p.evaluate(()=>showList());await sleep(300);
+await p.evaluate(()=>[...document.querySelectorAll('#sheet .item')].find(e=>e.textContent.includes('Gombak Place 4')).click());await sleep(300);
+await p.evaluate(()=>{showAdd();showPlace('p4');});await sleep(300);
+ok('no stale back button after leaving the list another way',(await back.count())===0);
 // from search
 await p.evaluate(()=>closeSheet());await p.evaluate(()=>showAdd());await sleep(500);
 await p.fill('#q','Place 7');await sleep(600);

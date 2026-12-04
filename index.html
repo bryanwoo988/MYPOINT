@@ -1004,7 +1004,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '50';
+const APP_VERSION = '51';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1376,12 +1376,12 @@ function showPlace(id, pan = true) {
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   if (selId !== id) { selId = id; render(); }
-  const tags = (p.tags || []).map(tagOf).filter(Boolean);
+  const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id;
   sheet('', `<div style="--c:${c.color}">
     ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>`
       : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : ''}
     <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
-    <div class="ph two"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
+    <div class="ph${NEAR?.back || PBACK ? '' : ' two'}"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
     ${tags.length ? `<div class="tagrow">${tags.map(x => `<span class="tg" style="--c:${x.color}"><span class="e">${x.emoji}</span>${esc(tagName(x))}</span>`).join('')}</div>` : ''}
     <div class="qrow">
@@ -1408,7 +1408,8 @@ function showPlace(id, pan = true) {
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && p.by ? esc(t('addedBy', p.by)) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
-  </div>`, () => showPlace(id, false));
+  </div>`, Object.assign(() => showPlace(id, false), {pid: id}));
+  if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
   if (pan) focusOn([p.lat, p.lng]);
   if (GKEY() && !p.needsCheck) gCard(p);
   const o = origin();
@@ -1562,6 +1563,7 @@ async function reverse(id) {
 }
 
 function showAdd(q0 = '') {
+  PBACK = null;
   sheet(t('searchTitle'), `
     <div class="qsticky"><div class="inwrap">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" autocomplete="off"></div></div>
     <div id="mine"></div>
@@ -1839,6 +1841,7 @@ async function driving(from, p) {   // road distance & time via the public OSRM 
 
 /* ================= list ================= */
 function showList() {
+  PBACK = null;
   const o = origin(), base = o.pt;
   const nCheck = visible().filter(p => p.needsCheck).length; if (!nCheck) F.onlyCheck = false;
   const car = PREFS.mode === 'car' && o.kind !== 'center';
