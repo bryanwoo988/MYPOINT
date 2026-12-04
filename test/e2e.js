@@ -19,7 +19,7 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  const code=await A.evaluate(()=>M().meta.joinCode);
  ok('owner got a first cloud map with invite code',!!code && await A.evaluate(()=>M().meta.cloud),code);
  const B=await open();await google(B,'Bob','bob');await sleep(1500);
- await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},code);await sleep(2500);
+ await B.evaluate(c=>{setPendingJoin(c);handleJoin()},code);await sleep(2500);
  ok('friend joined by code and sees places',(await B.evaluate(id=>live(DB.maps[id]||{places:[]}).length,mapId))===2);
  const G=await open(`http://localhost:8765/#join=${code}`);await sleep(1500);await G.click('.wcard .wbtn.gst');await G.fill('#w-name','Guest');await G.click('#w-go');await sleep(3500);
  ok('guest joined via link',(await G.evaluate(()=>M().meta.id))===mapId);
@@ -70,7 +70,7 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  ok('owner can remove a member',!(await G.evaluate(id=>!!DB.maps[id],mapId)));
  await B.evaluate(id=>leaveMap(id),mapId);await sleep(1500);
  ok('member can leave',!(await A.evaluate(id=>DB.maps[id].meta.members,mapId)).includes(bUid));
- await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},code);await sleep(2500);
+ await B.evaluate(c=>{setPendingJoin(c);handleJoin()},code);await sleep(2500);
  await A.evaluate(id=>leaveMap(id),mapId);await sleep(2000);
  const after=await B.evaluate(id=>DB.maps[id]&&{owner:DB.maps[id].meta.owner,members:DB.maps[id].meta.members,places:live(DB.maps[id]).length},mapId);
  ok('owner leaving hands the map to a friend, data kept',after&&after.owner===bUid&&after.places>=2,after);
@@ -110,7 +110,7 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  // ---------- bulk changes on a shared map: one batch, friends see them ----------
  await A.evaluate(()=>createMap('Bulk','🍜',true));await sleep(2000);
  const bulkId=await A.evaluate(()=>DB.cur), bulkCode=await A.evaluate(()=>M().meta.joinCode);
- await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},bulkCode);await sleep(2500);
+ await B.evaluate(c=>{setPendingJoin(c);handleJoin()},bulkCode);await sleep(2500);
  await A.evaluate(()=>putPlaces([normP({id:'bk1',name:'Bulk 1',lat:3.15,lng:101.6,tags:['food']}),normP({id:'bk2',name:'Bulk 2',lat:3.15,lng:101.6,tags:['food']})]));await sleep(1500);
  const mapIdBulk=bulkId;
  await A.evaluate(()=>patchMany([['bk1',{status:'been',tags:['cafe']}],['bk2',{status:'been',tags:['cafe']}]]));await sleep(2000);

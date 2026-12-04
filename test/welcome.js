@@ -71,8 +71,14 @@ ok('invite link carries map name and who invites',url.includes('#join='+code)&&u
 const G=await open(url.replace(/^https?:\/\/[^/]+/,'http://localhost:8765'));await sleep(3500);
 w=await W(G);
 ok('invite: welcome shows who invited and the map',w&&w.text.includes('Alice invited you to')&&w.text.includes('Join as guest'),w&&w.text);
+// an invite left in this browser long ago (joined elsewhere) no longer turns every visit into an invite
+await G.evaluate(()=>{localStorage.setItem('mapnote.joinAt',Date.now()-2*3600e3);});await G.goto('http://localhost:8765/');await sleep(3000);
+const st=await W(G);
+ok('old leftover invite: plain visit shows the normal welcome, and the leftover is cleared',st&&!st.text.includes('invited')&&await G.evaluate(()=>!localStorage.getItem('mapnote.join')),st&&st.text);
+await G.goto(url.replace(/^https?:\/\/[^/]+/,'http://localhost:8765'));await G.reload();await sleep(3000);
+ok('… a fresh invite link still shows the invite',(await W(G))?.text.includes(code));
 if(SHOT)await G.screenshot({path:SHOT+'/w-invite.png'});
-await G.click('text=Join as guest');await G.fill('#w-name','Guesty');await G.tap('#w-go');await sleep(4500);
+await G.click('text=/Join as guest|以访客身份加入/');await G.fill('#w-name','Guesty');await G.tap('#w-go');await sleep(4500);
 ok('joined the map as a guest',await G.evaluate(c=>M().meta.cloud&&M().meta.joinCode===c&&M().meta.memberInfo[CL.user.uid]?.name==='Guesty',code));
 // 8) one reminder after 10 places
 await G.evaluate(()=>putPlaces(Array.from({length:10},(_,i)=>normP({id:'g'+i,name:'G'+i,lat:3.2,lng:101.6+i/100,tags:[M().tags[0].id]}))));await sleep(2000);
