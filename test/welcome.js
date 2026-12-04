@@ -55,7 +55,11 @@ ok('after linking: still "Ming Ming", asked which name',await p.evaluate(()=>CL.
 if(SHOT)await p.screenshot({path:SHOT+'/w-name.png'});
 await p.click('#sheet .menu button:nth-child(2)');await sleep(1500);
 ok('chose the Google name: used everywhere',await p.evaluate(()=>CL.user.displayName==='Ming Tan'&&M().meta.memberInfo[CL.user.uid].name==='Ming Tan'));
-// 6) sign out → welcome again
+// 6) sign out asks first: Cancel keeps you signed in, OK signs out → welcome again
+p.removeAllListeners('dialog');let asked='';p.once('dialog',d=>{asked=d.message();d.dismiss();});
+await p.evaluate(()=>signOut());await sleep(800);
+ok('sign out asks to confirm; cancel keeps you signed in',/Sign out\?/.test(asked)&&await p.evaluate(()=>!!CL.user&&!CL.user.isAnonymous),asked);
+p.on('dialog',d=>d.accept());
 await p.evaluate(()=>signOut());await sleep(1500);
 ok('signed out: welcome page again',!!(await W(p)));
 await p.context().close();
