@@ -1,4 +1,4 @@
-const V = 'mapnote-v61';
+const V = 'mapnote-v62';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js'];
 // install: fetch the shell straight from the server (bypassing the HTTP cache) so a new version is really new
@@ -6,6 +6,8 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))));
   self.skipWaiting();
 });
+// the page asks which version this worker is, to know whether it is already running it
+self.addEventListener('message', e => { if (e.data === 'version') e.source?.postMessage({version: V}); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'tiles').map(k => caches.delete(k)))));
   self.clients.claim();
@@ -31,11 +33,17 @@ self.addEventListener('fetch', e => {
       if (Date.now() - (+hit.headers.get('x-saved') || 0) > 14 * 864e5) e.waitUntil(net.catch(() => {}));
       return hit;
     }).catch(() => fetch(e.request)));
+  } else if (e.request.mode === 'navigate' && u.origin === location.origin) {
+    // Opening the app: the newest page from the server if it answers within 1.5 s (so one launch is enough
+    // to get a new version), else the saved copy at once — slow network or offline never means a white screen.
+    const req = new Request(new URL('./', location).href);
+    const net = fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => r.ok ? keep(V, req)(r) : Promise.reject(r));
+    e.waitUntil(net.catch(() => {}));
+    const late = new Promise((_, no) => setTimeout(no, 1500));
+    e.respondWith(Promise.race([net, late]).catch(() => caches.match(req, {ignoreSearch: true}).then(hit => hit || net)));
   } else if (u.origin === location.origin && !u.pathname.startsWith('/__/')) {
-    // App files: answer instantly from the cache (no white screen while the network is slow) and
-    // refresh the cache in the background. New versions arrive with a new service worker, which
-    // reloads the page once.
-    const req = e.request.mode === 'navigate' ? new Request(new URL('./', location).href) : e.request;
+    // App files: answer instantly from the cache and refresh the cache in the background.
+    const req = e.request;
     const fresh = fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(keep(V, req));
     e.waitUntil(fresh.catch(() => {}));
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fresh));
