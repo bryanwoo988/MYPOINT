@@ -1,4 +1,4 @@
-const V = 'mapnote-v53';
+const V = 'mapnote-v54';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js'];
 // install: fetch the shell straight from the server (bypassing the HTTP cache) so a new version is really new
@@ -18,8 +18,19 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   const keep = (cache, req) => r => { if (r.ok) { const c = r.clone(); caches.open(cache).then(x => x.put(req, c)); } return r; };
   if (u.hostname === 'tile.openstreetmap.org' || u.hostname === 'server.arcgisonline.com') {
-    e.respondWith(fetch(e.request).then(keep('tiles', e.request)).catch(() => caches.match(e.request)));
-    if (++puts % 100 === 0) e.waitUntil(trimTiles());
+    // Map tiles: show the saved copy at once (fast start, works offline); fetch a fresh one when it's
+    // missing or over two weeks old. Tiles are saved with the time, since maps do change slowly.
+    const save = r => { if (r.ok && r.type === 'cors') {
+        const h = new Headers(r.headers); h.set('x-saved', Date.now());
+        r.clone().blob().then(b => caches.open('tiles').then(c => c.put(e.request, new Response(b, {status: r.status, headers: h})))).catch(() => {});
+        if (++puts % 100 === 0) trimTiles(); }
+      return r; };
+    e.respondWith(caches.open('tiles').then(c => c.match(e.request)).then(hit => {
+      const net = fetch(e.request).then(save);
+      if (!hit) return net;
+      if (Date.now() - (+hit.headers.get('x-saved') || 0) > 14 * 864e5) e.waitUntil(net.catch(() => {}));
+      return hit;
+    }).catch(() => fetch(e.request)));
   } else if (u.origin === location.origin && !u.pathname.startsWith('/__/')) {
     // App files: answer instantly from the cache (no white screen while the network is slow) and
     // refresh the cache in the background. New versions arrive with a new service worker, which

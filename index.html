@@ -55,6 +55,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
@@ -735,11 +736,11 @@ const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O/1/I to avoid ty
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_ABC[b % CODE_ABC.length]).join('');
 const isShortCode = c => /^[A-Z0-9]{6,12}$/.test(c || '');
 const codeRef = c => CL.db.collection('codes').doc(c);
-const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
 async function initCloud() {
   if (!window.FIREBASE_CONFIG) return;
-  try { for (const f of ['app', 'auth', 'firestore']) await loadScript(`vendor/firebase-${f}-compat.js`); }
+  try { await Promise.all(['app', 'auth', 'firestore'].map(f => loadScript(`vendor/firebase-${f}-compat.js`))); }   // fetched together, run in order
   catch (e) { return; }
   firebase.initializeApp(window.FIREBASE_CONFIG);
   CL.on = true; CL.auth = firebase.auth(); CL.db = firebase.firestore();
@@ -1010,7 +1011,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '53';
+const APP_VERSION = '54';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1235,14 +1236,20 @@ function useTiles(key) {
     });
     return;
   }
-  tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr, zIndex: 1}).addTo(map);
-  if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2})
+  const co = st.noCors ? {} : {crossOrigin: 'anonymous'};   // lets the app keep tiles on the phone for a fast, offline-ready start
+  tileLayer = L.tileLayer(st.url, {maxZoom: st.max, attribution: st.attr, zIndex: 1, ...co}).addTo(map);
+  if (st.overlays) overlayLayer = L.layerGroup(st.overlays.map(u => L.tileLayer(u, {maxZoom: st.max, zIndex: 2, ...co})
     .on('tileerror', function (e) { closeUpMissing(this, e); }))).addTo(map);
   $('#map').classList.toggle('sat', !!st.sat);
   tileLayer.on('tileload', () => ok++);
-  tileLayer.on('tileerror', e => { if (closeUpMissing(tileLayer, e)) return;
+  let corsBad = 0;
+  tileLayer.on('tileerror', e => {
+    // nothing loaded yet with CORS on: maybe the server refuses it, so load the plain way (no saving for later)
+    if (!ok && !st.noCors && ++corsBad >= 3 && navigator.onLine !== false) { st.noCors = true; return useTiles(key); }
+    if (closeUpMissing(tileLayer, e)) return;
     // provider down → backup style (nothing loaded at all, even after stepping back from a close-up)
-    bad++; if (!ok && (bad >= 4 || tileLayer._lowered) && st.fallback) useTiles(st.fallback); });
+    bad++;
+    if (!ok && (bad >= 4 || tileLayer._lowered) && st.fallback) useTiles(st.fallback); });
   tileReady(tileLayer);
 }
 // Every map style can run out of close-ups somewhere (countryside photos, street/terrain detail). When a
@@ -1259,6 +1266,7 @@ function tileReady(l) { (tileReady.fns || []).forEach(f => l.once('load', f)); t
 useTiles(styleKey());
 const layer = L.layerGroup().addTo(map);
 let homeMarker = null, meMarker = null, draft = null, selId = null;
+const PINS = new Map();   // place id → {mk, sig}
 const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);
 map.on('zoomend', syncLabels); syncLabels();
 function fitMap() {
@@ -1281,18 +1289,31 @@ function render() {
   $('#acct').innerHTML = CL.user?.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
   for (const id of F.tags) if (!tagOf(id)) F.tags.delete(id);
 
-  layer.clearLayers();
-  const vis = visible();
-  vis.forEach(p => L.marker([p.lat, p.lng], {icon: pinIcon(mainTag(p), p.name, p.id === selId, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: p.id === selId ? 500 : 0})
-    .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer));
+  // pins: keep the ones that didn't change (a big map no longer rebuilds every pin on each update)
+  const vis = visible(), keep = new Set();
+  vis.forEach(p => {
+    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
+    keep.add(p.id); const old = PINS.get(p.id);
+    if (old && old.sig === sig) return;
+    if (old) layer.removeLayer(old.mk);
+    const mk = L.marker([p.lat, p.lng], {icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0})
+      .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer);
+    PINS.set(p.id, {mk, sig});
+  });
+  for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); }
   $('#count').textContent = vis.length;
 
   const sc = (k, sym) => `<button class="chip st ${F.status === k ? 'sel' : ''}" style="--c:${k === 'been' ? 'var(--good)' : 'var(--accent)'}" onclick="F.status=F.status==='${k}'?'all':'${k}';render()">${sym} ${t(k)}</button>`;
-  $('#chips').innerHTML = sc('want', '♡') + sc('been', '✓') + '<span class="sep"></span>' +
+  const nTag = {}; live(m).forEach(p => (p.tags || []).forEach(id => nTag[id] = (nTag[id] || 0) + 1));   // one pass, not one per tag
+  const chips = sc('want', '♡') + sc('been', '✓') + '<span class="sep"></span>' +
     m.tags.map(c => {
-      const n = live(m).filter(p => (p.tags || []).includes(c.id)).length;
+      const n = nTag[c.id] || 0;
       return `<button class="chip ${F.tags.has(c.id) ? 'sel' : ''}" style="--c:${c.color}" onclick="toggleTag('${c.id}')"><span class="e">${c.emoji}</span>${esc(tagName(c))}<span class="n">${n}</span></button>`;
     }).join('');
+  if (chips !== render.chips) { $('#chips').innerHTML = render.chips = chips; }   // same chips: leave them (keeps their scroll and taps smooth)
+  const spotSig = JSON.stringify(PREFS.spots.map(s => [s.lat, s.lng, s.emoji, s.name, s.kind]));
+  if (homeMarker && spotSig === render.spots) return;
+  render.spots = spotSig;
   if (homeMarker) homeMarker.remove();
   homeMarker = L.layerGroup(PREFS.spots.map(s => L.marker([s.lat, s.lng], {icon: L.divIcon({className: '', html: `<div class="homemk spot">${esc(s.emoji)}</div>`, iconSize: [38, 38], iconAnchor: [19, 19]}), zIndexOffset: -100, title: spotName(s)}))).addTo(map);
 }
@@ -2703,11 +2724,11 @@ function keepInView() {
   $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
 })();
 render(); checkHash(); initCloud(); locateOnLaunch();
-// fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.6s
+// fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.35s
 (() => {
   const t0 = performance.now();
   const hide = () => { const sp = $('#splash'); if (!sp || sp.classList.contains('out')) return;
-    setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); document.documentElement.classList.add('ready'); }, 500); }, Math.max(0, 600 - (performance.now() - t0))); };
+    setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); document.documentElement.classList.add('ready'); }, 500); }, Math.max(0, 350 - (performance.now() - t0))); };
   if (tileLayer) tileLayer.once('load', hide); else tileReady.fns = [hide];
   setTimeout(hide, 2500);
 })();
