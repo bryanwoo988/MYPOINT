@@ -1024,7 +1024,17 @@ async function linkGoogle() {
   }
 }
 
-function pendingJoin() { try { return localStorage.getItem('mapnote.join'); } catch (e) { return null; } }
+// An invite is kept only to get through signing in (Google may reload the page); an old one left in this browser
+// (e.g. you joined in the home-screen app instead) must not make every later visit look like an invite.
+const JOIN_TTL = 3600e3;
+function pendingJoin() {
+  try { const c = localStorage.getItem('mapnote.join'); if (!c) return null;
+    if (Date.now() - (+localStorage.getItem('mapnote.joinAt') || 0) < JOIN_TTL) return c;
+    ['mapnote.join', 'mapnote.joinAt', 'mapnote.joinInfo'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  return null;
+}
+function setPendingJoin(c, info) { try { localStorage.setItem('mapnote.join', c); localStorage.setItem('mapnote.joinAt', Date.now());
+  info ? localStorage.setItem('mapnote.joinInfo', JSON.stringify(info)) : localStorage.removeItem('mapnote.joinInfo'); } catch (e) {} }
 async function handleJoin() {
   const j = pendingJoin(); if (!j) return;
   if (!CL.on) { toast(t('joinFail')); return localStorage.removeItem('mapnote.join'); }
@@ -1063,7 +1073,7 @@ async function joinFlow(mode) {
   if (ci) {
     const c = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!isShortCode(c)) { ci.focus(); return toast(t('codeRule')); }
-    try { localStorage.setItem('mapnote.join', c); } catch (e) {}
+    setPendingJoin(c);
   }
   if (CL.user) return handleJoin();
   const nm = $('#j-name')?.value.trim();
@@ -1266,9 +1276,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '65';
+const APP_VERSION = '66';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-04T12:43:00Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-04T13:14Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3026,7 +3036,7 @@ async function checkHash() {
   const j = h.match(/#join=([\w-]+(?:\.[\w-]+)?)/);
   if (j) {
     const q = new URLSearchParams(h.slice(1)), info = {n: (q.get('n') || '').slice(0, 40), e: q.get('e') || '', by: (q.get('by') || '').slice(0, 30)};
-    try { localStorage.setItem('mapnote.join', j[1]); localStorage.setItem('mapnote.joinInfo', JSON.stringify(info)); } catch (e) {}
+    setPendingJoin(j[1], info);
   }
   const s = h.match(/#d=(.+)/);
   if (j || s) history.replaceState(null, '', location.pathname + location.search);
