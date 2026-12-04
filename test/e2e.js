@@ -21,7 +21,7 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  const B=await open();await google(B,'Bob','bob');await sleep(1500);
  await B.evaluate(c=>{localStorage.setItem('mapnote.join',c);handleJoin()},code);await sleep(2500);
  ok('friend joined by code and sees places',(await B.evaluate(id=>live(DB.maps[id]||{places:[]}).length,mapId))===2);
- const G=await open(`http://localhost:8765/#join=${code}`);await sleep(1500);await G.fill('#j-name','Guest');await G.click('text=直接加入');await sleep(3000);
+ const G=await open(`http://localhost:8765/#join=${code}`);await sleep(1500);await G.click('.wcard .wbtn.gst');await G.fill('#w-name','Guest');await G.click('#w-go');await sleep(3500);
  ok('guest joined via link',(await G.evaluate(()=>M().meta.id))===mapId);
  const gUid=await G.evaluate(()=>CL.user.uid), aUid=await A.evaluate(()=>CL.user.uid), bUid=await B.evaluate(()=>CL.user.uid);
 
