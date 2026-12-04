@@ -162,7 +162,9 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 /* iPhone keyboard open: sit right above it and fit what's still visible, so the search box stays in view */
 html.kb #sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 16px);padding-bottom:12px;transition:none}
 html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
-@media (max-width:759px){html.typing:not(.kb) #sheet{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:12px;transition:none}}
+/* phones: while typing, the sheet moves to the top part of the screen at once (one move, no waiting for the keyboard) */
+@media (max-width:759px){html.typing #sheet{top:calc(var(--vvt,0px) + env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:12px;transition:none}
+  html.typing.kb #sheet{max-height:calc(var(--vvh) - env(safe-area-inset-top) - 16px)}}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
@@ -1008,7 +1010,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '52';
+const APP_VERSION = '53';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1502,7 +1504,7 @@ async function pasteGurl(e) {
     const txt = (await navigator.clipboard.readText() || '').trim(), url = (txt.match(/https?:\/\/\S+/) || [txt])[0];
     if (!url) { toast(t('pasteEmpty')); return; }
     inp.value = url; toast(t('pasted'));
-  } catch (x) { inp.focus(); toast(t('pasteManual')); }
+  } catch (x) { toast(t('pasteManual')); }   // never pop the keyboard up from here
 }
 function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
 
@@ -1524,7 +1526,7 @@ function editForm(p) {
       <div class="stars" id="f-rate">${[1,2,3,4,5].map(i => `<button type="button" data-v="${i}">★</button>`).join('')}</div>
     </div>
     <label class="field"><span>${t('note')}</span><textarea id="f-note" placeholder="${esc(t('notePh'))}">${esc(p.note)}</textarea></label>
-    <label class="field"><span>${t('gurl')}</span><div class="pastewrap"><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…" inputmode="url" autocomplete="off" autocapitalize="off"><button type="button" class="paste" onclick="pasteGurl(event)">${t('paste')}</button></div><div class="hint">${t('gurlHint')}</div></label>
+    <div class="field"><span>${t('gurl')}</span><div class="pastewrap"><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…" inputmode="url" autocomplete="off" autocapitalize="off"><button type="button" class="paste" onpointerdown="event.preventDefault()" onclick="pasteGurl(event)">${t('paste')}</button></div><div class="hint">${t('gurlHint')}</div></div>
     <div class="row2"><button class="btn" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`, null, {compact: true, noScrim: true});
   // only zoom in when the map is too far out to place a pin precisely
   focusOn([p.lat, p.lng], map.getZoom() < 14 ? 16 : map.getZoom());
@@ -2677,9 +2679,9 @@ if (window.visualViewport) {
     full = Math.max(full, vv.height);
     const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), open = kb > 80 || full - vv.height > 150;
     root.classList.toggle('kb', open);
-    if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); }
+    if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); }
     if (open && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0);   // undo Safari's page scroll
-    if (open) { root.classList.remove('typing'); requestAnimationFrame(keepInView); }
+    if (open) requestAnimationFrame(keepInView);
   };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
 }
@@ -2690,14 +2692,14 @@ function keepInView() {
   const r = el.getBoundingClientRect(), s = sh.getBoundingClientRect();
   if (r.top < s.top + 8 || r.bottom > s.bottom - 8) sh.scrollTop += r.top - s.top - Math.max(8, (s.height - r.height) / 3);
 }
-// Some iPhones (home-screen app) don't tell the page that the keyboard is up, and it then covers the form.
-// If typing starts and no keyboard was reported, move the sheet to the top half of the screen instead.
+// Phones: some iPhones (home-screen app) don't tell the page that the keyboard is up, and it then covers the form.
+// So as soon as typing starts, move the sheet to the top part of the screen, where the keyboard never reaches.
 (() => {
   const root = document.documentElement, typingBox = () => { const el = document.activeElement; return el && $('#sheet').contains(el) && /^(INPUT|TEXTAREA)$/.test(el.tagName); };
-  $('#sheet').addEventListener('focusin', () => setTimeout(() => {
-    if (!typingBox() || root.classList.contains('kb') || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
-    root.classList.add('typing'); requestAnimationFrame(keepInView);
-  }, 450));
+  $('#sheet').addEventListener('focusin', () => {
+    if (!typingBox() || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
+    root.classList.add('typing'); keepInView();
+  });
   $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
 })();
 render(); checkHash(); initCloud(); locateOnLaunch();
