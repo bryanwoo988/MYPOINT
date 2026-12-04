@@ -421,6 +421,8 @@ html.typing #welcome .wfoot{display:none}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 #toast button{border:0;background:none;color:#ff8a6b;font-weight:800;font-size:14px;padding:0}
 #sync.on{display:block}
+#mapEmoji.spin{font-size:0}#mapEmoji.spin::after{content:'';width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:mspin .8s linear infinite;display:block}
+@keyframes mspin{to{transform:rotate(360deg)}}
 .qsticky{position:sticky;top:-8px;z-index:2;background:var(--surface);padding:8px 0 6px;margin-top:-8px}
 </style>
 </head>
@@ -503,7 +505,7 @@ const L10N = {
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
-    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
+    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', synced:'已同步', updating:'更新中…', loadingMaps:'正在載入你的地圖…', loadingSub:'請稍等，資料在雲端', loadingWait:'還在載入，請稍等一下再改', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
     gImport:'從 Google Maps 匯入', gImportSub:'匯入你在 Google Maps 存的清單和星號地點',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打開 <b>takeout.google.com</b>，先按「取消全選」，只勾選 <b>已儲存 (Saved)</b> 和 <b>地圖（你的地點）</b> → 建立匯出。</li><li>收到 Email 後下載 zip，在「檔案」App 點一下解壓縮。</li><li>回來按下面的「選擇檔案」：清單在 <b>Takeout › Saved</b>（可以一次選多個 .csv）；星號地點在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'選擇檔案', csvTitle:'匯入 Google Maps 清單', csvDesc:'Google 匯出的清單沒有座標，App 會用店名自動找位置。找到的位置會標「待確認」，請檢查一下。',
@@ -562,7 +564,7 @@ const L10N = {
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
-    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
+    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', synced:'已同步', updating:'更新中…', loadingMaps:'正在载入你的地图…', loadingSub:'请稍等，资料在云端', loadingWait:'还在载入，请稍等一下再改', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
     gImport:'从 Google Maps 导入', gImportSub:'导入你在 Google Maps 存的清单和星号地点',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打开 <b>takeout.google.com</b>，先按「取消全选」，只勾选 <b>已保存 (Saved)</b> 和 <b>地图（您的地点）</b> → 创建导出。</li><li>收到邮件后下载 zip，在「文件」App 点一下解压。</li><li>回来按下面的「选择文件」：清单在 <b>Takeout › Saved</b>（可以一次选多个 .csv）；星号地点在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'选择文件', csvTitle:'导入 Google Maps 清单', csvDesc:'Google 导出的清单没有坐标，App 会用店名自动查位置。查到的位置会标「待确认」，请检查一下。',
@@ -621,7 +623,7 @@ const L10N = {
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
-    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
+    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', synced:'Synced', updating:'Updating…', loadingMaps:'Loading your maps…', loadingSub:'Just a moment, they’re in the cloud', loadingWait:'Still loading — try again in a moment', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
     gImport:'Import from Google Maps', gImportSub:'Bring in your Google Maps lists and starred places',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>Open <b>takeout.google.com</b>, tap “Deselect all”, then tick only <b>Saved</b> and <b>Maps (your places)</b> → Create export.</li><li>When the email arrives, download the zip and tap it in the Files app to unzip.</li><li>Come back and tap “Choose files” below: lists are in <b>Takeout › Saved</b> (pick several .csv at once); starred places are <b>Maps (your places) › Saved Places.json</b>.</li></ol>',
     chooseFiles:'Choose files', csvTitle:'Import Google Maps lists', csvDesc:'Google’s list export has no coordinates, so the app looks places up by name. Found locations are marked “Check” — please review them.',
@@ -728,6 +730,30 @@ const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
 let DB = loadLocal();
+// A copy of your cloud maps on this phone, so they show instantly when the app opens or you sign back in
+// (Firebase takes a moment to start and fetch). Only shown again to the same account; the server always wins.
+const CKEY = 'mapnote.cloud', UKEY = 'mapnote.uid';
+const lastUid = () => { try { return localStorage.getItem(UKEY) || ''; } catch (e) { return ''; } };
+function loadCloudCache(uid) {
+  let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (e) {}
+  if (!c || !uid || c.uid !== uid) return false;
+  for (const [k, m] of Object.entries(c.maps || {})) if (!DB.maps[k] && m?.meta) DB.maps[k] = {meta: {...m.meta, id: k, emoji: safeEmoji(m.meta.emoji) || '🗺️', cloud: true, cached: true},
+    tags: (m.tags || []).map(normTag), places: (m.places || []).map(p => normP(p))};
+  if (c.cur && DB.maps[c.cur]) DB.cur = c.cur;
+  return true;
+}
+function saveCloudCache() {
+  clearTimeout(saveCloudCache.t);
+  saveCloudCache.t = setTimeout(() => {
+    if (!CL.user) return; const maps = {};
+    for (const [k, m] of Object.entries(DB.maps)) if (m.meta.cloud && !m.meta.cached && CL.gotPlaces[k]) {
+      const {id, name, emoji, owner, members, memberInfo, joinCode} = m.meta;
+      maps[k] = {meta: {id, name, emoji, owner, members, memberInfo, joinCode}, tags: m.tags, places: m.places};
+    }
+    try { localStorage.setItem(CKEY, JSON.stringify({uid: CL.user.uid, cur: DB.cur, maps})); }
+    catch (e) { try { localStorage.removeItem(CKEY); } catch (e2) {} }   // too big for this phone: just load from the cloud
+  }, 600);
+}
 // Personal settings: frequent places (max 3), where trips start from, and how you get around.
 // Stored on this device and, when signed in, in users/{uid} so they follow your account.
 const PKEY = 'mapnote.prefs';
@@ -793,7 +819,14 @@ function toast(m, action) {
 }
 
 /* ================= cloud (Firebase, optional) ================= */
-const CL = {on: false, user: null, db: null, auth: null, unsubs: {}, mapsUnsub: null, pend: {}};
+const CL = {on: false, user: null, db: null, auth: null, unsubs: {}, mapsUnsub: null, pend: {}, gotPlaces: {}, gotMaps: false, fresh: false, authKnown: false};
+if (window.FIREBASE_CONFIG && lastUid()) loadCloudCache(lastUid());
+// signed in (or about to be, from last time) but no maps here yet: show "Loading your maps…", never an empty map
+const expectUser = () => !!window.FIREBASE_CONFIG && navigator.onLine && (!!CL.user || (!CL.authKnown && !!lastUid()));
+const cloudWaiting = () => expectUser() && !CL.gotMaps && !Object.values(DB.maps).some(m => m.meta.cloud);
+const placesWaiting = m => m.meta.cloud && !CL.gotPlaces[m.meta.id] && !live(m).length && expectUser();
+// edits to a map shown from the phone's copy wait until the cloud is connected
+function notReady(m) { if (m.meta.cloud && !(CL.db && CL.user)) { toast(t('loadingWait')); return true; } return false; }
 const mapRef = id => CL.db.collection('maps').doc(id);
 const placesRef = id => mapRef(id).collection('places');
 const nick = () => { try { return localStorage.getItem('mapnote.nick') || ''; } catch (e) { return ''; } };
@@ -819,14 +852,16 @@ async function initCloud() {
   try { await CL.db.enablePersistence({synchronizeTabs: true}); } catch (e) {}
   CL.auth.getRedirectResult().catch(e => toast(e.message));
   CL.auth.onAuthStateChanged(u => {
-    CL.user = u; u ? startSync() : stopSync(); render();
+    CL.user = u; CL.authKnown = true;
+    try { u ? localStorage.setItem(UKEY, u.uid) : localStorage.removeItem(UKEY); } catch (e) {}
+    u ? startSync() : stopSync(); render(); syncStatus();
     if (u) { try { localStorage.setItem('mapnote.welcome', 'done'); } catch (e) {} hideWelcome(); }
     else if (welcomeWanted() || pendingJoin()) showWelcome();
   });
   cloudReady(); render();
 }
 function startSync() {
-  stopSync();
+  stopSync(); loadCloudCache(CL.user.uid);
   CL.mapsUnsub = CL.db.collection('maps').where('members', 'array-contains', CL.user.uid).onSnapshot({includeMetadataChanges: true}, snap => {
     const seen = new Set();
     snap.forEach(doc => {
@@ -839,13 +874,15 @@ function startSync() {
       // listen to places only once the map exists on the server (security rules check membership there)
       if (!CL.unsubs[doc.id] && !doc.metadata.hasPendingWrites) listenPlaces(doc.id);
     });
-    for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud && !seen.has(id) && !m.meta.pending) {
+    if (!snap.metadata.fromCache || !snap.empty) CL.gotMaps = true;
+    if (!snap.metadata.fromCache) CL.fresh = true;
+    for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud && !seen.has(id) && !m.meta.pending && !(m.meta.cached && snap.metadata.fromCache)) {
       CL.unsubs[id]?.(); delete CL.unsubs[id]; delete DB.maps[id]; delete CL.pend[id]; delete CL.pend['m' + id];
     }
     if (!snap.metadata.fromCache) migrateLocal();   // only once we know the server's list of maps
     if (CL.migrated && Object.values(DB.maps).some(m => m.meta.cloud))   // drop leftover empty local placeholders
       for (const [id, m] of Object.entries(DB.maps)) if (!m.meta.cloud && !m.places.length && !m.meta.uploading) { delete DB.maps[id]; if (DB.cur === id) DB.cur = Object.keys(DB.maps)[0]; persist(); }
-    render(); refreshSheet(); syncStatus();
+    render(); refreshSheet(); syncStatus(); saveCloudCache();
   }, e => toast(e.message));
   // personal prefs follow the account: newest copy wins
   CL.prefUnsub = CL.db.collection('users').doc(CL.user.uid).onSnapshot(doc => {
@@ -859,8 +896,10 @@ function startSync() {
 function listenPlaces(id) {
   CL.unsubs[id] = placesRef(id).onSnapshot({includeMetadataChanges: true}, ps => {
     const m = DB.maps[id]; if (!m) return;
-    m.places = ps.docs.map(x => normP({...x.data(), id: x.id}));
-    CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus();
+    // a first answer from an empty phone cache isn't "no places": wait for the server
+    if (ps.metadata.fromCache && ps.empty && !CL.gotPlaces[id]) return;
+    m.places = ps.docs.map(x => normP({...x.data(), id: x.id})); CL.gotPlaces[id] = true;
+    CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus(); saveCloudCache();
     // trash older than 30 days is removed for good
     const cutoff = Date.now() - TRASH_DAYS * 864e5;
     m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; placesRef(id).doc(p.id).delete().catch(() => {}); });
@@ -893,8 +932,15 @@ function migrateLocal() {
 }
 function syncStatus() {
   const el = $('#sync'); if (!el) return;
-  const msg = !navigator.onLine && CL.user ? t('offline') : pending() ? t('syncing') : '';
-  el.textContent = msg; el.classList.toggle('on', !!msg);
+  const msg = !navigator.onLine && CL.user ? t('offline') : pending() ? t('syncing')
+    : expectUser() && !CL.fresh && !cloudWaiting() && navigator.onLine ? t('updating') : '';
+  // "Syncing…" only when it takes a moment (no flicker on every quick save), then a short "✓ Synced"
+  const show = m => { el.textContent = m; el.classList.toggle('on', !!m); };
+  clearTimeout(syncStatus.wait); clearTimeout(syncStatus.done);
+  if (msg === t('syncing')) {
+    if (!syncStatus.shown) syncStatus.wait = setTimeout(() => { syncStatus.shown = true; show(msg); }, 600); else show(msg);
+  } else if (!msg && syncStatus.shown) { syncStatus.shown = false; show('✓ ' + t('synced')); syncStatus.done = setTimeout(() => show(''), 1500); }
+  else { syncStatus.shown = false; show(msg); }
   // "Syncing…" for long while online usually means a dead connection (e.g. iPhone resumed the app): reconnect
   clearTimeout(syncStatus.kick);
   if (msg === t('syncing')) syncStatus.kick = setTimeout(reconnect, 15000);
@@ -908,7 +954,7 @@ function reconnect() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(reconnect, 1500); });
 addEventListener('online', syncStatus); addEventListener('offline', syncStatus);
 function stopSync() {
-  CL.pend = {};
+  CL.pend = {}; CL.gotPlaces = {}; CL.gotMaps = false; CL.fresh = false;
   CL.prefUnsub?.(); CL.prefUnsub = null;
   CL.migrated = false;
   CL.mapsUnsub?.(); CL.mapsUnsub = null;
@@ -1091,6 +1137,7 @@ function maybeNagLink() {
 // Create or fully replace places (new places, imports, uploads). Returns a promise that resolves
 // once the server has every write (immediately for local maps).
 function putPlaces(list, m = M()) {
+  if (notReady(m)) return Promise.resolve();
   list.forEach(p => { p.updated = Date.now(); if (CL.user && m.meta.cloud && !p.by) { p.by = me().name; p.byUid = CL.user.uid; }
     const i = m.places.findIndex(x => x.id === p.id); i < 0 ? m.places.push(p) : m.places[i] = p; });
   let done = Promise.resolve();
@@ -1109,7 +1156,7 @@ function putPlaces(list, m = M()) {
 const putPlace = p => putPlaces([p]);
 // Change only some fields, so two people editing different things don't overwrite each other.
 function patchPlace(id, fields, m = M()) {
-  const p = m.places.find(x => x.id === id); if (!p) return;
+  const p = m.places.find(x => x.id === id); if (!p || notReady(m)) return;
   fields = {...fields, updated: Date.now()};
   if (m.meta.cloud && CL.user) fields.updatedBy = me().name;
   Object.assign(p, fields);
@@ -1118,6 +1165,7 @@ function patchPlace(id, fields, m = M()) {
 }
 // The same for many places at once (bulk actions): one write, one redraw. changes = [[id, fields], …]
 function patchMany(changes, m = M()) {
+  if (notReady(m)) return;
   const at = Date.now(), by = m.meta.cloud && CL.user ? me().name : '', ups = [];
   for (const [id, f] of changes) { const p = m.places.find(x => x.id === id); if (!p) continue;
     const fields = {...f, updated: at, ...(by ? {updatedBy: by} : {})}; Object.assign(p, fields); ups.push([id, fields]); }
@@ -1137,7 +1185,7 @@ function removePlace(id) {
 function restorePlace(id, m = M()) { patchPlace(id, {deleted: false}, m); toast(t('restored')); }
 let tagTimer, tagFlush = null;
 function saveTags() {
-  const m = M(); render();
+  const m = M(); render(); if (notReady(m)) return;
   if (m.meta.cloud) {
     clearTimeout(tagTimer); const id = m.meta.id, tags = clean(m.tags);
     tagFlush = () => { tagFlush = null; return mapRef(id).update({tags}).catch(e => toast(e.message)); };
@@ -1184,7 +1232,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '60';
+const APP_VERSION = '61';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1457,8 +1505,10 @@ function render() {
   document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
   document.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild) el.innerHTML = ic(el.dataset.icon); });
   $('#mapEmoji').textContent = m.meta.emoji || '🗺️';
-  $('#mapName').textContent = mapName(m);
-  $('#mapSub').textContent = `${t('places', live(m).length)} · ${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}`;
+  const wait = cloudWaiting();
+  $('#mapName').textContent = wait ? t('loadingMaps') : mapName(m);
+  $('#mapSub').textContent = wait || placesWaiting(m) ? t('loadingSub') : `${t('places', live(m).length)} · ${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}`;
+  $('#mapEmoji').classList.toggle('spin', wait || placesWaiting(m));
   $('#acct').innerHTML = CL.user?.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
   for (const id of F.tags) if (!tagOf(id)) F.tags.delete(id);
 
@@ -1762,7 +1812,7 @@ function editForm(p) {
     draft.remove(); draft = null;
     if (isNew || !M().places.some(x => x.id === p2.id)) putPlace(p2);
     else patchPlace(p2.id, {name: p2.name, note: p2.note, gurl: p2.gurl, tags: p2.tags, status: p2.status, rating: p2.rating, lat: p2.lat, lng: p2.lng, needsCheck: false});
-    showPlace(p2.id);
+    showPlace(p2.id); toast('✓ ' + t('saved'));
     if (!p2.addr) reverse(p2.id);
   };
   if (!p.name) setTimeout(() => $('#f-name')?.focus(), 350);
@@ -2092,7 +2142,7 @@ function showList() {
       ${o.kind === 'center' ? `<span class="pill on">${ic('target')}${t('originCenter')}</span>` : ''}</div>
     ${nCheck ? `<div style="margin:0 0 10px"><button class="pill${F.onlyCheck ? ' on' : ''}" onclick="F.onlyCheck=!F.onlyCheck;showList()">⚠️ ${t('onlyCheck', nCheck)}</button>
       ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t(GKEY() ? 'recheckG' : 'recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
-    <div class="inwrap" style="margin-bottom:6px">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div>
+    <div class="qsticky"><div class="inwrap">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
       return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="fromList('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
     : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0, selTags: true});
@@ -2939,10 +2989,13 @@ if (window.visualViewport) {
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
 }
 // the box being typed in stays visible inside the (now shorter) sheet, so the phone doesn't push the page around
+const root = () => document.documentElement;
 function keepInView() {
   const el = document.activeElement, sh = $('#sheet');
   if (!el || !sh.contains(el) || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
   const r = el.getBoundingClientRect(), s = sh.getBoundingClientRect();
+  // a filter box (list, search) goes to the top so the results under it get the room; other fields just come into view
+  if (el.closest('.qsticky') && root().classList.contains('typing')) { sh.scrollTop += r.top - s.top - 8; return; }
   if (r.top < s.top + 8 || r.bottom > s.bottom - 8) sh.scrollTop += r.top - s.top - Math.max(8, (s.height - r.height) / 3);
 }
 // Phones: some iPhones (home-screen app) don't tell the page that the keyboard is up, and it then covers the form.
