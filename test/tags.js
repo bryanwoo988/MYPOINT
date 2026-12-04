@@ -70,9 +70,9 @@ ok('when all ticked are been, the button offers "♡ 想去"',(await p.$eval('#s
 // bulk delete
 await p.click('#ls .item:has-text("C")');await sleep(150);   // A, B (been) + C
 await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-del.png'});
-answer=false;await p.click('#selbar .ico');await sleep(200);
+answer=false;await p.click('#selbar button:has-text("删除")');await sleep(200);
 ok('delete asks first, mentions 30-day restore; cancel keeps them',asked.at(-1).startsWith('删除这 3 间？')&&asked.at(-1).includes('30 天')&&await p.evaluate(()=>live(M()).length===3),asked.at(-1));
-answer=true;await p.click('#selbar .ico');await sleep(300);
+answer=true;await p.click('#selbar button:has-text("删除")');await sleep(300);
 ok('… OK moves them to "recently deleted"',await p.evaluate(()=>live(M()).length===0&&M().places.filter(p=>p.deleted).length===3));
 ok('… with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('已删除 3 间'));
 await p.click('#toast button');await sleep(300);
@@ -87,5 +87,26 @@ await p.evaluate(()=>{const m=M();m.tags.push({id:'tz',name:'垃圾',emoji:'🗑
 await p.click('#cl .catrow:last-child .del');await sleep(300);
 ok('tag used only in the trash: simple confirm, then gone from the trashed place too',asked.at(-1)==='删除「垃圾」标签？'&&await p.evaluate(()=>!M().tags.some(c=>c.id==='tz')&&!M().places.find(x=>x.id==='z').tags.length),asked.at(-1));
 ok('"syncing" ignores maps you no longer have',await p.evaluate(()=>{CL.pend={gone:true,mgone:true};const a=pending();CL.pend={};return a===false;}));
+// select all (only the rows the filter shows) + location "Check" ⇄ confirmed
+await p.evaluate(()=>{patchPlace('a',{needsCheck:true});patchPlace('b',{needsCheck:true});patchPlace('c',{needsCheck:false});closeSheet();showList();});await sleep(400);
+await p.click('#sheet .selbtn');await sleep(150);
+ok('select mode shows "全选"',(await p.$eval('#selbar',x=>x.textContent)).includes('全选'));
+await p.click('#selbar .selhead button');await sleep(150);
+ok('"全选" ticks every row; button flips to "取消全选"',(await p.$$eval('#ls .pick.on',x=>x.length))===3&&(await p.$eval('#selbar',x=>x.textContent)).includes('已选 3 间')&&(await p.$eval('#selbar',x=>x.textContent)).includes('取消全选'));
+await p.screenshot({path:(process.env.SHOT||require('os').tmpdir())+'/t-selall.png'});
+await p.click('#selbar .selhead button');await sleep(150);
+ok('"取消全选" clears them',(await p.$$eval('#ls .pick.on',x=>x.length))===0);
+await p.fill('#lf','A');await sleep(150);await p.click('#selbar .selhead button');await sleep(150);
+ok('"全选" with a filter ticks only the rows shown',await p.evaluate(()=>[...SEL.ids].map(k=>k.split('|')[1]).join())==='a');
+await p.fill('#lf','');await p.click('#ls .item:has-text("B")');await sleep(150);
+await p.click('#selbar button:has-text("位置正确")');await sleep(300);
+ok('"✓ 位置正确" confirms the ticked places',await p.evaluate(()=>['a','b','c'].map(id=>!!M().places.find(x=>x.id===id).needsCheck).join())==='false,false,false');
+ok('… with an undo',(await p.$eval('#toast',x=>x.textContent)).includes('2 间已确认位置'));
+await p.click('#toast button');await sleep(300);
+ok('undo makes them "Check" again',await p.evaluate(()=>['a','b'].every(id=>M().places.find(x=>x.id===id).needsCheck)));
+await p.evaluate(()=>{patchPlace('a',{needsCheck:false});patchPlace('b',{needsCheck:false});F.q='';closeSheet();showList();});await sleep(300);
+await p.click('#sheet .selbtn');await p.click('#ls .item:has-text("C")');await sleep(150);
+await p.click('#selbar button:has-text("设为待确认")');await sleep(300);
+ok('"⚠️ 设为待确认" puts a confirmed place back to "Check"',await p.evaluate(()=>M().places.find(x=>x.id==='c').needsCheck===true));
 ok('no page errors',!errs.length,errs);
 await b.close();console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);})();
