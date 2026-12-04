@@ -26,6 +26,7 @@ async function open(opts={}){
       return j({suggestions:[{placePrediction:{placeId:CHAT.id,structuredFormat:{mainText:{text:'Chat Hei Claypot @ Damansara Uptown'},secondaryText:{text:'Jalan SS 21/39, Petaling Jaya'}},distanceMeters:7608}},{placePrediction:{placeId:USJ.id,structuredFormat:{mainText:{text:'Chat Hei Claypot @ USJ Taipan'},secondaryText:{text:'Subang Jaya'}},distanceMeters:3100}}]});}
     if(u.includes(':searchText')){const q=JSON.parse(r.request().postData()).textQuery;
       if(/Chat Hei/i.test(q))return j({places:[USJ,CHAT]});   // the right branch is 2nd: only the cid tells
+      if(q==='麥村 桃園中壢'){ctx.lastFixQ=JSON.parse(r.request().postData());return j({places:[{id:'tw1',displayName:{text:'麥村'},shortFormattedAddress:'中壢區中央西路',location:{latitude:24.958,longitude:121.224},googleMapsUri:'https://maps.google.com/?cid=4242&g_mp=x'}]});}
       if(/Village Park/.test(q))return j({places:[{id:'vp1',displayName:{text:'Village Park Restaurant'},shortFormattedAddress:'Damansara Utama',location:{latitude:3.1355,longitude:101.6237},googleMapsUri:'https://maps.google.com/?cid=999'}]});
       return j({});}
     if(u.includes('/places/'+CHAT.id))return j(CHAT);
@@ -99,6 +100,12 @@ await p.reload();await sleep(2000);
 ok('reopening reuses the saved session (no new one)',p.ctx.calls.filter(c=>c.includes('createSession')).length===nS&&await p.evaluate(()=>curStyle==='gsat'&&!!tileLayer));
 await p.evaluate(()=>setStyle('std'));await sleep(300);
 ok('leaving Google satellite hides logo + Google attribution',await p.$eval('#glogo',x=>x.hidden)&&!(await p.$eval('.leaflet-control-attribution',x=>x.textContent)).includes('Maxar'));
+// an imported place in Taiwan while you're in Malaysia: "Find exact spot with Google" searches around the place, with its link's words
+await p.evaluate(()=>{putPlaces([normP({id:'tw',name:'麥村',lat:24.95,lng:121.22,needsCheck:true,gurl:'https://www.google.com/maps/search/?api=1&query=%E9%BA%A5%E6%9D%91%20%E6%A1%83%E5%9C%92%E4%B8%AD%E5%A3%A2'})]);});
+await p.evaluate(()=>gFixOne('tw'));await sleep(800);
+const tw=await p.evaluate(()=>live(M()).find(x=>x.id==='tw'));
+ok('Google fix works for a far-away imported place; same name → no longer "Check"',!tw.needsCheck&&tw.lat===24.958&&tw.gid==='tw1'&&/cid=4242/.test(tw.gurl),tw);
+ok('…searching around the place, not around you',Math.abs(p.ctx.lastFixQ?.locationBias?.circle?.center?.latitude-24.95)<0.01,p.ctx.lastFixQ);
 const errs1=p.errs;
 
 // ---- quota used up: everything falls back to the free services ----

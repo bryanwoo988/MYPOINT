@@ -1181,7 +1181,7 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '58';
+const APP_VERSION = '59';
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1663,12 +1663,18 @@ function gHtml(d) {
     ${d.phone || d.web ? `<div class="gl">${d.phone ? `<a class="pill" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(d.phone)}</a>` : ''}${d.web ? `<a class="pill" target="_blank" rel="noopener" href="${esc(d.web)}">🌐 ${t('webLbl')}</a>` : ''}</div>` : ''}
     <div class="gattr">Google Maps</div></div>`;
 }
+const searchQ = u => { try { const x = new URL(u); return /\/maps\/search\//.test(x.pathname) ? x.searchParams.get('query') || '' : ''; } catch (e) { return ''; } };
 async function gFixOne(id, btn) {
   const m = M(), p = live(m).find(x => x.id === id); if (!p) return;
   if (btn) { btn.disabled = true; btn.textContent = '…'; }
-  const region = origin().pt, r = await gLocate(p.name, p.gurl, region, region);
+  // search around the place itself (an imported place is already in the right town, maybe far from you),
+  // with the words of its Google search link if it has one ("店名 桃園中壢"), then around you
+  const q = searchQ(p.gurl) || p.name, here = {lat: p.lat, lng: p.lng};
+  let r = await gLocate(q, p.gurl, here, here);
+  if (r === false && dist(here, origin().pt) > 50e3) r = await gLocate(q, p.gurl, origin().pt, origin().pt);
   if (!r) { toast(r === null ? gMsg('text', 'gqFix') || t('gNet') : t('gNoMatch')); return showPlace(id, false); }
-  patchPlace(id, {lat: r.lat, lng: r.lng, addr: r.addr || p.addr, gid: r.gid, needsCheck: !r.exact}, m);
+  patchPlace(id, {lat: r.lat, lng: r.lng, addr: r.addr || p.addr, gid: r.gid, needsCheck: !(r.exact || (() => { const a = nameKey(r.name), b = nameKey(p.name); return !!a && !!b && (a.includes(b) || b.includes(a)); })()),   // same name as Google's → confirmed
+    ...(r.gurl && !cidOf(p.gurl) ? {gurl: r.gurl} : {})}, m);   // keep Google's own link to the place from now on
   toast(t('gFixed')); showPlace(id);
 }
 // "‹ Back to list / search" on a place you opened from there (cleared when the sheet closes or a pin is tapped)
