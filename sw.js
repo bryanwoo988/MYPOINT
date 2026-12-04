@@ -1,4 +1,4 @@
-const V = 'mapnote-v63';
+const V = 'mapnote-v64';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js'];
 // install: fetch the shell straight from the server (bypassing the HTTP cache) so a new version is really new
