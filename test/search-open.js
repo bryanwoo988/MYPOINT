@@ -33,10 +33,10 @@ for(const d of [2,4,6,8,10,30,45,60]){await cdp.send('Input.dispatchTouchEvent',
 await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(300);
 const TL=await P.evaluate(()=>TL);
 ok('a small wobble keeps the keyboard, moving on into a swipe puts it away',TL.length&&TL.filter(([y])=>y-r0.y<=12).every(([,f])=>f==='q')&&TL.at(-1)[1]!=='q',TL);
-await P.focus('#q');await sleep(300);
+await P.evaluate(()=>{$('#q').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));$('#q').focus();});await sleep(300);
 await swipe(r0.x,r0.y+60,r0.y);
 ok('swiping the results puts the keyboard away, panel goes back to full size',(await st()).focus!=='q'&&!(await st()).typing,await st());
-await P.focus('#q');await sleep(300);
+await P.evaluate(()=>{$('#q').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));$('#q').focus();});await sleep(300);
 const qb=await P.evaluate(()=>{const r=$('#q').getBoundingClientRect();return {x:r.left+40,y:r.top+r.height/2};});
 await swipe(qb.x,qb.y,qb.y+30);
 ok('a drag that starts on the search box itself keeps the keyboard',(await st()).focus==='q',await st());

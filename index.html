@@ -3078,7 +3078,7 @@ if (window.visualViewport) {
     root.classList.toggle('kb', open);
     if (open) { root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); }
     if (open && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0);   // undo Safari's page scroll
-    if (open) requestAnimationFrame(keepInView);
+    if (open) { window.typingNow?.(); requestAnimationFrame(keepInView); }   // the keyboard came up for a box in the panel
   };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
 }
@@ -3096,10 +3096,20 @@ function keepInView() {
 // So as soon as typing starts, move the sheet to the top part of the screen, where the keyboard never reaches.
 (() => {
   const root = document.documentElement, typingBox = () => { const el = document.activeElement; return el && $('#sheet').contains(el) && /^(INPUT|TEXTAREA)$/.test(el.tagName); };
-  $('#sheet').addEventListener('focusin', () => {
+  // Only when the keyboard is really coming: you tapped the box (or its label), or the phone says the keyboard is up.
+  // A box focused by the app itself (e.g. the name when a form opens) gets no keyboard on iPhone, and moving the
+  // form up then would just squeeze it into the top half with nothing below.
+  let tap = {el: null, t: 0};
+  // tapping a box the app had already focused (no keyboard yet) brings the keyboard up, with no new focus event
+  const note = e => { tap = {el: e.target, t: Date.now()}; setTimeout(() => { if (tapped(document.activeElement)) window.typingNow?.(); }); };
+  document.addEventListener('touchstart', note, {capture: true, passive: true});
+  document.addEventListener('pointerdown', note, {capture: true, passive: true});
+  const tapped = el => tap.el && Date.now() - tap.t < 1500 && (tap.el === el || !!tap.el.closest?.('label, .inwrap, .urlrow')?.contains(el));
+  window.typingNow = () => {
     if (!typingBox() || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
     root.classList.add('typing'); keepInView();
-  });
+  };
+  $('#sheet').addEventListener('focusin', () => { if (typingBox() && (tapped(document.activeElement) || root.classList.contains('kb'))) typingNow(); });
   $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
 })();
 // Search boxes (search, list filter), like other apps: swiping the results or pressing the keyboard's search key
