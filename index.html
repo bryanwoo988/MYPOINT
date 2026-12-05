@@ -1325,9 +1325,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '75';
+const APP_VERSION = '76';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T03:43Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T04:26Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1997,7 +1997,7 @@ async function search(q) {
               area: a.osm_key === 'place' || a.osm_key === 'boundary', box: ex ? {w: ex[0], n: ex[1], e: ex[2], s: ex[3]} : null};
     }).filter(x => { const k = x.name + '|' + x.addr; return !seen.has(k) && seen.add(k); }).slice(0, 8);
     out.innerHTML = note + (search.items.length
-      ? `<div class="sec">${t('secNew')}</div>` + search.items.map((x, i) => `<div class="item" onclick="const x=search.items[${i}];x.area?showNearby({name:x.name,lat:x.lat,lng:x.lng,box:x.box}):editForm({name:x.name,lat:x.lat,lng:x.lng,addr:x.addr})"><div class="dot plain">${ic('plus')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
+      ? `<div class="sec">${t('secNew')}</div>` + search.items.map((x, i) => `<div class="item" onclick="const x=search.items[${i}];x.area?showNearby({name:x.name,lat:x.lat,lng:x.lng,box:x.box},nearFromSearch()):editForm({name:x.name,lat:x.lat,lng:x.lng,addr:x.addr})"><div class="dot plain">${ic('plus')}</div><div class="t"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></div><span class="d">${fmtDist(dist(from, x))}</span></div>`).join('')
       : $('#mine')?.innerHTML ? '' : `<p class="hint">${t('notFound')}</p>`);
   } catch (e) { out.innerHTML = note + `<p class="hint">${t('searchFail')}</p>`; }
 }
@@ -2009,7 +2009,7 @@ async function pickG(i, row) {
     const a = await gDetails(x.gid, false, search.sess); search.sess = gSess();
     if (row) row.style.opacity = '';
     if (!a) return toast(gMsg('place', 'gqFix') || t('searchFail'));
-    return showNearby({name: x.name || a.name, lat: a.lat, lng: a.lng, box: a.box});
+    return showNearby({name: x.name || a.name, lat: a.lat, lng: a.lng, box: a.box}, nearFromSearch());
   }
   let d = await gDetails(x.gid, true, search.sess);
   search.sess = gSess();   // a search session ends with the details request
@@ -2039,7 +2039,7 @@ function showGPreview(d) {
     <div class="ph"><div class="ph-ic">📍</div><div style="min-width:0"><h2>${esc(d.name)}</h2>${d.addr ? `<div class="addr">${esc(d.addr)}</div>` : ''}</div></div>
     ${gHtml(d)}
     ${(() => { const n = nearbyPlaces(d).filter(x => !(d.gid && x.p.gid === d.gid)).length;
-      return n ? `<button class="linkrow" onclick="const d=showGPreview.d;showNearby({name:d.name,lat:d.lat,lng:d.lng})">📍 ${t('nearBtn', n)}<span class="chev">${ic('chev')}</span></button>` : ''; })()}
+      return n ? `<button class="linkrow" onclick="const d=showGPreview.d;showNearby({name:d.name,lat:d.lat,lng:d.lng},{label:d.name,fn:()=>{showGPreview(d);map.panTo([d.lat,d.lng]);}})">📍 ${t('nearBtn', n)}<span class="chev">${ic('chev')}</span></button>` : ''; })()}
     ${have ? `<div class="store">${esc(t('savedIn', mapName(have.m)))}<div class="row2"><button class="btn primary" onclick="openPlaceIn('${have.m.meta.id}','${have.p.id}')">${t('openSaved')}</button></div></div>`
       : `<div class="row2"><button class="btn primary" onclick="const d=showGPreview.d;editForm({name:d.name,lat:d.lat,lng:d.lng,addr:d.addr,gurl:d.gurl,gid:d.gid,...(guessTag(d.type)?{tags:guessTag(d.type)}:{})})">${ic('plus')}${t('addToMap')}</button></div>`}
     <div class="row2"><a class="btn" target="_blank" rel="noopener" href="${esc(d.gurl || gInfo({...d, gurl: ''}))}" data-app="${esc(gApp(d.gurl || gInfo({...d, gurl: ''})))}" onclick="return openExt(event)"><span class="ai brand" style="width:22px;height:22px">${BRAND.gmaps}</span>Google Maps</a>
@@ -2161,7 +2161,10 @@ function nearbyPlaces(c, withBeen = false) {
   return out.sort((a, b) => a.inside === b.inside ? a.d - b.d : a.inside ? -1 : 1);
 }
 let NEAR = null, nearLayer = null;
-function showNearby(c) { NEAR = {c, been: false, back: false}; renderNearby(true); }
+// from: where you came from ({label, fn}), e.g. a Google place you may still want to add, or your search
+function showNearby(c, from = null) { NEAR = {c, been: false, back: false, from}; renderNearby(true); }
+function nearBackTo() { const f = NEAR?.from; NEAR = null; if (nearLayer) { nearLayer.remove(); nearLayer = null; } f?.fn(); }
+const nearFromSearch = () => { const q = $('#q')?.value || ''; return {label: t('backSearch'), fn: () => showAdd(q)}; };
 function renderNearby(fit = false) {
   const N = NEAR; if (!N) return; N.back = false;
   const c = N.c, all = nearbyPlaces(c, N.been), beenN = N.been ? 0 : nearbyPlaces(c, true).length - all.length;
@@ -2173,6 +2176,7 @@ function renderNearby(fit = false) {
       <div class="t" onclick="nearOpen('${x.m.meta.id}','${x.p.id}')"><b>${esc(x.p.name)}</b><small>${g?.rating ? `⭐${g.rating.toFixed(1)} · ` : ''}${esc([x.m === M() ? '' : mapName(x.m), tagName(tg)].filter(Boolean).join(' · '))}</small></div>
       <span class="d" data-d="${x.p.id}">${x.inside ? fmtDist(x.d) : '≈ ' + fmtDist(x.d)}</span></div>`; };
   sheet(esc(t('nearTitle', c.name)), `
+    ${N.from ? `<button class="pill back nback" onclick="nearBackTo()">‹ ${esc(N.from.label)}</button>` : ''}
     ${all.length ? `<p class="hint" style="margin-top:0">${t('nearHint2')}</p>` : `<div class="empty"><div class="big">🍽️</div><b>${esc(t('nearNone', c.name))}</b></div>`}
     ${ins.length ? `<div class="sec">${esc(l1)} · ${ins.length}</div>${ins.map(row).join('')}` : ''}
     ${outs.length ? `<div class="sec">${esc(l2)} · ${outs.length}</div>${outs.map(row).join('')}` : ''}
