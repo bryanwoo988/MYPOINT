@@ -18,7 +18,7 @@ let r=await R();
 ok('keyboard reported: sheet at the top, fits above it, link box visible',r.kb&&r.typing&&r.sTop<70&&r.sBot<=470&&r.gTop>=r.sTop&&r.gBot<=r.sBot,r);
 await p.evaluate(()=>{document.activeElement.blur();__kb(844);});await sleep(300);
 // 2) the phone doesn't report it (iPhone home-screen app bug): sheet moves to the top half, link box visible there
-await p.evaluate(()=>{$('#sheet').scrollTop=0;$('#f-gurl').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));$('#f-gurl').focus();});await sleep(50);
+await p.evaluate(()=>{$('#sheet').scrollTop=0;$('#f-gurl').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));$('#f-gurl').focus();$('#f-gurl').click();});await sleep(50);
 r=await R();
 ok('keyboard not reported: sheet moves to the top half right away, link box visible',r.typing&&!r.kb&&r.sTop<70&&r.sBot<=844*0.44+70&&r.gTop>=r.sTop&&r.gBot<=r.sBot,r);
 await p.evaluate(()=>document.activeElement.blur());await sleep(400);

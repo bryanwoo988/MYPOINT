@@ -18,10 +18,17 @@ ok('long-press: Add place form is open',await p.evaluate(()=>!!$('#f-name')),s);
 ok('… the name box got focus by itself',s.focus==='f-name',s);
 ok('… but the form stays at the bottom (no keyboard came), not squeezed into the top half',!s.typing&&s.bot>=842&&s.top>844*0.3,s);
 // you tap the name box: the keyboard comes, the form goes to the top
-await p.tap('#f-name');await sleep(300);s=await S();
+const clicks=()=>p.evaluate(()=>{const c=window.CK||[];window.CK=[];return c;});
+await p.evaluate(()=>{window.CK=[];document.addEventListener('click',e=>CK.push(e.target.id||e.target.className||e.target.tagName),true);});
+await p.tap('#f-name');await sleep(600);s=await S();
 ok('tap the name box: form moves to the top for typing',s.typing&&s.top<80,s);
+let ck=await clicks();ok('… and the tap itself lands on the box, not on the map under it after the move',ck.length&&ck.every(x=>x==='f-name')&&s.focus==='f-name',ck);
 await p.evaluate(()=>{$('#f-name').blur();document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});await sleep(400);s=await S();
 ok('done typing: back at the bottom',!s.typing&&s.bot>=842,s);
+// a box that wasn't focused yet (the note): tap it, the tap lands on it, then the form moves up
+await p.tap('#f-note');await sleep(600);s=await S();ck=await clicks();
+ok('tap the note box: tap lands on it, form moves to the top',s.typing&&s.top<80&&s.focus==='f-note'&&ck.every(x=>x==='f-note'),[s,ck]);
+await p.evaluate(()=>{$('#f-note').blur();});await sleep(400);
 // the phone reports the keyboard for a box focused by the app (Android): goes to the top too
 await p.evaluate(()=>{closeSheet();editForm({lat:3.1,lng:101.6,name:''});});await sleep(900);
 await p.evaluate(()=>{document.documentElement.classList.add('kb');window.typingNow();});await sleep(200);s=await S();

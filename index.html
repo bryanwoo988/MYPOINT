@@ -1282,7 +1282,7 @@ let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
 const APP_VERSION = '70';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T01:05Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T01:17Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3100,8 +3100,7 @@ function keepInView() {
   // A box focused by the app itself (e.g. the name when a form opens) gets no keyboard on iPhone, and moving the
   // form up then would just squeeze it into the top half with nothing below.
   let tap = {el: null, t: 0};
-  // tapping a box the app had already focused (no keyboard yet) brings the keyboard up, with no new focus event
-  const note = e => { tap = {el: e.target, t: Date.now()}; setTimeout(() => { if (tapped(document.activeElement)) window.typingNow?.(); }); };
+  const note = e => { tap = {el: e.target, t: Date.now()}; };
   document.addEventListener('touchstart', note, {capture: true, passive: true});
   document.addEventListener('pointerdown', note, {capture: true, passive: true});
   const tapped = el => tap.el && Date.now() - tap.t < 1500 && (tap.el === el || !!tap.el.closest?.('label, .inwrap, .urlrow')?.contains(el));
@@ -3109,7 +3108,13 @@ function keepInView() {
     if (!typingBox() || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
     root.classList.add('typing'); keepInView();
   };
-  $('#sheet').addEventListener('focusin', () => { if (typingBox() && (tapped(document.activeElement) || root.classList.contains('kb'))) typingNow(); });
+  // Move only once the tap is over (its click): moving the panel under a finger that's still down sends the
+  // click to whatever is there after the move (the map). Also covers tapping a box the app had already focused
+  // (the keyboard comes up then, with no new focus event).
+  let later = 0;
+  const soon = () => { clearTimeout(later); later = setTimeout(() => { if (tapped(document.activeElement)) typingNow(); }, 450); };
+  document.addEventListener('click', () => { if (tapped(document.activeElement)) { clearTimeout(later); setTimeout(typingNow); } }, true);
+  $('#sheet').addEventListener('focusin', () => { if (!typingBox()) return; if (root.classList.contains('kb')) typingNow(); else if (tapped(document.activeElement)) soon(); });
   $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
 })();
 // Search boxes (search, list filter), like other apps: swiping the results or pressing the keyboard's search key
