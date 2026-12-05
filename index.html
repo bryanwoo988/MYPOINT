@@ -424,6 +424,11 @@ html.dark .wbtn.g{background:#131314;border-color:#8e918f;color:#e3e3e3}
 .wbtn.pri{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
 .wbtn.pri:disabled{opacity:.45;box-shadow:none}
 .wbtn[aria-busy=true]{opacity:.6;pointer-events:none}
+/* signing in with Google: the card shows a spinner, then "loading your maps", then the app fades in */
+.wload{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding-bottom:30px}
+.wspin{width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--accent) 18%,transparent);border-top-color:var(--accent);animation:mspin .8s linear infinite;margin-bottom:14px}
+.wload b{font-size:18px;font-weight:700}.wload span{font-size:14px;color:var(--ink-3)}
+#welcome.leave{opacity:0;transition:opacity .35s ease}
 .wsub{text-align:center;font-size:13px;color:var(--ink-3);margin:8px 0 0}
 .wor{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:13px;margin:16px 0}
 .wor:before,.wor:after{content:"";flex:1;height:1px;background:var(--line)}
@@ -537,7 +542,7 @@ const L10N = {
     cloudOff:'雲端同步尚未設定（見 README），目前為本機模式。', joined:'已加入共享地圖！', joinNeedsSignIn:'朋友邀請你一起編輯地圖，請先使用 Google 登入。',
     joinFail:'無法加入：連結無效或已失效', addedBy:n=>`由 ${n} 新增`, wTitle:'歡迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登入', wGoogleSub:'換手機也能看到你的地圖', wOr:'或', wGuest:'以訪客身分繼續',
     wFoot:'我們只用你的名字和頭像<br>來顯示「由誰新增」', wBack:'返回', wName:'你想怎麼稱呼？', wNameLead:'朋友會看到這個名字。', wNamePh:'你的名字', wPrev:n=>`地點上會顯示：「由 <b>${n}</b> 新增」`, wStart:'開始使用',
-    wGuestFoot:'訪客帳號只能在這台手機使用，換手機或刪掉 App 就找不回來。<br>之後可以在設定裡綁定 Google，資料都會保留。', wInvBy:n=>`${n} 邀請你加入`, wInvAnon:'你被邀請加入一張共享地圖', wInvCode:c=>`邀請碼 ${c}`, wGoogleSub2:'換手機也能看到這張地圖', wGuest2:'以訪客身分加入', wInvFoot:'加入後就能一起新增、編輯地點', wWait:'正在準備，請稍等一下…', wNet:'暫時連不上網路，請檢查網路後再試一次',
+    wGuestFoot:'訪客帳號只能在這台手機使用，換手機或刪掉 App 就找不回來。<br>之後可以在設定裡綁定 Google，資料都會保留。', wInvBy:n=>`${n} 邀請你加入`, wInvAnon:'你被邀請加入一張共享地圖', wInvCode:c=>`邀請碼 ${c}`, wGoogleSub2:'換手機也能看到這張地圖', wGuest2:'以訪客身分加入', wInvFoot:'加入後就能一起新增、編輯地點', wWait:'正在準備，請稍等一下…', wSigning:'正在用 Google 登入…', wSignHint:'在跳出的視窗選擇你的 Google 帳號', wLoadMaps:'登入成功，正在載入你的地圖…', wNet:'暫時連不上網路，請檢查網路後再試一次',
     myName:'我的名字', myNameDesc:'朋友在地點上看到的名字', nameSaved:'名字已更新', nameAsk:'朋友要看到哪個名字？', nameAskDesc:'之前新增的地點也會一起更新。', nameCur:'目前的名字', nameGoogle:'Google 帳號的名字',
     nagTitle:'綁定 Google，資料更安全', nagBody:n=>`你已經新增了 ${n} 個地點。訪客帳號只能在這台手機使用，換手機或刪掉 App 就找不回來。綁定 Google 後，換手機也能用 Google 登入找回全部地點。`, nagLater:'以後再說',
     share:'分享快照與備份', shareDesc:'快照連結會把這張地圖複製一份給朋友（不會同步）。要一起即時編輯，請用「共享地圖」。',
@@ -596,7 +601,7 @@ const L10N = {
     cloudOff:'云端同步尚未设置（见 README），目前为本机模式。', joined:'已加入共享地图！', joinNeedsSignIn:'朋友邀请你一起编辑地图，请先使用 Google 登录。',
     joinFail:'无法加入：链接无效或已失效', addedBy:n=>`由 ${n} 添加`, wTitle:'欢迎 👋', wLead:'收藏想去的店，和朋友一起分享。', wGoogle:'用 Google 登录', wGoogleSub:'换手机也能看到你的地图', wOr:'或', wGuest:'以访客身份继续',
     wFoot:'我们只用你的名字和头像<br>来显示「由谁添加」', wBack:'返回', wName:'你想怎么称呼？', wNameLead:'朋友会看到这个名字。', wNamePh:'你的名字', wPrev:n=>`地点上会显示：「由 <b>${n}</b> 添加」`, wStart:'开始使用',
-    wGuestFoot:'访客账号只能在这台手机使用，换手机或删掉 App 就找不回来。<br>之后可以在设置里绑定 Google，数据都会保留。', wInvBy:n=>`${n} 邀请你加入`, wInvAnon:'你被邀请加入一张共享地图', wInvCode:c=>`邀请码 ${c}`, wGoogleSub2:'换手机也能看到这张地图', wGuest2:'以访客身份加入', wInvFoot:'加入后就能一起添加、编辑地点', wWait:'正在准备，请稍等一下…', wNet:'暂时连不上网络，请检查网络后再试一次',
+    wGuestFoot:'访客账号只能在这台手机使用，换手机或删掉 App 就找不回来。<br>之后可以在设置里绑定 Google，数据都会保留。', wInvBy:n=>`${n} 邀请你加入`, wInvAnon:'你被邀请加入一张共享地图', wInvCode:c=>`邀请码 ${c}`, wGoogleSub2:'换手机也能看到这张地图', wGuest2:'以访客身份加入', wInvFoot:'加入后就能一起添加、编辑地点', wWait:'正在准备，请稍等一下…', wSigning:'正在用 Google 登录…', wSignHint:'在弹出的窗口选择你的 Google 账号', wLoadMaps:'登录成功，正在加载你的地图…', wNet:'暂时连不上网络，请检查网络后再试一次',
     myName:'我的名字', myNameDesc:'朋友在地点上看到的名字', nameSaved:'名字已更新', nameAsk:'朋友要看到哪个名字？', nameAskDesc:'之前添加的地点也会一起更新。', nameCur:'现在的名字', nameGoogle:'Google 账号的名字',
     nagTitle:'绑定 Google，数据更安全', nagBody:n=>`你已经添加了 ${n} 个地点。访客账号只能在这台手机使用，换手机或删掉 App 就找不回来。绑定 Google 后，换手机也能用 Google 登录找回全部地点。`, nagLater:'以后再说',
     share:'分享快照与备份', shareDesc:'快照链接会把这张地图复制一份给朋友（不会同步）。要一起实时编辑，请用「共享地图」。',
@@ -655,7 +660,7 @@ const L10N = {
     cloudOff:'Cloud sync isn’t set up (see README) — running in local mode.', joined:'You joined the shared map!', joinNeedsSignIn:'A friend invited you to edit a map. Sign in with Google first.',
     joinFail:'Couldn’t join: the link is invalid or expired', addedBy:n=>`Added by ${n}`, wTitle:'Welcome 👋', wLead:'Save places you want to try, and share them with friends.', wGoogle:'Continue with Google', wGoogleSub:'See your maps on any phone', wOr:'or', wGuest:'Continue as guest',
     wFoot:'We only use your name and photo to show<br>who added each place.', wBack:'Back', wName:'What should we call you?', wNameLead:'Friends will see this name.', wNamePh:'Your name', wPrev:n=>`Places will show: “Added by <b>${n}</b>”`, wStart:'Get started',
-    wGuestFoot:'A guest account only works on this phone — it can’t be recovered on a new phone.<br>Link Google later in Settings to keep everything.', wInvBy:n=>`${n} invited you to`, wInvAnon:'You’ve been invited to a shared map', wInvCode:c=>`Invite code ${c}`, wGoogleSub2:'See this map on any phone', wGuest2:'Join as guest', wInvFoot:'Once you join, you can add and edit places together', wWait:'Getting ready, one moment…', wNet:'Can’t connect right now. Check your internet and try again.',
+    wGuestFoot:'A guest account only works on this phone — it can’t be recovered on a new phone.<br>Link Google later in Settings to keep everything.', wInvBy:n=>`${n} invited you to`, wInvAnon:'You’ve been invited to a shared map', wInvCode:c=>`Invite code ${c}`, wGoogleSub2:'See this map on any phone', wGuest2:'Join as guest', wInvFoot:'Once you join, you can add and edit places together', wSigning:'Signing in with Google…', wSignHint:'Pick your Google account in the window that opened', wLoadMaps:'Signed in — loading your maps…', wWait:'Getting ready, one moment…', wNet:'Can’t connect right now. Check your internet and try again.',
     myName:'My name', myNameDesc:'The name friends see on places', nameSaved:'Name updated', nameAsk:'Which name should friends see?', nameAskDesc:'Places you added before will update too.', nameCur:'Current name', nameGoogle:'Your Google name',
     nagTitle:'Link Google to keep your places safe', nagBody:n=>`You’ve added ${n} places. A guest account only works on this phone and can’t be recovered if you switch phones or delete the app. Link Google to sign in anywhere and keep them all.`, nagLater:'Maybe later',
     share:'Snapshot & backup', shareDesc:'A snapshot link gives friends a copy of this map (no sync). To edit together in real time, use a shared map.',
@@ -905,7 +910,7 @@ async function initCloud() {
     CL.user = u; CL.authKnown = true;
     try { u ? localStorage.setItem(UKEY, u.uid) : localStorage.removeItem(UKEY); } catch (e) {}
     u ? startSync() : stopSync(); render(); syncStatus();
-    if (u) { try { localStorage.setItem('mapnote.welcome', 'done'); } catch (e) {} hideWelcome(); }
+    if (u) { try { localStorage.setItem('mapnote.welcome', 'done'); } catch (e) {} W.busy === 'google' ? leaveWelcome() : hideWelcome(); }
     else if (welcomeWanted() || pendingJoin()) showWelcome();
   });
   cloudReady(); render();
@@ -1011,13 +1016,17 @@ function stopSync() {
   Object.values(CL.unsubs).forEach(f => f()); CL.unsubs = {};
   for (const [id, m] of Object.entries(DB.maps)) if (m.meta.cloud) delete DB.maps[id];
 }
+// One sign-in at a time: a second tap while Google's window is opening would cancel the first, and the page-redirect
+// way that used to follow doesn't work in an iPhone home-screen app ("missing initial state").
 async function signIn() {
+  if (signIn.busy) return; signIn.busy = true;
   const prov = new firebase.auth.GoogleAuthProvider();
-  try { await CL.auth.signInWithPopup(prov); closeSheet(); }
+  try { await CL.auth.signInWithPopup(prov); closeSheet(); return true; }
   catch (e) {
-    if (/popup|operation-not-supported|cancelled-popup/.test(e.code || '')) CL.auth.signInWithRedirect(prov);
-    else if (e.code !== 'auth/popup-closed-by-user') toast(e.message);
-  }
+    if (/popup-blocked|operation-not-supported/.test(e.code || '')) CL.auth.signInWithRedirect(prov);
+    else if (!/popup-closed-by-user|cancelled-popup-request/.test(e.code || '')) toast(e.code === 'auth/network-request-failed' ? t('wNet') : e.message);
+    return false;
+  } finally { signIn.busy = false; }
 }
 function signOut() {
   if (!confirm(t(CL.user?.isAnonymous ? 'guestSignOutWarn' : 'signOutAsk'))) return;
@@ -1112,7 +1121,7 @@ function showWelcome(step = 'start') {
   const first = !W.shown; W.step = step; W.menu = false; W.shown = true;
   closeSheet(); renderWelcome(!first); $('#welcome').hidden = false;
 }
-function hideWelcome() { if (!W.shown) return; W.shown = false; $('#welcome').hidden = true; $('#welcome').innerHTML = ''; document.documentElement.classList.remove('typing'); }
+function hideWelcome() { if (!W.shown) return; W.shown = false; W.busy = null; $('#welcome').hidden = true; $('#welcome').innerHTML = ''; document.documentElement.classList.remove('typing'); }
 function renderWelcome(still = true) {
   const j = pendingJoin(), inv = j ? joinInfo() : null, code = j && !j.includes('.') ? j.toUpperCase() : '';
   const wl = WLANGS.find(x => x[0] === lang) || WLANGS[0];
@@ -1120,7 +1129,8 @@ function renderWelcome(still = true) {
   // the card must not wait below the screen again (it would never come up): it stays where it's heading.
   const sp = $('#splash'), waiting = sp && !sp.classList.contains('out'), gliding = !!sp?.classList.contains('glide');
   const gBtn = (sub) => `<button class="wbtn g" onclick="welcomeGoogle(this)">${GLOGO}${t('wGoogle')}</button><p class="wsub">${t(sub)}</p>`;
-  const card = W.step === 'guest'
+  const card = W.busy ? `<div class="wload"><div class="wspin"></div><b>${t(W.busy === 'maps' ? 'wLoadMaps' : 'wSigning')}</b>${W.busy === 'maps' ? '' : `<span>${t('wSignHint')}</span>`}</div>`
+    : W.step === 'guest'
     ? `<button class="wback" onclick="showWelcome()">‹ ${t('wBack')}</button><h2>${t('wName')}</h2><p class="wlead" style="margin-bottom:16px">${t('wNameLead')}</p>
        <input id="w-name" maxlength="30" autocomplete="name" enterkeyhint="go" placeholder="${esc(t('wNamePh'))}" value="${esc(nick())}">
        <p class="wprev" id="w-prev"></p><button class="wbtn pri" id="w-go" onclick="welcomeGuest(this)">${t('wStart')}</button><p class="wfoot">${t('wGuestFoot')}</p>`
@@ -1151,7 +1161,22 @@ async function welcomeReady(btn) {
   if (!CL.on) { toast(t('wNet')); return false; }
   return true;
 }
-async function welcomeGoogle(btn) { if (await welcomeReady(btn)) signIn(); }
+async function welcomeGoogle(btn) {
+  if (W.busy || !(await welcomeReady(btn))) return;
+  W.busy = 'google'; renderWelcome();
+  const ok = await signIn();
+  if (!ok && W.busy === 'google' && !CL.user) { W.busy = null; if (W.shown) renderWelcome(); }   // closed or failed: the buttons again
+}
+// Signed in from the welcome page: "loading your maps" until they're in (or a few seconds), then fade into the app
+async function leaveWelcome() {
+  if (!W.shown) return;
+  W.busy = 'maps'; renderWelcome();
+  const t0 = Date.now();
+  while (W.shown && !CL.gotMaps && Date.now() - t0 < 6000) await sleep(100);
+  if (!W.shown) return;
+  $('#welcome').classList.add('leave'); await sleep(350);
+  $('#welcome').classList.remove('leave'); W.busy = null; hideWelcome();
+}
 async function welcomeGuest(btn) {
   const name = ($('#w-name')?.value || '').trim().slice(0, 30); if (!name) return $('#w-name')?.focus();
   try { localStorage.setItem('mapnote.nick', name); } catch (e) {}
@@ -1295,9 +1320,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '73';
+const APP_VERSION = '74';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T02:31Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T02:54Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
