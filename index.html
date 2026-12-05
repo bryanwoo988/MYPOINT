@@ -226,6 +226,12 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .addr{font-size:13px;color:var(--ink-3);margin-top:3px}
 .pclose{position:absolute;right:16px;top:18px}
 .pshare{position:absolute;right:60px;top:18px;color:var(--accent)}
+.pcopy{position:absolute;right:104px;top:18px;color:var(--accent)}.pcopy.solo{right:60px}
+.cmenu{position:fixed;z-index:1300;width:244px;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:6px;animation:cmIn .14s ease-out}
+.cmenu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:11px 12px;border-radius:12px}
+.cmenu button+button{border-top:1px solid var(--line);border-radius:0}.cmenu button:active{background:var(--surface-2)}
+.cmenu b{display:block;font-size:15px;font-weight:600}.cmenu small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+@keyframes cmIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .ph.two{padding-right:84px}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:13px;background:color-mix(in srgb,var(--c) 15%,var(--surface));font-size:13px;font-weight:700}
@@ -559,7 +565,7 @@ const L10N = {
     styleGsat:'Google 衛星', styleGclean:'Google 清爽', gCleanOff:'Google 清爽地圖暫時無法使用（可能今天的用量已滿），已換成街道地圖', gTilesOff:'Google 衛星圖暫時無法使用（可能今天的用量已滿），已換成一般衛星圖', secGoogle:'Google 地點', addToMap:'加入地圖', savedIn:m=>`已收藏在「${m}」`, openSaved:'打開', openNow:'營業中', closedNow:'休息中', permClosed:'已永久停業', tempClosed:'暫停營業', reviews:n=>`${n} 則評論`, hoursLbl:'營業時間', callLbl:'電話', webLbl:'網站', gFix:'用 Google 找準確位置', gFixed:'已換成 Google 上的位置', gNoMatch:'Google 上找不到這個地點', recheckG:'用 Google 重新查位置', gLoading:'正在讀取 Google 資料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜尋的用量已滿，暫時改用免費搜尋，結果可能比較少。${w} 恢復。`, gqCard:w=>`今天 Google 評分的用量已滿，${w} 恢復。現在可以按上面的「評價·營業」到 Google Maps 看。`, gqTiles:w=>`Google 衛星圖今天的用量已滿，已換成一般衛星圖，${w} 恢復。`, gqImport:(n,w)=>`Google 今天的用量已滿，有 ${n} 個地點改用店名查，請確認位置。${w} 恢復後，可以在清單按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已滿，${w} 恢復後再試一次。`, gNet:'暫時無法使用 Google（可能是網路問題），已改用免費服務。', gNetImport:n=>`暫時無法使用 Google（可能是網路問題），有 ${n} 個地點改用店名查，請確認位置。`,
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
-    nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
+    nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', sharePlace:'分享', copyBtn:'複製', copyName:'複製名稱', copyAddr:'複製地址', copyBoth:'複製名稱＋地址', copiedName:'已複製名稱', copiedAddr:'已複製地址', copiedBoth:'已複製名稱和地址', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
     selBtn:'選擇', selCancel:'取消', selHint:'點選要分享的地點', selHintList:'點選地點，或按右邊「全選」', selAll:'全選', selNone:'取消全選', selCount:n=>`已選 ${n} 間`, setCheck:'設為待確認', checkOkDone:n=>`${n} 間已確認位置`, setCheckDone:n=>`${n} 間已設為待確認`, pickShareHead:'想去哪一間？👇', nearHint2:'按右上角「選擇」，勾幾間分享給朋友。',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeHint:'「跟隨系統」時：手機是淺色就用你選的淺色主題，深色就用深色主題。', themeLight:'淺色主題', themeDarkSet:'深色主題', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
@@ -618,7 +624,7 @@ const L10N = {
     styleGsat:'Google 卫星', styleGclean:'Google 清爽', gCleanOff:'Google 清爽地图暂时无法使用（可能今天的用量已满），已换成街道地图', gTilesOff:'Google 卫星图暂时无法使用（可能今天的用量已满），已换成一般卫星图', secGoogle:'Google 地点', addToMap:'加入地图', savedIn:m=>`已收藏在「${m}」`, openSaved:'打开', openNow:'营业中', closedNow:'休息中', permClosed:'已永久停业', tempClosed:'暂停营业', reviews:n=>`${n} 条评论`, hoursLbl:'营业时间', callLbl:'电话', webLbl:'网站', gFix:'用 Google 找准确位置', gFixed:'已换成 Google 上的位置', gNoMatch:'Google 上找不到这个地点', recheckG:'用 Google 重新查位置', gLoading:'正在读取 Google 资料…',
     gWhenToday:'今天', gWhenTomorrow:'明天', gqSearch:w=>`今天 Google 搜索的用量已满，暂时改用免费搜索，结果可能比较少。${w} 恢复。`, gqCard:w=>`今天 Google 评分的用量已满，${w} 恢复。现在可以按上面的「评价·营业」到 Google Maps 看。`, gqTiles:w=>`Google 卫星图今天的用量已满，已换成一般卫星图，${w} 恢复。`, gqImport:(n,w)=>`Google 今天的用量已满，有 ${n} 个地点改用店名查，请确认位置。${w} 恢复后，可以在列表按「用 Google 重新查位置」。`, gqFix:w=>`今天 Google 的用量已满，${w} 恢复后再试一次。`, gNet:'暂时无法使用 Google（可能是网络问题），已改用免费服务。', gNetImport:n=>`暂时无法使用 Google（可能是网络问题），有 ${n} 个地点改用店名查，请确认位置。`,
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
-    nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', sharePlace:'分享', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
+    nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', sharePlace:'分享', copyBtn:'复制', copyName:'复制名称', copyAddr:'复制地址', copyBoth:'复制名称＋地址', copiedName:'已复制名称', copiedAddr:'已复制地址', copiedBoth:'已复制名称和地址', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
     selBtn:'选择', selCancel:'取消', selHint:'点选要分享的地点', selHintList:'点选地点，或按右边「全选」', selAll:'全选', selNone:'取消全选', selCount:n=>`已选 ${n} 间`, setCheck:'设为待确认', checkOkDone:n=>`${n} 间已确认位置`, setCheckDone:n=>`${n} 间已设为待确认`, pickShareHead:'想去哪一间？👇', nearHint2:'按右上角「选择」，勾几间分享给朋友。',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeHint:'「跟随系统」时：手机是浅色就用你选的浅色主题，深色就用深色主题。', themeLight:'浅色主题', themeDarkSet:'深色主题', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
@@ -677,7 +683,7 @@ const L10N = {
     styleGsat:'Google satellite', styleGclean:'Google Clean', gCleanOff:'Google Clean isn’t available right now (daily limit reached?), showing the streets map', gTilesOff:'Google satellite isn’t available right now (daily limit reached?), showing the regular satellite map', secGoogle:'Google places', addToMap:'Add to map', savedIn:m=>`Saved in “${m}”`, openSaved:'Open', openNow:'Open now', closedNow:'Closed now', permClosed:'Permanently closed', tempClosed:'Temporarily closed', reviews:n=>`${n} reviews`, hoursLbl:'Hours', callLbl:'Call', webLbl:'Website', gFix:'Find it on Google', gFixed:'Moved to its Google location', gNoMatch:'Couldn’t find it on Google', recheckG:'Look up again with Google', gLoading:'Loading Google info…',
     gWhenToday:'today', gWhenTomorrow:'tomorrow', gqSearch:w=>`Today’s Google search limit is used up, so the free search is used for now (fewer results). Back ${w}.`, gqCard:w=>`Today’s Google ratings limit is used up. Back ${w}. You can still tap “Reviews” above to see it in Google Maps.`, gqTiles:w=>`Today’s Google satellite limit is used up, showing the regular satellite map. Back ${w}.`, gqImport:(n,w)=>`Today’s Google limit is used up, so ${n} places were looked up by name — please check them. Once Google is back (${w}), tap “Look up again with Google” in the list.`, gqFix:w=>`Today’s Google limit is used up. Try again ${w}.`, gNet:'Google can’t be reached right now (network?), using the free services instead.', gNetImport:n=>`Google couldn’t be reached, so ${n} places were looked up by name — please check them.`,
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
-    nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', backSearch:'Back to search', sharePlace:'Share', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
+    nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', backSearch:'Back to search', sharePlace:'Share', copyBtn:'Copy', copyName:'Copy name', copyAddr:'Copy address', copyBoth:'Copy name + address', copiedName:'Name copied', copiedAddr:'Address copied', copiedBoth:'Name and address copied', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
     selBtn:'Select', selCancel:'Cancel', selHint:'Tap the places to share', selHintList:'Tap places, or “Select all” on the right', selAll:'Select all', selNone:'Deselect all', selCount:n=>`${n} selected`, setCheck:'Mark “Check”', checkOkDone:n=>`${n} places confirmed`, setCheckDone:n=>`${n} places marked “Check”`, pickShareHead:'Which one? 👇', nearHint2:'Tap “Select” to tick a few and share them.',
     language:'Language', theme:'Appearance', themeAuto:'System', themeHint:'In System mode the app follows your phone: your light theme when the phone is light, your dark theme when it is dark.', themeLight:'Light theme', themeDarkSet:'Dark theme', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
@@ -710,6 +716,7 @@ const ICONS = {
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   ul:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>',
@@ -1285,9 +1292,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '71';
+const APP_VERSION = '72';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T01:36Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T02:12Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1657,6 +1664,7 @@ function focusOn(ll, zoom = map.getZoom()) {
   map.setView(map.unproject(pt, zoom), zoom);
 }
 function closeSheet() {
+  closeCopyMenu();
   openView = null; selEnd(); PBACK = null;
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (draft) { draft.remove(); draft = null; }
@@ -1684,6 +1692,7 @@ function showPlace(id, pan = true) {
   sheet('', `<div style="--c:${c.color}">
     ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>`
       : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : ''}
+    <button class="x pcopy" onclick="copyMenu(this,'${p.id}')" aria-label="${t('copyBtn')}">${ic('copy')}</button>
     <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
     <div class="ph${NEAR?.back || PBACK ? '' : ' two'}"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
@@ -1993,6 +2002,7 @@ function showGPreview(d) {
   pvMk = L.marker([d.lat, d.lng], {icon: pinIcon({color: '#ea4335', emoji: '📍'}), zIndexOffset: 900}).addTo(map);
   showGPreview.d = d;
   sheet('', `<div style="--c:#ea4335">
+    <button class="x pcopy solo" onclick="copyMenu(this)" aria-label="${t('copyBtn')}">${ic('copy')}</button>
     <div class="ph"><div class="ph-ic">📍</div><div style="min-width:0"><h2>${esc(d.name)}</h2>${d.addr ? `<div class="addr">${esc(d.addr)}</div>` : ''}</div></div>
     ${gHtml(d)}
     ${(() => { const n = nearbyPlaces(d).filter(x => !(d.gid && x.p.gid === d.gid)).length;
@@ -2068,6 +2078,33 @@ function placeText(p, addr = false) {
 async function shareOut(text) {
   if (navigator.share) { try { await navigator.share({text}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
   try { await navigator.clipboard.writeText(text); toast(t('nearCopied')); return true; } catch (e) { prompt(t('copyPrompt'), text); return false; }
+}
+// Copy a place's name and/or address (to paste in WhatsApp, Grab, a booking form…). No address: copies the name.
+function copyMenu(btn, id) {
+  closeCopyMenu();
+  const p = id ? live(M()).find(x => x.id === id) : showGPreview.d; if (!p) return;
+  const name = p.name || '', addr = p.addr || '';
+  if (!addr) return copyOut(name, t('copiedName'));
+  const opts = [[t('copyName'), name, name, 'copiedName'], [t('copyAddr'), addr, addr, 'copiedAddr'], [t('copyBoth'), name + ' · ' + addr, name + '\n' + addr, 'copiedBoth']];
+  const m = document.createElement('div'); m.className = 'cmenu'; m.id = 'cmenu';
+  m.innerHTML = opts.map(([l, show], i) => `<button data-i="${i}"><b>${esc(l)}</b><small>${esc(show)}</small></button>`).join('');
+  m.onclick = e => { const b = e.target.closest('button'); if (!b) return; const o = opts[+b.dataset.i]; closeCopyMenu(); copyOut(o[2], t(o[3])); };
+  document.body.append(m);
+  const r = btn.getBoundingClientRect();
+  m.style.top = Math.round(r.bottom + 8) + 'px';   // under the button, lined up with the panel's right edge
+  m.style.right = Math.max(12, Math.round(innerWidth - $('#sheet').getBoundingClientRect().right + 16)) + 'px';
+  // tapping anywhere else (or the panel scrolling) closes it
+  setTimeout(() => { copyMenu.away = e => { if (!m.contains(e.target)) closeCopyMenu(); }; document.addEventListener('pointerdown', copyMenu.away, true); });
+  $('#sheet').addEventListener('scroll', closeCopyMenu, {once: true});
+}
+function closeCopyMenu() { $('#cmenu')?.remove(); if (copyMenu.away) document.removeEventListener('pointerdown', copyMenu.away, true); copyMenu.away = null; }
+async function copyOut(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) {   // older phones: the hidden-box way, else show it to copy by hand
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+    ok ? toast(msg) : prompt(t('copyPrompt'), text);
+  }
 }
 async function sharePlace(id) {
   const p = live(M()).find(x => x.id === id); if (!p) return;
