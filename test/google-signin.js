@@ -32,8 +32,10 @@ ok('Google window closed: the buttons are back',c.google&&!c.spin,c);
 // 2) a cancelled request (double start) never turns into a page redirect
 await p.tap('#welcome .wbtn.g');await sleep(200);await p.evaluate(()=>POP.fail('auth/cancelled-popup-request'));await sleep(300);c=await card(p);
 ok('cancelled request: no page redirect, buttons back',await p.evaluate(()=>POP.redirects)===0&&c.google,[await p.evaluate(()=>POP.redirects),c]);
-// 3) signed in: loading your maps, then into the app
-await p.tap('#welcome .wbtn.g');await sleep(200);
+// 3) back from Google's window: "finishing sign-in" (no more "pick your account"), then loading your maps, then the app
+await p.tap('#welcome .wbtn.g');await sleep(900);
+await p.evaluate(()=>dispatchEvent(new Event('focus')));await sleep(500);c=await card(p);
+ok('back from Google\'s window: "finishing sign-in", hint gone',c.spin&&c.text.includes('正在完成登入')&&!c.text.includes('選擇你的 Google'),c);
 await p.evaluate(u=>POP.finish(u),'gina'+RUN);
 await p.waitForFunction(()=>W.busy==='maps'||!W.shown,null,{timeout:5000});c=await card(p);
 ok('signed in: "loading your maps" while they load',!c.shown||(c.spin&&c.text.includes('正在載入你的地圖')),c);
@@ -42,4 +44,12 @@ await p.waitForFunction(()=>!W.shown,null,{timeout:9000}).catch(()=>{});c=await 
 ok('… then the app (welcome page gone, map there)',!c.shown&&!c.welcome&&await p.evaluate(()=>!!CL.user&&!CL.user.isAnonymous),c);
 ok('map loaded with a cloud map',await p.evaluate(()=>Object.values(DB.maps).some(m=>m.meta.cloud)));
 ok('no page errors',!p.errs.length,p.errs);
+// launch screen: no text in the page itself (so nothing shows in the wrong language before it's set), then the app's language
+const html=await (await fetch('http://localhost:8765/')).text();
+ok('launch screen has no built-in title text',/id="sp-t"><\/div>/.test(html)&&/id="sp-b"><\/div>/.test(html));
+const sp=await b.newPage({locale:'zh-TW'});await sp.addInitScript(()=>{try{localStorage.setItem('mapnote.lang','zh-TW');localStorage.setItem('mapnote.v2','{}');}catch(e){}});
+await sp.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null'}));
+await sp.goto('http://localhost:8765/',{waitUntil:'domcontentloaded'});
+const st=await sp.evaluate(()=>[$('#sp-t')?.textContent,$('#sp-b')?.textContent,$('#sp-s')?.textContent]);
+ok('launch screen in the app\'s language (繁體)',st[0]==='地圖筆記'&&st[1]==='收藏 · 分享 · 出發'&&st[2]==='Map Notes',st);
 await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);})();
