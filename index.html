@@ -186,7 +186,9 @@ html.kb #sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 16px);padding-botto
 html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
 /* phones: while typing, the sheet moves to the top part of the screen at once (one move, no waiting for the keyboard) */
 @media (max-width:759px){html.typing #sheet{top:calc(var(--vvt,0px) + env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:12px;transition:none}
-  html.typing.kb #sheet{max-height:calc(var(--vvh) - env(safe-area-inset-top) - 16px)}}
+  html.typing.kb #sheet{max-height:calc(var(--vvh) - env(safe-area-inset-top) - 16px)}
+  html.typing #sheet.drop{animation:sheetDrop .22s cubic-bezier(.2,.9,.25,1)}}
+@keyframes sheetDrop{from{opacity:0;transform:translateY(-14px)}}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
@@ -1278,9 +1280,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '67';
+const APP_VERSION = '68';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-04T23:55Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T00:15Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1885,7 +1887,16 @@ function showAdd(q0 = '') {
   search.sess = gSess();
   let tm; $('#q').oninput = e => { const q = e.target.value.trim(); searchMine(q); clearTimeout(tm); tm = setTimeout(() => search(q), 350); };
   if (q0) { $('#q').value = q0; searchMine(q0.trim()); search(q0.trim()); }   // back from a place: same results
-  else setTimeout(() => $('#q')?.focus(), 350);
+  else {
+    // phones: open straight at the top (where it goes while typing) instead of rising from the bottom and then jumping up
+    const sh = $('#sheet');
+    if (innerWidth < 760 && matchMedia('(pointer: coarse)').matches) {
+      document.documentElement.classList.add('typing'); sh.classList.remove('drop'); void sh.offsetWidth; sh.classList.add('drop');
+      sh.addEventListener('animationend', () => sh.classList.remove('drop'), {once: true});
+    }
+    $('#q').focus();   // right away, still inside the tap, so the phone shows the keyboard at once
+    setTimeout(() => { if ($('#q') && document.activeElement !== $('#q')) $('#q').focus(); }, 350);
+  }
 }
 // Saved places matching the text (name, note, address, tag names): this map first, then the others.
 function searchMine(q) {
