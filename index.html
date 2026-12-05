@@ -771,7 +771,8 @@ function loadCloudCache(uid) {
   if (!c || !uid || c.uid !== uid) return false;
   for (const [k, m] of Object.entries(c.maps || {})) if (!DB.maps[k] && m?.meta) DB.maps[k] = {meta: {...m.meta, id: k, emoji: safeEmoji(m.meta.emoji) || '🗺️', cloud: true, cached: true},
     tags: (m.tags || []).map(normTag), places: (m.places || []).map(p => normP(p))};
-  if (c.cur && DB.maps[c.cur]) DB.cur = c.cur;
+  // the map you last had open is saved straight away on every switch (persist); the cloud copy is saved later
+  if (!DB.maps[DB.cur] && c.cur && DB.maps[c.cur]) DB.cur = c.cur;
   return true;
 }
 function saveCloudCache() {
@@ -822,7 +823,8 @@ function loadLocal() {
     return d;
   }
   let old = null; try { old = JSON.parse(localStorage.getItem('mapnote.v1')); } catch (e) {}   // migrate v1
-  d = {maps: {}, cur: 'local', home: old?.home || null};
+  // no maps on this phone (all of them are in the cloud): still remember which map was open
+  d = {maps: {}, cur: (d && typeof d.cur === 'string' && d.cur) || 'local', home: d?.home || old?.home || null};
   d.maps.local = {meta: {id: 'local', name: '', emoji: '🗺️', cloud: false},
     tags: old?.cats ? old.cats.map(c => ({...c})) : defaultTags(), places: (old?.places || []).map(p => normP(p))};
   return d;
@@ -1276,9 +1278,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '66';
+const APP_VERSION = '67';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-04T13:14Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-04T23:55Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2235,7 +2237,7 @@ function showMaps() {
       ${CL.on ? `<button class="btn" onclick="showJoin()">${ic('key')}${t('joinByCode')}</button>` : ''}</div>
     ${CL.on && !CL.user ? `<p class="hint">${t('signInDesc')}</p><button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button>` : ''}`, () => showMaps());
 }
-function switchMap(id) { DB.cur = id; F.tags.clear(); selId = null; persist(); render(); closeSheet(); fitMap(); }
+function switchMap(id) { DB.cur = id; F.tags.clear(); selId = null; persist(); saveCloudCache(); render(); closeSheet(); fitMap(); }
 function showNewMap() {
   let cloud = !!CL.user;
   sheet(t('newMap'), `
