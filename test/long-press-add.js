@@ -33,5 +33,14 @@ await p.evaluate(()=>{$('#f-note').blur();});await sleep(400);
 await p.evaluate(()=>{closeSheet();editForm({lat:3.1,lng:101.6,name:''});});await sleep(900);
 await p.evaluate(()=>{document.documentElement.classList.add('kb');window.typingNow();});await sleep(200);s=await S();
 ok('keyboard reported for the auto-focused box: form at the top',s.typing&&s.top<80,s);
+// a long press never starts selecting text (iPhone): the map's "Map data" line, panel titles, buttons; but what you
+// type, and a place's address and notes (to copy), stay selectable
+const us=await p.evaluate(()=>{const u=el=>el?getComputedStyle(el).userSelect||getComputedStyle(el).webkitUserSelect:'(none found)';
+  editForm({lat:3.1,lng:101.6,name:''});
+  const r={attribution:u($('.leaflet-control-attribution')),map:u($('#map')),title:u($('#sheet h3')),button:u($('#sheet .btn')),nameBox:u($('#f-name')),noteBox:u($('#f-note'))};
+  closeSheet();putPlaces([normP({id:'cp',name:'Copy me',lat:3.1,lng:101.6,addr:'12 Jalan Test',note:'ask for the set lunch'})]);showPlace('cp');
+  r.addr=u($('#sheet .addr'));r.note=u($('#sheet .note'));r.placeName=u($('#sheet h2'));return r;});
+ok('long press can\'t select the map\'s "Map data", titles or buttons',us.attribution==='none'&&us.map==='none'&&us.title==='none'&&us.button==='none',us);
+ok('… but typed text, a place\'s address and notes can still be selected (copy)',us.nameBox!=='none'&&us.noteBox!=='none'&&us.addr!=='none'&&us.note!=='none',us);
 ok('no page errors',!e.length,e);
 await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);})();
