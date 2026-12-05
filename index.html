@@ -355,6 +355,11 @@ html.dark .bdg.warn{background:#3a2c10;color:#f5c66b}
 .radio button.on{border-color:var(--accent)}
 .radio button.on::before{border:6px solid var(--accent)}
 .codebox{font-size:34px;font-weight:800;letter-spacing:.22em;text-align:center;padding:18px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin:4px 0 12px;font-variant-numeric:tabular-nums;user-select:all}
+/* Like an app, not a web page: a long press (to add a place, or a finger left down as a panel opens) doesn't start
+   selecting text (the map's "Map data" line, panel titles). Text you type or may want to copy stays selectable. */
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],#sheet .addr,#sheet .note,.codebox{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.codebox{-webkit-user-select:all;user-select:all}
 .codein{text-transform:uppercase;letter-spacing:.25em;font-weight:800!important;text-align:center;font-size:22px!important}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .styles button{border:2px solid transparent;border-radius:18px;padding:0;background:var(--surface-2);overflow:hidden;text-align:left}
@@ -1280,9 +1285,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '70';
+const APP_VERSION = '71';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T01:17Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T01:36Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
