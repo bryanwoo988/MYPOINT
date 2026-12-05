@@ -1329,9 +1329,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '77';
+const APP_VERSION = '78';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T05:03Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T05:31Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3170,6 +3170,25 @@ if (window.visualViewport) {
   };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
 }
+// The app never scrolls as a page (everything is pinned to the screen). But after the keyboard goes away, iPhone
+// sometimes leaves the page pushed up: it looks normal, yet taps land off from what you see (buttons "don't work")
+// and a grey strip shows at the bottom. Whenever nothing is being typed, put the page straight back.
+(() => {
+  const typingAny = () => { const el = document.activeElement; return el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName); };
+  const settle = () => {
+    if (typingAny()) return;
+    if (scrollY || document.scrollingElement.scrollTop || (window.visualViewport && visualViewport.offsetTop)) scrollTo(0, 0);
+    // the map fills the whole screen again (no grey strip) — only if its size really is off, so it never drifts
+    const el = $('#map'), sz = map.getSize();
+    if (Math.abs(el.clientWidth - sz.x) > 1 || Math.abs(el.clientHeight - sz.y) > 1) map.invalidateSize({animate: false});
+  };
+  const later = () => { setTimeout(settle, 60); setTimeout(settle, 400); };
+  addEventListener('scroll', () => { if (!typingAny() && (scrollY || document.scrollingElement.scrollTop)) scrollTo(0, 0); }, {passive: true});
+  document.addEventListener('focusout', later);
+  window.visualViewport?.addEventListener('resize', later);
+  addEventListener('pageshow', later);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
+})();
 // the box being typed in stays visible inside the (now shorter) sheet, so the phone doesn't push the page around
 const root = () => document.documentElement;
 function keepInView() {
