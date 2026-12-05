@@ -1280,9 +1280,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '68';
+const APP_VERSION = '69';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T00:15Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T00:44Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3101,6 +3101,21 @@ function keepInView() {
     root.classList.add('typing'); keepInView();
   });
   $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
+})();
+// Search boxes (search, list filter), like other apps: swiping the results or pressing the keyboard's search key
+// puts the keyboard away so the results get the whole panel. Forms keep the keyboard while you scroll.
+(() => {
+  const box = () => { const el = document.activeElement; return el && el.matches?.('#sheet .qsticky input') ? el : null; };
+  // the move is followed on the touched element itself: results can be redrawn under the finger, and moves
+  // on an element that left the page don't reach the panel any more
+  $('#sheet').addEventListener('touchstart', e => {
+    if (!box() || e.target.closest('.qsticky')) return;
+    const el = e.target, y0 = e.touches[0].clientY, opt = {passive: true};
+    const move = ev => { if (Math.abs(ev.touches[0].clientY - y0) > 12) { box()?.blur(); end(); } };
+    const end = () => { el.removeEventListener('touchmove', move, opt); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+    el.addEventListener('touchmove', move, opt); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  }, {passive: true});
+  $('#sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && box() === e.target) { e.preventDefault(); e.target.blur(); } });
 })();
 render(); checkHash(); initCloud(); locateOnLaunch();
 // fade out the launch screen once the first map tiles are in (or after 2.5s at most), shown at least 0.35s
