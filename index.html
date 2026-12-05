@@ -187,7 +187,11 @@ html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
 /* phones: while typing, the sheet moves to the top part of the screen at once (one move, no waiting for the keyboard) */
 @media (max-width:759px){html.typing #sheet{top:calc(var(--vvt,0px) + env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:12px;transition:none}
   html.typing.kb #sheet{max-height:calc(var(--vvh) - env(safe-area-inset-top) - 16px)}
-  html.typing #sheet.drop{animation:sheetDrop .22s cubic-bezier(.2,.9,.25,1)}}
+  html.typing #sheet.drop{animation:sheetDrop .22s cubic-bezier(.2,.9,.25,1)}
+  /* search: the keyboard went away (✓, search key, swipe) — the panel stays up top, now with more room for results */
+  html.typing.qrest #sheet{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}
+  /* closing while up top: fade out where it is (no sliding across the screen) */
+  html.typing #sheet:not(.open){opacity:0;transform:none;pointer-events:none;transition:opacity .18s}}
 @keyframes sheetDrop{from{opacity:0;transform:translateY(-14px)}}
 @media (min-width:760px){
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
@@ -1325,9 +1329,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '76';
+const APP_VERSION = '77';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T04:26Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T05:03Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1676,7 +1680,7 @@ const starsRO = r => r ? `<span class="stars ro">${'★'.repeat(r)}</span>` : ''
 /* ================= sheet ================= */
 let openView = null;
 function sheet(title, body, view = null, opts = {}) {
-  openView = view; document.documentElement.classList.remove('typing');
+  openView = view; document.documentElement.classList.remove('typing', 'qrest');
   if (!opts.sel && SEL.on) selEnd();   // selecting only lives in the search, list and "around" views
   SEL.head = opts.selHead || ''; SEL.tags = !!opts.selTags;
   $('#sheet').classList.toggle('compact', !!opts.compact);
@@ -1700,6 +1704,11 @@ function closeSheet() {
   closeCopyMenu();
   openView = null; selEnd(); PBACK = null;
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
+  if (document.documentElement.classList.contains('typing')) {   // up top: let it fade there, then put it back below, unseen
+    const sh = $('#sheet');
+    setTimeout(() => { if (sh.classList.contains('open')) return;
+      sh.style.transition = 'none'; document.documentElement.classList.remove('typing', 'qrest'); void sh.offsetWidth; sh.style.transition = ''; }, 220);
+  }
   if (draft) { draft.remove(); draft = null; }
   if (pvMk) { pvMk.remove(); pvMk = null; }
   if (nearLayer) { nearLayer.remove(); nearLayer = null; }
@@ -3185,7 +3194,7 @@ function keepInView() {
   const tapped = el => tap.el && Date.now() - tap.t < 1500 && (tap.el === el || !!tap.el.closest?.('label, .inwrap, .urlrow')?.contains(el));
   window.typingNow = () => {
     if (!typingBox() || innerWidth >= 760 || !matchMedia('(pointer: coarse)').matches) return;
-    root.classList.add('typing'); keepInView();
+    root.classList.remove('qrest'); root.classList.add('typing'); keepInView();
   };
   // Move only once the tap is over (its click): moving the panel under a finger that's still down sends the
   // click to whatever is there after the move (the map). Also covers tapping a box the app had already focused
@@ -3194,7 +3203,12 @@ function keepInView() {
   const soon = () => { clearTimeout(later); later = setTimeout(() => { if (tapped(document.activeElement)) typingNow(); }, 450); };
   document.addEventListener('click', () => { if (tapped(document.activeElement)) { clearTimeout(later); setTimeout(typingNow); } }, true);
   $('#sheet').addEventListener('focusin', () => { if (!typingBox()) return; if (root.classList.contains('kb')) typingNow(); else if (tapped(document.activeElement)) soon(); });
-  $('#sheet').addEventListener('focusout', () => setTimeout(() => { if (!typingBox()) root.classList.remove('typing'); }, 150));
+  // keyboard away: the search panel stays up top (dropping it to the bottom looks like a jump); other panels go back down
+  $('#sheet').addEventListener('focusout', () => setTimeout(() => {
+    const sh = $('#sheet');
+    if (typingBox() || !sh.classList.contains('open')) return;   // closing: closeSheet takes it from here
+    if (root.classList.contains('typing') && sh.querySelector('#q')) root.classList.add('qrest'); else root.classList.remove('typing');
+  }, 150));
 })();
 // Search boxes (search, list filter), like other apps: swiping the results or pressing the keyboard's search key
 // puts the keyboard away so the results get the whole panel. Forms keep the keyboard while you scroll.
