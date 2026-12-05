@@ -20,7 +20,8 @@ for(const [n,open,sel] of cases){
   await p.evaluate(()=>{document.activeElement?.blur();__kb(844);closeSheet();});await sleep(350);
   const okOpen=await p.evaluate(o=>{try{eval(o);return true}catch(e){return e.message}},open);await sleep(450);
   if(okOpen!==true||!(await p.$(sel))){ok(n+': opens',false,okOpen);break;}
-  await p.evaluate(s=>{document.querySelector(s).focus();},sel);if(mode==='reported')await p.evaluate(()=>__kb(470));await sleep(500);
+  await p.evaluate(s=>{const el=document.querySelector(s);el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.focus();el.click();},sel);   // a finger tap on the box
+  if(mode==='reported')await p.evaluate(()=>__kb(470));await sleep(500);
   const r=await p.evaluate(([s,mode])=>{const el=document.querySelector(s),e=el.getBoundingClientRect(),sh=$('#sheet').getBoundingClientRect(),H=mode==='reported'?470:844*0.5;
    const hd=$('#sheet .sh-h')?.getBoundingClientRect();const vis=e.top>=Math.max(0,sh.top)-1&&e.bottom<=Math.min(H,sh.bottom)+1;
    return {vis,top:Math.round(e.top),bot:Math.round(e.bottom),sTop:Math.round(sh.top),sBot:Math.round(sh.bottom),hdTop:hd?Math.round(hd.top):null,focus:document.activeElement===el,typing:document.documentElement.classList.contains('typing')};},[sel,mode]);
