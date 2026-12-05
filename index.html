@@ -1116,6 +1116,9 @@ function hideWelcome() { if (!W.shown) return; W.shown = false; $('#welcome').hi
 function renderWelcome(still = true) {
   const j = pendingJoin(), inv = j ? joinInfo() : null, code = j && !j.includes('.') ? j.toUpperCase() : '';
   const wl = WLANGS.find(x => x[0] === lang) || WLANGS[0];
+  // The launch screen slides the card in once. Drawn again while that's under way (e.g. sign-in state arrives),
+  // the card must not wait below the screen again (it would never come up): it stays where it's heading.
+  const sp = $('#splash'), waiting = sp && !sp.classList.contains('out'), gliding = !!sp?.classList.contains('glide');
   const gBtn = (sub) => `<button class="wbtn g" onclick="welcomeGoogle(this)">${GLOGO}${t('wGoogle')}</button><p class="wsub">${t(sub)}</p>`;
   const card = W.step === 'guest'
     ? `<button class="wback" onclick="showWelcome()">‹ ${t('wBack')}</button><h2>${t('wName')}</h2><p class="wlead" style="margin-bottom:16px">${t('wNameLead')}</p>
@@ -1129,8 +1132,8 @@ function renderWelcome(still = true) {
        <button class="wbtn gst" onclick="showWelcome('guest')">${t('wGuest')}</button><p class="wfoot">${t('wFoot')}</p>`;
   $('#welcome').innerHTML = `<div class="rings">${[220, 340, 470, 620].map(w => `<i style="width:${w}px;height:${w}px"></i>`).join('')}</div>
     <button class="wlang" onclick="W.menu=!W.menu;renderWelcome()" aria-haspopup="true">${GLOBE}${wl[1]} ▾</button>
-    <div class="hero"><div class="wlogo">${WLOGO}</div><div class="tt">${t('app')}</div><div class="ss">${lang === 'en' ? 'Save · Share · Go' : 'Map Notes'}</div></div>
-    <div class="wcard${$('#splash') ? ' pre' : still ? ' still' : ''}">${card}</div>
+    <div class="hero"${gliding ? ' style="opacity:0"' : ''}><div class="wlogo">${WLOGO}</div><div class="tt">${t('app')}</div><div class="ss">${lang === 'en' ? 'Save · Share · Go' : 'Map Notes'}</div></div>
+    <div class="wcard${waiting ? ' pre' : gliding ? ' go' : still ? ' still' : ''}">${card}</div>
     ${W.menu ? `<div class="wdim" onclick="W.menu=false;renderWelcome()"></div><div class="wmenu">${WLANGS.map(([k, n]) => `<button class="${k === lang ? 'on' : ''}" onclick="welcomeLang('${k}')">${n}${k === lang ? ' ✓' : ''}</button>`).join('')}</div>` : ''}`;
   const inp = $('#w-name');
   if (inp) {
@@ -1292,9 +1295,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '72';
+const APP_VERSION = '73';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-05T02:12Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-05T02:31Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3183,7 +3186,7 @@ render(); checkHash(); initCloud(); locateOnLaunch();
     setTimeout(() => { sp.classList.add('out'); setTimeout(() => { sp.remove(); document.documentElement.classList.add('ready'); }, 500); }, Math.max(0, 350 - (performance.now() - t0))); };
   // first visit: the logo glides up into place and the welcome card slides in (the background is the same)
   const toWelcome = sp => {
-    sp.classList.add('out'); sp.style.transition = 'none'; sp.style.opacity = 1; sp.style.visibility = 'visible'; sp.style.background = 'transparent';
+    sp.classList.add('out', 'glide'); sp.style.transition = 'none'; sp.style.opacity = 1; sp.style.visibility = 'visible'; sp.style.background = 'transparent';
     const c = sp.querySelector('.c'), a = sp.querySelector('.logo').getBoundingClientRect(), wl = $('#welcome .wlogo'), hero = $('#welcome .hero');
     if (!wl) { sp.remove(); return; }
     const b = wl.getBoundingClientRect(); hero.style.opacity = 0;
@@ -3191,7 +3194,7 @@ render(); checkHash(); initCloud(); locateOnLaunch();
     c.style.transformOrigin = '50% 0'; c.style.transition = 'transform .5s cubic-bezier(.2,.9,.25,1)';
     c.style.transform = `translateY(calc(-50% + ${b.top - a.top}px)) scale(${b.width / a.width})`;   // logo is the top of .c
     const card = $('#welcome .wcard'); if (card) { card.classList.add('go'); requestAnimationFrame(() => card.classList.remove('pre')); }
-    setTimeout(() => { hero.style.opacity = ''; sp.remove(); document.documentElement.classList.add('ready'); }, 520);
+    setTimeout(() => { const h = $('#welcome .hero'); if (h) h.style.opacity = ''; sp.remove(); document.documentElement.classList.add('ready'); }, 520);
   };
   if (tileLayer) tileLayer.once('load', hide); else tileReady.fns = [hide];
   setTimeout(hide, 2500);
