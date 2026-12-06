@@ -122,6 +122,8 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  await A.evaluate(()=>{const id=Object.keys(DB.maps).find(k=>DB.maps[k].meta.cloud&&live(DB.maps[k]).length);switchMap(id);});await sleep(1500);
  const aCount=await A.evaluate(()=>live(M()).length), aName=await A.evaluate(()=>M().meta.name);
  await A.ctx.route('**/vendor/firebase-*',async r=>{await sleep(2500);r.continue();});   // Firebase slow to start
+ // (the app keeps Firebase on the phone since v79; drop that copy so it really has to come slowly)
+ await A.evaluate(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.keys().then(rs=>Promise.all(rs.filter(r=>/firebase-/.test(r.url)).map(r=>c.delete(r)))))))));
  await A.reload({waitUntil:'domcontentloaded'});await sleep(400);
  const early=await A.evaluate(()=>({user:!!CL.user,n:live(M()).length,cloud:M().meta.cloud,sub:$('#mapSub').textContent}));
  ok('reopening: places show before Firebase has even started',!early.user&&early.cloud&&early.n===aCount,early);
