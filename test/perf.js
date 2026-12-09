@@ -33,7 +33,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null;'}));
  await ctx.route(/^https:\/\/(?!localhost)/,r=>r.fulfill({contentType:'image/png',body:PNG}));
  const p=await ctx.newPage();await p.goto('http://localhost:8766/');await sleep(1200);
- const r=await p.evaluate(()=>{const L=[];for(let i=0;i<1000;i++)L.push(normP({id:'p'+i,name:'Place '+i,lat:3+((i*37)%400)/1000,lng:101.5+((i*91)%400)/1000,tags:['food']}));putPlaces(L);
+ const r=await p.evaluate(()=>{const L=[];for(let i=0;i<1000;i++)L.push(normP({id:'p'+i,name:'Place '+i,lat:3+((i*37)%400)/1000,lng:101.5+((i*91)%400)/1000,tags:['food']}));map.fitBounds([[3,101.5],[3.4,101.9]],{animate:false});putPlaces(L);
    const el=document.querySelector('.leaflet-marker-pane').children.length;
    const icons=new Set([...document.querySelectorAll('.leaflet-marker-icon')]);
    const a=performance.now();render();render();render();const t=(performance.now()-a)/3;
@@ -47,5 +47,17 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  ok('opening a place redraws only its pin (others kept)',r.same>=998&&r.sel===1,r);
  ok('a renamed place updates its pin',r.named);
  ok('filters still hide / show pins',r.been===0&&r.back>=1000,r);
+ // zoomed in, only pins on or near the screen are on the map (smooth zoom/pan with many places); moving brings the rest
+ const z=await p.evaluate(()=>new Promise(res=>{closeSheet();selId=null;render();map.setView([3.2,101.7],16,{animate:false});
+   setTimeout(()=>{const near=document.querySelectorAll('.leaflet-marker-icon').length;
+     const inView=live(M()).filter(q=>map.getBounds().contains([q.lat,q.lng])).length,shown=new Set([...document.querySelectorAll('.mk em')].map(e=>e.textContent));
+     const allInView=live(M()).filter(q=>map.getBounds().contains([q.lat,q.lng])).every(q=>shown.has(q.name));
+     map.setView([3.05,101.55],16,{animate:false});
+     setTimeout(()=>{const moved=live(M()).filter(q=>map.getBounds().contains([q.lat,q.lng])).every(q=>shown.has(q.name)||[...document.querySelectorAll('.mk em')].some(e=>e.textContent===q.name));
+       showPlace('p400',false);const far=[...document.querySelectorAll('.mk.sel em')].map(e=>e.textContent);
+       res({near,inView,allInView,moved,far});},300);},300);}));
+ ok('zoomed in: far fewer pins on the map, but every one on screen is there',z.near<200&&z.inView>0&&z.allInView,z);
+ ok('moving the map brings the pins there',z.moved,z);
+ ok('an opened place always has its pin',z.far.length===1,z);
  await ctx.close();}
 await b.close();console.log(fails?`${fails} FAILED`:'ALL PASSED');process.exit(fails?1:0);})();
