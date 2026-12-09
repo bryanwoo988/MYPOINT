@@ -294,6 +294,8 @@ a.cv2{color:#1a73e8!important}
 
 /* lists */
 .item{display:flex;gap:12px;align-items:center;padding:12px 6px;border-radius:16px;cursor:pointer}
+/* long lists: rows off-screen skip layout and painting until you scroll to them */
+#ls .item{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .item:hover{background:var(--surface-2)}
 .item+.item{border-top:1px solid var(--line)}
 .item.cur{background:var(--accent-soft)}
@@ -1333,9 +1335,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '79';
+const APP_VERSION = '80';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-06T13:39Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-09T16:04Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1615,18 +1617,7 @@ function render() {
   $('#acct').innerHTML = CL.user?.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
   for (const id of F.tags) if (!tagOf(id)) F.tags.delete(id);
 
-  // pins: keep the ones that didn't change (a big map no longer rebuilds every pin on each update)
-  const vis = visible(), keep = new Set();
-  vis.forEach(p => {
-    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
-    keep.add(p.id); const old = PINS.get(p.id);
-    if (old && old.sig === sig) return;
-    if (old) layer.removeLayer(old.mk);
-    const mk = L.marker([p.lat, p.lng], {icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0})
-      .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer);
-    PINS.set(p.id, {mk, sig});
-  });
-  for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); }
+  const vis = visible(); drawPins(vis);
   $('#count').textContent = vis.length;
 
   const sc = (k, sym) => `<button class="chip st ${F.status === k ? 'sel' : ''}" style="--c:${k === 'been' ? 'var(--good)' : 'var(--accent)'}" onclick="F.status=F.status==='${k}'?'all':'${k}';render()">${sym} ${t(k)}</button>`;
@@ -1643,6 +1634,24 @@ function render() {
   if (homeMarker) homeMarker.remove();
   homeMarker = L.layerGroup(PREFS.spots.map(s => L.marker([s.lat, s.lng], {icon: L.divIcon({className: '', html: `<div class="homemk spot">${esc(s.emoji)}</div>`, iconSize: [38, 38], iconAnchor: [19, 19]}), zIndexOffset: -100, title: spotName(s)}))).addTo(map);
 }
+// Pins: keep the ones that didn't change (a big map doesn't rebuild every pin on each update), and only put the
+// ones on or near the screen on the map: hundreds of pins off-screen made zooming and panning stutter on phones.
+// The rest appear as you move there (drawn again when the map stops moving).
+function drawPins(vis = visible()) {
+  const box = map.getBounds().pad(0.6), keep = new Set();
+  vis.forEach(p => {
+    if (p.id !== selId && !box.contains([p.lat, p.lng])) return;
+    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
+    keep.add(p.id); const old = PINS.get(p.id);
+    if (old && old.sig === sig) return;
+    if (old) layer.removeLayer(old.mk);
+    const mk = L.marker([p.lat, p.lng], {icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0})
+      .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer);
+    PINS.set(p.id, {mk, sig});
+  });
+  for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); }
+}
+map.on('moveend', () => drawPins());
 function toggleTag(id) { F.tags.has(id) ? F.tags.delete(id) : F.tags.add(id); render(); }
 
 /* ================= helpers ================= */
@@ -2479,7 +2488,7 @@ async function checkNow() {
   if (UPD.checking) return; UPD.checking = true; paintVer();
   let coming = false; const t0 = Date.now();
   try { await Promise.race([UPD.reg?.update(), sleep(8000)]); coming = !!(UPD.reg?.installing || UPD.reg?.waiting); } catch (e) {}
-  if (coming) await Promise.race([new Promise(r => { const iv = setInterval(() => { if (UPD.ready) { clearInterval(iv); r(); } }, 200); }), sleep(10000)]);
+  if (coming) { let iv; await Promise.race([new Promise(r => { iv = setInterval(() => { if (UPD.ready) r(); }, 200); }), sleep(10000)]); clearInterval(iv); }   // never left running
   await sleep(Math.max(0, 700 - (Date.now() - t0)));   // "Checking…" stays long enough to be seen
   UPD.checking = false; paintVer();
   if (!UPD.ready) toast(navigator.onLine ? '✓ ' + t('verNone') : t('offline'));

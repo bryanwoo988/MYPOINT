@@ -1,4 +1,4 @@
-const V = 'mapnote-v79';
+const V = 'mapnote-v80';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js',
   // sign-in and sync: kept too, so the first launch after an update works offline (your account, shared maps)
