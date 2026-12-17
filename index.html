@@ -893,7 +893,10 @@ const placesRef = id => mapRef(id).collection('places');
 const nick = () => { try { return localStorage.getItem('mapnote.nick') || ''; } catch (e) { return ''; } };
 // who added a place: their current name on this map (so renaming updates old places too), else the name saved then
 const byName = (p, m = M()) => (p.byUid && m.meta.memberInfo?.[p.byUid]?.name) || p.by;
-const me = () => ({name: CL.user.displayName || nick() || (CL.user.email || '').split('@')[0] || t('guest'), photo: CL.user.photoURL || ''});
+// your picture: Google's latest (it's refreshed at each sign-in; the copy saved on the account can be an old link
+// that now only shows Google's blank silhouette)
+const myPhoto = () => (CL.user?.providerData || []).find(x => x?.providerId === 'google.com')?.photoURL || CL.user?.photoURL || '';
+const me = () => ({name: CL.user.displayName || nick() || (CL.user.email || '').split('@')[0] || t('guest'), photo: myPhoto()});
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O/1/I to avoid typos
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_ABC[b % CODE_ABC.length]).join('');
 const isShortCode = c => /^[A-Z0-9]{6,12}$/.test(c || '');
@@ -932,6 +935,12 @@ function startSync() {
                 members: d.members || [], memberInfo: d.memberInfo || {}, joinCode: d.joinCode};
       if (!tagFlush || tagFlush.id !== doc.id) m.tags = (d.tags || []).map(normTag);   // keep my unsent tag edits
       CL.pend['m' + doc.id] = doc.metadata.hasPendingWrites;
+      // my name / picture on this map is out of date (e.g. a new Google picture): update it, once, from the server's copy
+      const mine = m.meta.memberInfo[CL.user.uid], now = me();
+      if (!doc.metadata.fromCache && !doc.metadata.hasPendingWrites && m.meta.members.includes(CL.user.uid) && mine && (mine.photo !== now.photo || mine.name !== now.name) && CL.infoSent?.[doc.id] !== now.photo + '|' + now.name) {
+        (CL.infoSent ||= {})[doc.id] = now.photo + '|' + now.name;
+        mapRef(doc.id).update({[`memberInfo.${CL.user.uid}`]: now}).catch(() => {});
+      }
       // listen to places only once the map exists on the server (security rules check membership there)
       if (!CL.unsubs[doc.id] && !doc.metadata.hasPendingWrites) listenPlaces(doc.id);
     });
@@ -1335,9 +1344,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '80';
+const APP_VERSION = '81';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-09T16:04Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-17T15:26Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1614,7 +1623,8 @@ function render() {
   $('#mapName').textContent = wait ? t('loadingMaps') : mapName(m);
   $('#mapSub').textContent = wait || placesWaiting(m) ? t('loadingSub') : `${t('places', live(m).length)} · ${m.meta.cloud ? t('sharedN', (m.meta.members || []).length || 1) : t('local')}`;
   $('#mapEmoji').classList.toggle('spin', wait || placesWaiting(m));
-  $('#acct').innerHTML = CL.user?.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
+  const ph = myPhoto(), acct = ph ? `<img src="${esc(ph)}" referrerpolicy="no-referrer" alt="">` : ic('sliders');
+  if (acct !== render.acct) $('#acct').innerHTML = render.acct = acct;   // same picture: not reloaded on every redraw
   for (const id of F.tags) if (!tagOf(id)) F.tags.delete(id);
 
   const vis = visible(); drawPins(vis);
@@ -2497,7 +2507,7 @@ function showSettings() {
   const m = M();
   sheet(t('settings'), `${verCard()}
     ${CL.on ? `<div class="sec">${t('account')}</div>${CL.user
-      ? `<div class="menu"><div><span class="av">${CL.user.photoURL ? `<img src="${esc(CL.user.photoURL)}" referrerpolicy="no-referrer" alt="">` : esc((me().name || '?')[0])}</span><span class="lbl">${esc(me().name)}<small>${esc(CL.user.isAnonymous ? t('guest') : CL.user.email || '')}</small></span></div>
+      ? `<div class="menu"><div><span class="av">${myPhoto() ? `<img src="${esc(myPhoto())}" referrerpolicy="no-referrer" alt="">` : esc((me().name || '?')[0])}</span><span class="lbl">${esc(me().name)}<small>${esc(CL.user.isAnonymous ? t('guest') : CL.user.email || '')}</small></span></div>
          <button onclick="showMyName()"><span class="mi">${ic('edit')}</span><span class="lbl">${t('myName')}<small>${esc(me().name)}</small></span></button>
          ${CL.user.isAnonymous ? `<button onclick="linkGoogle()"><span class="mi">${GLOGO}</span><span class="lbl">${t('linkGoogle')}<small>${t('linkGoogleDesc')}</small></span></button>` : ''}
          <button onclick="signOut()"><span class="mi">${ic('out')}</span><span class="lbl">${t('signOut')}</span></button></div>`
