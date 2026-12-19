@@ -33,14 +33,14 @@ await p.context().close();
 p=await open({userAgent:MAC},()=>{const un=(a,e)=>setTimeout(()=>e({code:2}),400);
   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:un,watchPosition:(a,e)=>{un(a,e);return 1;},clearWatch(){}}});
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
-await p.click('#locbtn');await sleep(15800);tt=await toastTxt(p);
+await p.click('#locbtn');await sleep(20800);tt=await toastTxt(p);
 ok('Mac Safari, location not found: what to check on a Mac (Location Services + Safari, Wi-Fi)',/定位服務/.test(tt)&&/Safari/.test(tt)&&/Wi-Fi/.test(tt),tt);
 await p.context().close();
 // 2c) Chrome on a Mac, not found: names Chrome (not Safari)
 p=await open({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'},()=>{const un=(a,e)=>setTimeout(()=>e({code:2,message:'Position update is unavailable'}),400);
   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:un,watchPosition:(a,e)=>{un(a,e);return 1;},clearWatch(){}}});
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
-await p.click('#locbtn');await sleep(15800);tt=await toastTxt(p);
+await p.click('#locbtn');await sleep(20800);tt=await toastTxt(p);
 ok('Chrome on a Mac: the steps name Google Chrome, and show what the browser said',/Google Chrome/.test(tt)&&!/Safari/.test(tt)&&/2 Position update is unavailable/.test(tt),tt);
 await p.context().close();
 // 3) location allowed: goes there
@@ -50,12 +50,23 @@ let c=await p.evaluate(()=>map.getCenter());
 ok('allowed: the map goes to where you are (Zhongli)',Math.abs(c.lat-24.9536)<0.002&&Math.abs(c.lng-121.2252)<0.002,c);
 ok('… and the button stops turning',!await p.evaluate(()=>$('#locbtn').classList.contains('busy')));
 await p.context().close();
-// 4) a slow computer (answer after 17 s): no "stuck" button; when it comes, the map still goes there
-p=await open({},()=>{let w=[];const fire=()=>w.forEach(f=>f({coords:{latitude:24.9536,longitude:121.2252,accuracy:60}}));setTimeout(fire,19000);
+// 3b) a Mac: asked the ordinary way (no "high accuracy", a recent answer is fine); if that times out, the easy retry gets it
+p=await open({userAgent:MAC},()=>{window.ASKED=[];
+  const g=(a,e,o)=>{ASKED.push(o);if(o.maximumAge===Infinity)setTimeout(()=>a({coords:{latitude:24.9536,longitude:121.2252,accuracy:80}}),300);else setTimeout(()=>e({code:3,message:'Timeout expired'}),1500);};
+  Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:g,watchPosition:(a,e,o)=>{ASKED.push(o);return 1;},clearWatch(){}}});});
+await p.evaluate(()=>map.setView([3.1,101.6],13,{animate:false}));
+await p.click('#locbtn');await sleep(3500);
+c=await p.evaluate(()=>map.getCenter());const asked=await p.evaluate(()=>ASKED);
+ok('Mac: never asks for "high accuracy" (that is what timed out)',asked.length>=2&&asked.every(o=>o.enableHighAccuracy===false),asked);
+ok('Mac: first try timed out -> the easy retry finds you, map goes there',Math.abs(c.lat-24.9536)<0.002,c);
+ok('… button stops turning, no error message',!await p.evaluate(()=>$('#locbtn').classList.contains('busy'))&&!/定位|location/i.test(await toastTxt(p)),await toastTxt(p));
+await p.context().close();
+// 4) a slow computer (answer after 22 s): no "stuck" button; when it comes, the map still goes there
+p=await open({},()=>{let w=[];const fire=()=>w.forEach(f=>f({coords:{latitude:24.9536,longitude:121.2252,accuracy:60}}));setTimeout(fire,24000);
   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:a=>{w.push(a);},watchPosition:a=>{w.push(a);return 1;},clearWatch(){}}});
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
 await p.evaluate(()=>map.setView([3.1,101.6],13,{animate:false}));
-await p.click('#locbtn');await sleep(16000);
+await p.click('#locbtn');await sleep(21000);
 tt=await toastTxt(p);
 ok('slow computer: after waiting, tells you (no endless spinning)',/定位/.test(tt)&&!await p.evaluate(()=>$('#locbtn').classList.contains('busy')),tt);
 await sleep(4000);c=await p.evaluate(()=>map.getCenter());

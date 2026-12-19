@@ -1355,9 +1355,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '85';
+const APP_VERSION = '86';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-19T09:46Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-19T09:58Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2734,9 +2734,15 @@ async function pickHomeG(i, row) {
    Wi-Fi / cell towers; GPS then sharpens it). The blue dot follows them, with a light circle showing how
    accurate it is. Watching stops while the app is in the background, to save battery. */
 let GPS = null, gpsWatch = null, gpsWaiters = [], accCircle = null, gpsShown = null, launchCenter = false;
+// a computer has no GPS chip: asking it for a precise, brand-new fix often just times out (v85: "3 Timeout expired"),
+// so there we take the system's ordinary Wi-Fi location and accept one from the last few minutes
+function gpsOpt(timeout) {
+  return matchMedia('(pointer: coarse)').matches || IOS ? {enableHighAccuracy: true, maximumAge: 0, timeout}
+    : {enableHighAccuracy: false, maximumAge: 300000, timeout};
+}
 function gpsStart() {
   if (!navigator.geolocation || gpsWatch != null || document.hidden) return;
-  gpsWatch = navigator.geolocation.watchPosition(gpsFix, gpsErr, {enableHighAccuracy: true, maximumAge: 0, timeout: 30000});
+  gpsWatch = navigator.geolocation.watchPosition(gpsFix, gpsErr, gpsOpt(30000));
 }
 function gpsStop() { if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) gpsStop(); else if (GPS) gpsStart(); });
@@ -2760,16 +2766,22 @@ function gpsErr(e) {
   if (e.code === 1) { gpsStop(); gpsWaiters.forEach(w => w.res(null)); gpsWaiters = []; }   // permission denied
 }
 // the best fix within `ms` (resolves early once one is accurate to `good` meters); null = no location
-function gpsBest(ms = 8000, good = 50) {
+function gpsBest(ms = 8000, good = 50, also = null) {
   if (!navigator.geolocation) return Promise.resolve(null);
   gpsStart();
   const fresh = () => GPS && Date.now() - GPS.at < 30000 ? GPS : null;
-  if (fresh() && fresh().acc <= good) return Promise.resolve(fresh());
+  if (fresh() && fresh().acc <= good) { also?.res(fresh()); return Promise.resolve(fresh()); }
+  if (also) gpsWaiters.push(also);   // told about the first answer, however rough
   return new Promise(res => {
     const w = {good, res}; gpsWaiters.push(w);
     // a single request too, so a phone that's slow to start the watch still answers
     // its answer comes a little before we stop waiting, so we know why it failed (blocked / not found / too slow)
-    navigator.geolocation.getCurrentPosition(gpsFix, gpsErr, {enableHighAccuracy: true, maximumAge: 0, timeout: Math.max(1000, ms - 600)});
+    const o = gpsOpt(Math.max(1000, ms - 600));
+    navigator.geolocation.getCurrentPosition(gpsFix, e => {
+      // too slow / not found: ask once more the easy way (any accuracy, any age) before giving up
+      if (e.code !== 1 && gpsWaiters.includes(w) && !w.again) { w.again = 1; navigator.geolocation.getCurrentPosition(gpsFix, gpsErr, {enableHighAccuracy: false, maximumAge: Infinity, timeout: 8000}); }
+      gpsErr(e);
+    }, o);
     setTimeout(() => { if (gpsWaiters.includes(w)) { gpsWaiters = gpsWaiters.filter(x => x !== w); res(fresh()); } }, ms);
   });
 }
@@ -2794,12 +2806,14 @@ async function locate(recenter = true, quiet = false) {
   // Ask for the location right away, inside the tap: Safari (iPhone and Mac) only allows a location request that
   // comes straight from a tap. Waiting for anything first (v83-v84 asked the browser's permission state) made it
   // refuse, or on some iPhones never answer, so the button did nothing.
-  const btn = $('#locbtn'), ms = matchMedia('(pointer: coarse)').matches ? 8000 : 15000;   // computers find you by Wi-Fi: slower
+  const btn = $('#locbtn'), ms = matchMedia('(pointer: coarse)').matches ? 8000 : 20000;   // computers find you by Wi-Fi: slower
   if (!quiet) btn?.classList.add('busy');
   gpsWhy = ''; gpsErr.info = '';   // this try's answer only
   // the first answer, however rough: stop turning and go there; then keep sharpening for a few seconds
-  gpsBest(ms, 1e9).then(f0 => { btn?.classList.remove('busy'); if (f0 && recenter) map.setView([f0.lat, f0.lng], Math.max(map.getZoom(), 16)); });
-  const f = await gpsBest(ms, 30);
+  // (one location request only, as before v83: two at once can cancel each other on a Mac)
+  const first = {good: 1e9, res: f0 => { btn?.classList.remove('busy'); if (f0 && recenter) map.setView([f0.lat, f0.lng], Math.max(map.getZoom(), 16)); }};
+  const f = await gpsBest(ms, 30, first);
+  gpsWaiters = gpsWaiters.filter(w => w !== first);
   btn?.classList.remove('busy');
   if (!f) {
     if (gpsWhy !== 'denied' && recenter) locate.late = Date.now();   // keep listening: if it comes soon, go there
