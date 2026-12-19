@@ -29,6 +29,13 @@ ok('the button turns while looking',await p.evaluate(()=>$('#locbtn').classList.
 await sleep(800);tt=await toastTxt(p);
 ok('Chrome, refused: address-bar steps, button stops turning',/網址列左邊/.test(tt)&&!await p.evaluate(()=>$('#locbtn').classList.contains('busy')),tt);
 await p.context().close();
+// 2b) Mac Safari: not blocked, but the Mac can't find a location (Location Services off for Safari / no Wi-Fi)
+p=await open({userAgent:MAC},()=>{const un=(a,e)=>setTimeout(()=>e({code:2}),400);
+  Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:un,watchPosition:(a,e)=>{un(a,e);return 1;},clearWatch(){}}});
+  Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
+await p.click('#locbtn');await sleep(15800);tt=await toastTxt(p);
+ok('Mac Safari, location not found: what to check on a Mac (Location Services + Safari, Wi-Fi)',/定位服務/.test(tt)&&/Safari/.test(tt)&&/Wi-Fi/.test(tt),tt);
+await p.context().close();
 // 3) location allowed: goes there
 p=await open({permissions:['geolocation'],geolocation:{latitude:24.9536,longitude:121.2252,accuracy:40}});
 await p.click('#locbtn');await sleep(2500);
