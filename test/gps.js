@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout
 let fails=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 (async()=>{const b=await chromium.launch();
-const ctx=await b.newContext({viewport:{width:390,height:844},locale:'zh-CN',serviceWorkers:'block',permissions:['geolocation'],
+const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'zh-CN',serviceWorkers:'block',permissions:['geolocation'],
   geolocation:{latitude:3.1000,longitude:101.6000,accuracy:800}});   // first answer: a rough Wi-Fi guess
 await ctx.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null'}));
 await ctx.route(/arcgisonline\.com|tile\.openstreetmap\.org/,r=>r.fulfill({contentType:'image/png',body:PNG}));
