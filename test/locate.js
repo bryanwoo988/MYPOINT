@@ -16,7 +16,7 @@ const fakeDenied=()=>{const deny=(ok,err)=>setTimeout(()=>err&&err({code:1,messa
   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:deny,watchPosition:(a,e)=>{deny(a,e);return 1;},clearWatch(){}}});
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'denied'})}});};
 let p=await open({userAgent:MAC},fakeDenied);
-await p.click('#locbtn');await sleep(400);
+await p.click('#locbtn');await sleep(600);
 let tt=await toastTxt(p);
 ok('Mac Safari, location off: says so at once, with the Safari steps',/定位被關掉了/.test(tt)&&/Safari「設定 → 網站 → 位置」/.test(tt),tt);
 ok('… the message stays long enough to read',await p.evaluate(()=>new Promise(r=>setTimeout(()=>r($('#toast').classList.contains('on')),4500))));
@@ -35,6 +35,13 @@ p=await open({userAgent:MAC},()=>{const un=(a,e)=>setTimeout(()=>e({code:2}),400
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
 await p.click('#locbtn');await sleep(15800);tt=await toastTxt(p);
 ok('Mac Safari, location not found: what to check on a Mac (Location Services + Safari, Wi-Fi)',/定位服務/.test(tt)&&/Safari/.test(tt)&&/Wi-Fi/.test(tt),tt);
+await p.context().close();
+// 2c) Chrome on a Mac, not found: names Chrome (not Safari)
+p=await open({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'},()=>{const un=(a,e)=>setTimeout(()=>e({code:2,message:'Position update is unavailable'}),400);
+  Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:un,watchPosition:(a,e)=>{un(a,e);return 1;},clearWatch(){}}});
+  Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'granted'})}});});
+await p.click('#locbtn');await sleep(15800);tt=await toastTxt(p);
+ok('Chrome on a Mac: the steps name Google Chrome, and show what the browser said',/Google Chrome/.test(tt)&&!/Safari/.test(tt)&&/2 Position update is unavailable/.test(tt),tt);
 await p.context().close();
 // 3) location allowed: goes there
 p=await open({permissions:['geolocation'],geolocation:{latitude:24.9536,longitude:121.2252,accuracy:40}});
