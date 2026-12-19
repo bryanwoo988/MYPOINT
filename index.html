@@ -286,6 +286,36 @@ a.cv2{color:#1a73e8!important}
 .act.gm{background:color-mix(in srgb,#4285f4 10%,var(--surface-2))}
 .act.wz{background:color-mix(in srgb,#33ccff 14%,var(--surface-2))}
 .act:active{transform:scale(.97)}
+.phl{font-size:12px;font-weight:700;color:var(--ink-3,var(--ink-2));margin:14px 0 8px;letter-spacing:.02em}
+.phs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.phs::-webkit-scrollbar{display:none}
+.phs .pt{flex:0 0 auto;width:92px;height:92px;border-radius:14px;overflow:hidden;position:relative;background:var(--surface-2);border:0;padding:0;cursor:pointer;font:inherit}
+.phs .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.phs .pt .d{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;font-size:10.5px;font-weight:600;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.phs .pt.ld img{filter:blur(6px);transform:scale(1.15)}
+.phs .pt.add{border:1.5px dashed color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
+.phs .pt.add b{font-size:24px;font-weight:400;line-height:1}
+.phs.busy .pt.add{opacity:.5;pointer-events:none}
+.item .lth{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+#pv{position:fixed;inset:0;z-index:1100;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:pan-x}
+#pv .pvt{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;font-size:15px;font-weight:600}
+#pv .pvb{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pv .pvb .i{width:19px;height:19px;stroke:#fff}
+#pv .pvb[hidden]{display:flex;visibility:hidden}
+#pv .pvs{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pv .pvs::-webkit-scrollbar{display:none}
+#pv .pvi{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-height:0}
+#pv .pvi img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#pv .pvc{padding:12px 18px calc(env(safe-area-inset-bottom) + 16px)}
+#pv #pvcap{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.25);border-radius:0;color:#fff;font:inherit;font-size:16px;padding:6px 0;outline:0}
+#pv #pvcap::placeholder{color:rgba(255,255,255,.5)}
+#pv #pvtxt{font-size:16px;padding:6px 0;white-space:pre-wrap}
+#pv .pvm{font-size:12.5px;opacity:.65;margin-top:6px}
+#pv .dots{display:flex;gap:6px;justify-content:center;margin-top:12px;min-height:6px}
+#pv .dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}#pv .dots i.on{background:#fff}
+/* typing the words: they move to the top, where the keyboard never reaches */
+#pv.ed .pvc{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);background:rgba(0,0,0,.82);padding-bottom:14px}
+#pv.ed .pvm,#pv.ed .dots{display:none}
 .note{white-space:pre-wrap;line-height:1.6;font-size:15px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border-left:4px solid var(--c);margin-bottom:6px}
 .foot{display:flex;gap:6px;align-items:center;margin-top:8px}
 .by{flex:1;font-size:12px;color:var(--ink-3)}
@@ -533,6 +563,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
+    photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
@@ -592,6 +623,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
+    photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
@@ -651,6 +683,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
+    photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
@@ -852,7 +885,7 @@ function loadLocal() {
     const cutoff = Date.now() - TRASH_DAYS * 864e5;
     for (const m of Object.values(d.maps)) {
       m.tags = (m.tags || []).map(normTag);
-      m.places = (m.places || []).map(p => normP(p)).filter(p => !(p.deleted && (p.deletedAt || 0) < cutoff));
+      m.places = (m.places || []).map(p => normP(p)).filter(p => !(p.deleted && (p.deletedAt || 0) < cutoff && (p.ph && setTimeout(() => phDrop(m, p.id).catch(() => {}), 0), true)));
       m.meta.emoji = safeEmoji(m.meta.emoji) || '🗺️';
     }
     return d;
@@ -983,7 +1016,7 @@ function listenPlaces(id) {
     CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus(); saveCloudCache();
     // trash older than 30 days is removed for good
     const cutoff = Date.now() - TRASH_DAYS * 864e5;
-    m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; placesRef(id).doc(p.id).delete().catch(() => {}); });
+    m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; phDrop(m, p.id).catch(() => {}).then(() => placesRef(id).doc(p.id).delete().catch(() => {})); });
     render(); refreshSheet();
   }, e => {   // e.g. permission race right after joining: retry while still a member
     console.warn(e); delete CL.unsubs[id]; delete CL.pend[id]; syncStatus();
@@ -1256,6 +1289,156 @@ function maybeNagLink() {
     <div class="row2" style="margin-top:10px"><button class="btn" onclick="closeSheet()">${t('nagLater')}</button></div>`), 1200);
 }
 
+/* ================= photos ================= */
+// A few pictures per place ("what I ate here"). Each is shrunk on the phone first (long side 1200 px, which also drops
+// the camera's GPS data) and kept as its own record: maps/{map}/photos/{id} in the cloud, IndexedDB for a map that
+// lives only on this phone. The place itself only carries how many there are and one tiny picture for the list.
+const PH_MAX = 6, PH_SIDE = 1200, PH_BYTES = 280000;
+const PH = {};   // place id -> {at, list (newest first)}, kept while the app is open
+let PV = null;   // the photo open full screen: {pid, i}
+const photosRef = id => mapRef(id).collection('photos');
+const phCached = p => PH[p.id] && PH[p.id].at === (p.phAt || 0);
+const phKey = (m, pid) => m.meta.id + '|' + pid;
+const phUrl = blob => URL.createObjectURL(blob);
+let phDb;
+const phIDB = () => phDb ||= new Promise((res, rej) => { const r = indexedDB.open('mapnote-photos', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('ph', {keyPath: 'id'}).createIndex('k', 'k');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const phTx = async (mode, fn) => { const db = await phIDB(); return new Promise((res, rej) => { const tx = db.transaction('ph', mode), q = fn(tx.objectStore('ph'));
+  tx.oncomplete = () => res(q?.result); tx.onerror = tx.onabort = () => rej(tx.error); }); };
+const phDay = (at, long) => new Date(at).toLocaleDateString(lang, long ? {year: 'numeric', month: 'long', day: 'numeric'} : {month: 'short', day: 'numeric'});
+async function phLoad(m, p) {
+  if (phCached(p)) return PH[p.id].list;
+  const at = p.phAt || 0; let list;
+  if (m.meta.cloud) list = (await photosRef(m.meta.id).where('pid', '==', p.id).get()).docs.map(d => { const x = d.data();
+    return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, url: phUrl(new Blob([x.data.toUint8Array()], {type: 'image/jpeg'}))}; });
+  else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []).map(x => ({...x, url: phUrl(x.blob)}));
+  list.sort((a, b) => b.at - a.at);
+  PH[p.id]?.list.forEach(x => URL.revokeObjectURL(x.url));
+  PH[p.id] = {at, list}; return list;
+}
+// the place's own summary (count + tiny picture), so lists and other phones know without loading the photos
+function phSum(m, pid) {
+  const list = PH[pid]?.list || [], at = Date.now();
+  if (PH[pid]) PH[pid].at = at;
+  patchPlace(pid, {ph: list.length, thumb: list[0]?.th || '', phAt: at}, m);
+}
+function phStrip(p) {
+  const ok = phCached(p), n = ok ? PH[p.id].list.length : p.ph || 0;
+  const tiles = ok ? PH[p.id].list.map((x, i) => `<button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(x.cap)}"><span class="d">${esc(phDay(x.at))}</span></button>`)
+    : Array.from({length: n}, (_, i) => `<span class="pt ld">${i === 0 && p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : ''}</span>`);
+  return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}</div><div class="phs" id="phs">${tiles.join('')}${n < PH_MAX ? `<button class="pt add" onclick="phPick('${p.id}')"><b>＋</b>${t('phAdd')}</button>` : ''}</div></div>`;
+}
+const phRedraw = pid => { if (openView?.pid === pid) refreshSheet(); else if ($('#ls')) refreshSheet(); };
+// the phone's own chooser offers the camera and the photo library
+function phPick(pid) {
+  let inp = $('#phfile'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'phfile'; inp.accept = 'image/*'; inp.multiple = true; inp.hidden = true; document.body.append(inp); }
+  inp.value = ''; inp.onchange = () => { if (inp.files.length) phAddFiles(pid, inp.files); };
+  inp.click();
+}
+// smaller picture + a tiny one, both JPEG (re-drawing it also removes where it was taken)
+async function phShrink(file) {
+  const src = URL.createObjectURL(file), img = new Image();
+  try { img.src = src; await img.decode(); } finally { setTimeout(() => URL.revokeObjectURL(src), 1000); }
+  const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) throw new Error('empty');
+  const draw = (w, h, sx = 0, sy = 0, sw = W, sh = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); return c; };
+  const toBlob = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  let side = PH_SIDE, q = .74, blob, w, h;
+  for (let i = 0; i < 8; i++) {   // nearly always the first try; very detailed pictures get a bit smaller
+    const k = Math.min(1, side / Math.max(W, H)); w = Math.max(1, Math.round(W * k)); h = Math.max(1, Math.round(H * k));
+    blob = await toBlob(draw(w, h), q); if (!blob) throw new Error('encode');
+    if (blob.size <= PH_BYTES) break;
+    if (q > .55) q -= .1; else side = Math.round(side * .82);
+  }
+  if (blob.size > PH_BYTES) throw new Error('big');
+  const sq = Math.min(W, H), th = draw(80, 80, (W - sq) / 2, (H - sq) / 2, sq, sq).toDataURL('image/jpeg', .55);
+  return {blob, th, w, h};
+}
+async function phSave(m, x) { return m.meta.cloud
+  ? photosRef(m.meta.id).doc(x.id).set({pid: x.pid, data: firebase.firestore.Blob.fromUint8Array(new Uint8Array(await x.blob.arrayBuffer())), th: x.th, cap: x.cap, at: x.at, by: x.by, byName: x.byName, w: x.w, h: x.h})
+  : phTx('readwrite', s => s.put({id: x.id, k: phKey(m, x.pid), pid: x.pid, blob: x.blob, th: x.th, cap: x.cap, at: x.at, w: x.w, h: x.h})); }
+const phWhy = e => t(e?.code === 'permission-denied' ? 'phOff' : 'phFail');
+async function phAddFiles(pid, files) {
+  const m = M(), p = m.places.find(x => x.id === pid); if (!p || notReady(m)) return;
+  files = [...files];
+  $('#phs')?.classList.add('busy');
+  let list; try { list = await phLoad(m, p); } catch (e) { $('#phs')?.classList.remove('busy'); return toast(phWhy(e)); }
+  const room = PH_MAX - list.length; if (files.length > room) toast(t('phFull', PH_MAX));
+  let added = 0;
+  for (const f of files.slice(0, Math.max(0, room))) {
+    let img; try { img = await phShrink(f); } catch (e) { toast(t('phBad')); continue; }
+    const x = {id: uid(), pid, cap: '', at: Date.now() + added, ...img, url: phUrl(img.blob), ...(m.meta.cloud ? {by: CL.user.uid, byName: me().name} : {})};
+    list.unshift(x); added++;
+    // shown right away; if it can't be stored (e.g. not allowed), it's taken back and you're told
+    phSave(m, x).catch(e => { const i = list.indexOf(x); if (i >= 0) { list.splice(i, 1); phSum(m, pid); phRedraw(pid); } toast(phWhy(e)); });
+  }
+  $('#phs')?.classList.remove('busy');
+  if (added) { phSum(m, pid); phRedraw(pid); }
+}
+const phMine = (m, x) => !m.meta.cloud || x.by === CL.user?.uid;
+function phView(pid, i = 0) {
+  const list = PH[pid]?.list; if (!list?.length) return;
+  phClose(); PV = {pid, i: Math.min(i, list.length - 1)};
+  const el = document.createElement('div'); el.id = 'pv';
+  el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></div>
+    <div class="pvs" id="pvs">${list.map(x => `<div class="pvi"><img src="${x.url}" alt="" draggable="false"></div>`).join('')}</div>
+    <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><div class="dots" id="pvdots"></div></div>`;
+  document.body.append(el);
+  const s = $('#pvs'), cap = $('#pvcap');
+  s.scrollLeft = PV.i * s.clientWidth;
+  s.onscroll = () => { const k = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); if (PV && k !== PV.i && list[k]) { phCapSave(); PV.i = k; phMeta(); } };
+  cap.onfocus = () => el.classList.add('ed'); cap.onblur = () => { el.classList.remove('ed'); phCapSave(); };
+  cap.onkeydown = e => { if (e.key === 'Enter') cap.blur(); };
+  phMeta();
+}
+function phMeta() {
+  const m = M(), list = PH[PV.pid].list, x = list[PV.i], mine = phMine(m, x);
+  $('#pvn').textContent = list.length > 1 ? `${PV.i + 1} / ${list.length}` : '';
+  $('#pvcap').hidden = !mine; $('#pvcap').value = x.cap || ''; $('#pvtxt').hidden = mine || !x.cap; $('#pvtxt').textContent = x.cap || '';
+  $('#pvm').textContent = phDay(x.at, true) + (m.meta.cloud && x.byName ? ' · ' + t('phBy', x.byName) : '');
+  $('#pvd').hidden = !(mine || m.meta.owner === CL.user?.uid);
+  $('#pvdots').innerHTML = list.length > 1 ? list.map((_, k) => `<i${k === PV.i ? ' class="on"' : ''}></i>`).join('') : '';
+}
+function phCapSave() {
+  const m = M(), x = PV && PH[PV.pid]?.list[PV.i], v = ($('#pvcap')?.value || '').trim(); if (!x || !phMine(m, x) || v === (x.cap || '')) return;
+  x.cap = v;
+  (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).update({cap: v})
+    : phTx('readwrite', s => { const g = s.get(x.id); g.onsuccess = () => g.result && s.put({...g.result, cap: v}); })).catch(e => toast(phWhy(e)));
+  phRedraw(PV.pid);
+}
+function phClose() { if ($('#pv')) { phCapSave(); $('#pv').remove(); } PV = null; }
+function phDelCur() {
+  const m = M(), pid = PV.pid, list = PH[pid].list, x = list[PV.i]; if (!x || !confirm(t('phDelConfirm'))) return;
+  const i = PV.i; list.splice(i, 1); URL.revokeObjectURL(x.url);
+  (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).delete() : phTx('readwrite', s => s.delete(x.id))).catch(e => toast(phWhy(e)));
+  phSum(m, pid); phRedraw(pid);
+  $('#pv').remove(); PV = null; if (list.length) phView(pid, Math.min(i, list.length - 1));
+}
+document.addEventListener('keydown', e => { if (!PV) return;
+  if (e.key === 'Escape') { e.stopPropagation(); return document.activeElement === $('#pvcap') ? $('#pvcap').blur() : phClose(); }
+  if (document.activeElement === $('#pvcap')) return;
+  const s = $('#pvs'), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (d) s.scrollTo({left: (PV.i + d) * s.clientWidth, behavior: 'smooth'});
+}, true);
+// a place erased for good takes its photos with it
+async function phDrop(m, pid) {
+  delete PH[pid];
+  if (m.meta.cloud) { const q = await photosRef(m.meta.id).where('pid', '==', pid).get(); await Promise.all(q.docs.map(d => d.ref.delete())); }
+  else await phTx('readwrite', s => { const r = s.index('k').openKeyCursor(IDBKeyRange.only(phKey(m, pid))); r.onsuccess = () => { const c = r.result; if (c) { s.delete(c.primaryKey); c.continue(); } }; });
+}
+async function phDropMap(m) {
+  if (m.meta.cloud) { const q = await photosRef(m.meta.id).get(); for (let i = 0; i < q.docs.length; i += 400) { const b = CL.db.batch(); q.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); } }
+  else await phTx('readwrite', s => { const r = s.index('k').openKeyCursor(IDBKeyRange.bound(m.meta.id + '|', m.meta.id + '|\uffff')); r.onsuccess = () => { const c = r.result; if (c) { s.delete(c.primaryKey); c.continue(); } }; });
+}
+// a map kept on this phone is being put in the cloud: its photos go along
+async function phToCloud(from, to) {
+  if (!to || !from.places.some(p => p.ph)) return;
+  const all = (await phTx('readonly', s => s.index('k').getAll(IDBKeyRange.bound(from.meta.id + '|', from.meta.id + '|\uffff')))) || [];
+  for (const x of all) await phSave(to, {...x, cap: x.cap || '', by: CL.user.uid, byName: me().name});
+  await phDropMap(from);
+}
+
 /* ================= data mutations (local or cloud) ================= */
 // Create or fully replace places (new places, imports, uploads). Returns a promise that resolves
 // once the server has every write (immediately for local maps).
@@ -1355,9 +1538,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '86';
+const APP_VERSION = '87';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-19T09:58Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-19T15:24Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1820,11 +2003,13 @@ function showPlace(id, pan = true) {
     ${p.needsCheck ? `<div class="store warn" style="margin-top:0">${t('needsCheck')}
       ${GKEY() ? `<div class="row2"><button class="btn primary" onclick="gFixOne('${p.id}',this)">🔎 ${t('gFix')}</button></div>` : ''}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
+    ${phStrip(p)}
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
       <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}));
   if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
+  if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
   if (pan) focusOn([p.lat, p.lng]);
   if (GKEY() && !p.needsCheck) gCard(p);
   const o = origin();
@@ -2350,7 +2535,7 @@ function showList() {
       ${F.onlyCheck ? `<button class="pill" onclick="recheckNearby()">🔎 ${t(GKEY() ? 'recheckG' : 'recheck')}</button> <button class="pill" onclick="showGImport()">${BRAND.gmaps} My Maps (.kml)</button>` : ''}</div>` : ''}
     <div class="qsticky"><div class="inwrap">${ic('search')}<input id="lf" type="search" value="${esc(F.q || '')}" placeholder="${esc(t('filterPh'))}"></div></div>
     <div id="ls">${items.map(({p, d, r}) => { const c = mainTag(p); const tn = (p.tags || []).map(tagOf).filter(Boolean).map(tagName).join(' · ');
-      return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="fromList('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span></div>`; }).join('')}</div>`
+      return `<div class="item" data-pk="${M().meta.id}|${p.id}" onclick="fromList('${p.id}')">${pickMark(M().meta.id, p.id)}<div class="dot" style="--c:${c.color}">${c.emoji}${p.status === 'been' ? '<i class="ok">✓</i>' : ''}</div><div class="t"><b>${esc(p.name)}</b><small>${p.needsCheck ? `<span class="bdg warn">${t('badgeCheck')}</span>` : ''}${starsRO(p.rating)}${esc(tn || t('uncategorized'))}${p.note ? ' · ' + esc(p.note) : ''}</small></div><span class="d">${r ? `${fmtDur(r.t)}<small>${fmtDist(r.d)}</small>` : `≈ ${fmtDist(d)}`}</span>${p.thumb ? `<img class="lth" src="${esc(p.thumb)}" alt="" loading="lazy">` : ''}</div>`; }).join('')}</div>`
     : `<div class="empty"><div class="big">🗺️</div><b>${t('empty')}</b><p class="hint">${t('emptyHint')}</p></div>`, () => showList(), {sel: items.length > 0, selTags: true});
   const lf = $('#lf');
   const applyF = () => { F.q = lf.value; document.querySelectorAll('#ls .item').forEach(r => r.style.display = r.textContent.toLowerCase().includes(F.q.toLowerCase()) ? '' : 'none'); };
@@ -2478,7 +2663,8 @@ async function copyCode(id) {
 }
 function uploadMap(id) {
   const m = DB.maps[id]; m.meta.uploading = true;
-  createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m)))
+  const done = createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m))), nid = DB.cur;
+  done.then(() => phToCloud(m, DB.maps[nid]).catch(() => {}))   // photos kept on this phone go up too
     .then(() => { delete DB.maps[id]; persist(); render(); toast(t('uploadDone')); })   // local copy kept until the cloud has it all
     .catch(e => { m.meta.uploading = false; toast(e.message); });
   showInvite(DB.cur);
@@ -2501,11 +2687,13 @@ function deleteMap(id) {
     CL.unsubs[id]?.(); delete CL.unsubs[id];
     const ids = m.places.map(p => p.id);
     (async () => {
+      await phDropMap(m).catch(() => {});   // photos first: afterwards nobody may touch them
       for (let i = 0; i < ids.length; i += 400) { const b = CL.db.batch(); ids.slice(i, i + 400).forEach(x => b.delete(placesRef(id).doc(x))); await b.commit(); }
       if (isShortCode(m.meta.joinCode)) await codeRef(m.meta.joinCode).delete().catch(() => {});
       await mapRef(id).delete();
     })().catch(e => toast(e.message));
   }
+  else phDropMap(m).catch(() => {});
   delete DB.maps[id]; afterRemoveMap(id);
 }
 function afterRemoveMap(id) { if (id) dropPend(id); ensureMap(); DB.cur = Object.keys(DB.maps)[0]; F.tags.clear(); persist(); render(); showMaps(); }
