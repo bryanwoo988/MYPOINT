@@ -2793,7 +2793,8 @@ async function locate(recenter = true, quiet = false) {
   if (recenter && GPS) map.setView([GPS.lat, GPS.lng], Math.max(map.getZoom(), 16));
   // already blocked: say so at once (and how to turn it on), instead of a tap that seems to do nothing
   const perm = await navigator.permissions?.query({name: 'geolocation'}).then(x => x.state, () => '').catch(() => '');
-  if (perm === 'denied') return quiet || toast(gpsDeniedMsg());
+  // (a browser's 'denied' isn't always right: we still ask, and only a refused request counts as blocked)
+  void perm;
   const btn = $('#locbtn'), ms = matchMedia('(pointer: coarse)').matches ? 8000 : 15000;   // computers find you by Wi-Fi: slower
   if (!quiet) btn?.classList.add('busy');
   gpsWhy = ''; gpsErr.info = '';   // this try's answer only

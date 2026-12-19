@@ -16,7 +16,7 @@ const fakeDenied=()=>{const deny=(ok,err)=>setTimeout(()=>err&&err({code:1,messa
   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:deny,watchPosition:(a,e)=>{deny(a,e);return 1;},clearWatch(){}}});
   Object.defineProperty(navigator,'permissions',{value:{query:()=>Promise.resolve({state:'denied'})}});};
 let p=await open({userAgent:MAC},fakeDenied);
-await p.click('#locbtn');await sleep(400);
+await p.click('#locbtn');await sleep(600);
 let tt=await toastTxt(p);
 ok('Mac Safari, location off: says so at once, with the Safari steps',/定位被關掉了/.test(tt)&&/Safari「設定 → 網站 → 位置」/.test(tt),tt);
 ok('… the message stays long enough to read',await p.evaluate(()=>new Promise(r=>setTimeout(()=>r($('#toast').classList.contains('on')),4500))));
