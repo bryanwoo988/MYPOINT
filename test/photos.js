@@ -12,7 +12,7 @@ const big=Buffer.from((await mk.evaluate(()=>{const c=document.createElement('ca
 await mk.close();
 const pick=async(p,files)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#phs .pt.add')]);await fc.setFiles(files);};
 const jpg=n=>({name:n+'.jpg',mimeType:'image/jpeg',buffer:big});
-const tiles=p=>p.evaluate(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld)').length);
+const tiles=p=>p.evaluate(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld):not(.wait)').length);
 const toastTxt=p=>p.evaluate(()=>$('#toast').classList.contains('on')?$('#toast').textContent:'');
 
 /* ---------- a map kept on this phone ---------- */
@@ -23,7 +23,9 @@ await p.goto('http://localhost:8766/');await sleep(2500);
 await p.evaluate(()=>{const w=$('#welcome');if(w&&!w.hidden)hideWelcome();setLang('zh-CN');
   putPlaces([normP({id:'mc',name:'McDonalds',lat:3.1073,lng:101.4567,status:'been'}),normP({id:'x2',name:'Other',lat:3.11,lng:101.46})]);showPlace('mc');});await sleep(600);
 ok('card: a "加照片" tile, no photos yet',await p.evaluate(()=>!!$('#phs .pt.add')&&/加照片/.test($('#phs').textContent))&&await tiles(p)===0);
-await pick(p,[jpg('burger')]);await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add)').length===1,null,{timeout:15000});await sleep(300);
+await p.evaluate(()=>{window.SAW=0;new MutationObserver(()=>{if(document.querySelector('#phs .pt.wait'))SAW++;}).observe($('#sheet'),{childList:true,subtree:true});});
+await pick(p,[jpg('burger')]);await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.wait)').length===1,null,{timeout:15000});await sleep(300);
+ok('while the picture is being made ready: a turning "处理中…" tile, gone when it is done',await p.evaluate(()=>SAW>0&&!document.querySelector('#phs .pt.wait')),await p.evaluate(()=>SAW));
 let st=await p.evaluate(async()=>{const pl=M().places.find(x=>x.id==='mc'),x=PH.mc.list[0];const im=new Image();im.src=x.url;await im.decode();
   return {ph:pl.ph,thumb:(pl.thumb||'').slice(0,23),thLen:(pl.thumb||'').length,size:x.blob.size,w:im.naturalWidth,h:im.naturalHeight,type:x.blob.type};});
 ok('one photo on the card; the place knows (count + tiny picture)',st.ph===1&&st.thumb==='data:image/jpeg;base64,'&&st.thLen<6000,st);
@@ -45,7 +47,7 @@ ok('list: the place with a photo shows a small picture, the other one none',awai
 // at most 6
 await p.evaluate(()=>showPlace('mc'));await sleep(500);
 await pick(p,[1,2,3,4,5,6,7].map(i=>jpg('f'+i)));
-await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add)').length===6,null,{timeout:30000}).catch(()=>{});await sleep(300);
+await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.wait)').length===6&&!document.querySelector('#phs .pt.wait'),null,{timeout:30000}).catch(()=>{});await sleep(300);
 ok('7 more picked: stops at 6, says so, and the add tile is gone',await tiles(p)===6&&await p.evaluate(()=>!$('#phs .pt.add')&&M().places.find(x=>x.id==='mc').ph===6));
 // swipe to the next, delete it
 if(process.env.SHOT){await p.evaluate(()=>{const s=$('#sheet');s.scrollTop=s.scrollHeight;});await sleep(300);await p.screenshot({path:process.env.SHOT+'/r-card.png'});}await p.click('#phs .pt:nth-child(2)');await sleep(300);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/r-view.png'});

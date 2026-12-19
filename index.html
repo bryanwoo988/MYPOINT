@@ -296,6 +296,9 @@ a.cv2{color:#1a73e8!important}
 .phs .pt.add{border:1.5px dashed color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
 .phs .pt.add b{font-size:24px;font-weight:400;line-height:1}
 .phs.busy .pt.add{opacity:.5;pointer-events:none}
+.phs .pt.wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:600;color:var(--ink-2);cursor:default}
+.phs .pt.wait i{width:22px;height:22px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--c) 25%,transparent);border-top-color:var(--c);animation:phspin .8s linear infinite}
+@keyframes phspin{to{transform:rotate(360deg)}}
 .item .lth{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
 #pv{position:fixed;inset:0;z-index:1100;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:pan-x}
 #pv .pvt{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;font-size:15px;font-weight:600}
@@ -563,7 +566,7 @@ document.getElementById('sp-t').textContent=T[0];document.getElementById('sp-b')
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
-    photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
+    phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
@@ -623,7 +626,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
-    photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
+    phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
@@ -683,7 +686,7 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
-    photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
+    phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
@@ -1294,6 +1297,7 @@ function maybeNagLink() {
 // the camera's GPS data) and kept as its own record: maps/{map}/photos/{id} in the cloud, IndexedDB for a map that
 // lives only on this phone. The place itself only carries how many there are and one tiny picture for the list.
 const PH_MAX = 6, PH_SIDE = 1200, PH_BYTES = 280000;
+const PHW = {};  // place id -> how many picked pictures are still being made ready (shown as turning tiles)
 const PH = {};   // place id -> {at, list (newest first)}, kept while the app is open
 let PV = null;   // the photo open full screen: {pid, i}
 const photosRef = id => mapRef(id).collection('photos');
@@ -1325,9 +1329,10 @@ function phSum(m, pid) {
 }
 function phStrip(p) {
   const ok = phCached(p), n = ok ? PH[p.id].list.length : p.ph || 0;
+  const wait = Array.from({length: PHW[p.id] || 0}, () => `<span class="pt wait"><i></i>${t('phWait')}</span>`).join('');
   const tiles = ok ? PH[p.id].list.map((x, i) => `<button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(x.cap)}"><span class="d">${esc(phDay(x.at))}</span></button>`)
     : Array.from({length: n}, (_, i) => `<span class="pt ld">${i === 0 && p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : ''}</span>`);
-  return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}</div><div class="phs" id="phs">${tiles.join('')}${n < PH_MAX ? `<button class="pt add" onclick="phPick('${p.id}')"><b>＋</b>${t('phAdd')}</button>` : ''}</div></div>`;
+  return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}</div><div class="phs${wait ? ' busy' : ''}" id="phs">${wait}${tiles.join('')}${n + (PHW[p.id] || 0) < PH_MAX ? `<button class="pt add" onclick="phPick('${p.id}')"><b>＋</b>${t('phAdd')}</button>` : ''}</div></div>`;
 }
 const phRedraw = pid => { if (openView?.pid === pid) refreshSheet(); else if ($('#ls')) refreshSheet(); };
 // the phone's own chooser offers the camera and the photo library
@@ -1362,19 +1367,22 @@ const phWhy = e => t(e?.code === 'permission-denied' ? 'phOff' : 'phFail');
 async function phAddFiles(pid, files) {
   const m = M(), p = m.places.find(x => x.id === pid); if (!p || notReady(m)) return;
   files = [...files];
-  $('#phs')?.classList.add('busy');
-  let list; try { list = await phLoad(m, p); } catch (e) { $('#phs')?.classList.remove('busy'); return toast(phWhy(e)); }
+  // right away: a turning tile for each picture picked, until it is ready
+  const wait = n => { n > 0 ? PHW[pid] = n : delete PHW[pid]; if (openView?.pid === pid && $('#phw')) $('#phw').outerHTML = phStrip(p); };
+  wait(Math.min(files.length, Math.max(1, PH_MAX - (phCached(p) ? PH[pid].list.length : p.ph || 0))));
+  let list; try { list = await phLoad(m, p); } catch (e) { wait(0); return toast(phWhy(e)); }
   const room = PH_MAX - list.length; if (files.length > room) toast(t('phFull', PH_MAX));
-  let added = 0;
-  for (const f of files.slice(0, Math.max(0, room))) {
-    let img; try { img = await phShrink(f); } catch (e) { toast(t('phBad')); continue; }
+  files = files.slice(0, Math.max(0, room));
+  let added = 0, left = files.length; wait(left);
+  for (const f of files) {
+    let img; try { img = await phShrink(f); } catch (e) { toast(t('phBad')); wait(--left); continue; }
     const x = {id: uid(), pid, cap: '', at: Date.now() + added, ...img, url: phUrl(img.blob), ...(m.meta.cloud ? {by: CL.user.uid, byName: me().name} : {})};
-    list.unshift(x); added++;
+    list.unshift(x); added++; left--; left > 0 ? PHW[pid] = left : delete PHW[pid];
     // shown right away; if it can't be stored (e.g. not allowed), it's taken back and you're told
     phSave(m, x).catch(e => { const i = list.indexOf(x); if (i >= 0) { list.splice(i, 1); phSum(m, pid); phRedraw(pid); } toast(phWhy(e)); });
+    phSum(m, pid); phRedraw(pid);   // each one appears as soon as it is ready
   }
-  $('#phs')?.classList.remove('busy');
-  if (added) { phSum(m, pid); phRedraw(pid); }
+  wait(0);
 }
 const phMine = (m, x) => !m.meta.cloud || x.by === CL.user?.uid;
 function phView(pid, i = 0) {
@@ -1538,9 +1546,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '87';
+const APP_VERSION = '88';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-19T15:24Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-19T15:48Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
