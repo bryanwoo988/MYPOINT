@@ -49,6 +49,30 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid in mapData().members
           && (resource.data.get('deleted', false) == true || request.auth.uid == mapData().owner);
       }
+
+      // photos of a place: one small picture per record (shrunk on the phone before it gets here)
+      match /photos/{photoId} {
+        function mapData() { return get(/databases/$(db)/documents/maps/$(mapId)).data; }
+        function member() { return signedIn() && request.auth.uid in mapData().members; }
+        function placePath() { return /databases/$(db)/documents/maps/$(mapId)/places/$(resource.data.pid); }
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.keys().hasOnly(['pid', 'data', 'th', 'cap', 'at', 'by', 'byName', 'w', 'h'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.pid is string
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 300000
+          && request.resource.data.th is string && request.resource.data.th.size() <= 12000
+          && request.resource.data.cap is string && request.resource.data.cap.size() <= 200;
+        // only the words can change, and only by whoever added the photo
+        allow update: if member() && resource.data.by == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
+          && request.resource.data.cap is string && request.resource.data.cap.size() <= 200;
+        // removed by whoever added it or the map's owner; anyone in the map may clear the photos of a place
+        // that is in the trash or already gone
+        allow delete: if member()
+          && (resource.data.by == request.auth.uid || request.auth.uid == mapData().owner
+              || !exists(placePath()) || get(placePath()).data.get('deleted', false) == true);
+      }
     }
   }
 }
