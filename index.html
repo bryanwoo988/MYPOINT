@@ -155,6 +155,11 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 .round img{width:100%;height:100%;object-fit:cover}
 #chips{display:flex;gap:8px;overflow-x:auto;pointer-events:auto;padding:2px 12px 8px;margin:0 -12px;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
+/* more tags off to the side: that edge fades out, so you can tell the row goes on */
+#chips.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+#chips.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+#chips.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+#chips.drag{cursor:grabbing;user-select:none}
 .chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-sm);font-size:14px;font-weight:600;transition:background .15s}
 .chip .e{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:12px}
 .chip .n{color:var(--ink-3);font-weight:500;font-size:12px}
@@ -194,6 +199,9 @@ html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
   html.typing #sheet:not(.open){opacity:0;transform:none;pointer-events:none;transition:opacity .18s}}
 @keyframes sheetDrop{from{opacity:0;transform:translateY(-14px)}}
 @media (min-width:760px){
+  /* computers / tablets: every tag on screen, on as many rows as it takes (a very long list scrolls) */
+  #chips{flex-wrap:wrap;overflow-x:visible;overflow-y:auto;max-height:40vh;-webkit-mask-image:none!important;mask-image:none!important}
+  #chips .sep{height:22px;align-self:center}
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
 }
@@ -1344,9 +1352,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '81';
+const APP_VERSION = '82';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-17T15:26Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-19T08:37Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1637,7 +1645,7 @@ function render() {
       const n = nTag[c.id] || 0;
       return `<button class="chip ${F.tags.has(c.id) ? 'sel' : ''}" style="--c:${c.color}" onclick="toggleTag('${c.id}')"><span class="e">${c.emoji}</span>${esc(tagName(c))}<span class="n">${n}</span></button>`;
     }).join('');
-  if (chips !== render.chips) { $('#chips').innerHTML = render.chips = chips; }   // same chips: leave them (keeps their scroll and taps smooth)
+  if (chips !== render.chips) { $('#chips').innerHTML = render.chips = chips; chipEdges(); }   // same chips: leave them (keeps their scroll and taps smooth)
   const spotSig = JSON.stringify(PREFS.spots.map(s => [s.lat, s.lng, s.emoji, s.name, s.kind]));
   if (homeMarker && spotSig === render.spots) return;
   render.spots = spotSig;
@@ -1662,6 +1670,32 @@ function drawPins(vis = visible()) {
   for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); }
 }
 map.on('moveend', () => drawPins());
+// The tag row (one row on phones): fade the edge that has more; with a mouse, the wheel scrolls it sideways and
+// you can drag it (a drag doesn't count as tapping a tag)
+function chipEdges() {
+  const el = $('#chips'), over = el.scrollWidth > el.clientWidth + 2;
+  el.classList.toggle('more-l', over && el.scrollLeft > 2);
+  el.classList.toggle('more-r', over && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+}
+(() => {
+  const el = $('#chips');
+  el.addEventListener('scroll', chipEdges, {passive: true}); addEventListener('resize', chipEdges);
+  el.addEventListener('wheel', e => {
+    if (el.scrollWidth <= el.clientWidth + 2) return;   // all on screen (wrapped): nothing to scroll sideways
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return;
+    e.preventDefault(); el.scrollLeft += e.deltaMode === 1 ? d * 30 : d;
+  }, {passive: false});
+  let drag = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) drag = {x: e.clientX, left: el.scrollLeft, moved: false}; });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) { drag.moved = true; el.classList.add('drag'); } if (drag.moved) el.scrollLeft = drag.left - dx; });
+  addEventListener('pointerup', () => { if (drag?.moved) setTimeout(() => el.classList.remove('drag')); else el.classList.remove('drag');
+    const was = drag; drag = null; if (!was?.moved) return;
+    // the click that ends the drag isn't a tap on a tag (and if none comes, nothing is left waiting)
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    el.addEventListener('click', eat, {capture: true, once: true}); setTimeout(() => el.removeEventListener('click', eat, {capture: true})); });
+})();
 function toggleTag(id) { F.tags.has(id) ? F.tags.delete(id) : F.tags.add(id); render(); }
 
 /* ================= helpers ================= */
