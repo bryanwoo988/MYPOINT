@@ -2791,10 +2791,9 @@ const gpsDeniedMsg = () => t(IOS ? 'gpsDeniedIOS' : /Macintosh/.test(navigator.u
 async function locate(recenter = true, quiet = false) {
   if (!navigator.geolocation) return quiet || toast(t('noGps'));
   if (recenter && GPS) map.setView([GPS.lat, GPS.lng], Math.max(map.getZoom(), 16));
-  // already blocked: say so at once (and how to turn it on), instead of a tap that seems to do nothing
-  const perm = await navigator.permissions?.query({name: 'geolocation'}).then(x => x.state, () => '').catch(() => '');
-  // (a browser's 'denied' isn't always right: we still ask, and only a refused request counts as blocked)
-  void perm;
+  // Ask for the location right away, inside the tap: Safari (iPhone and Mac) only allows a location request that
+  // comes straight from a tap. Waiting for anything first (v83-v84 asked the browser's permission state) made it
+  // refuse, or on some iPhones never answer, so the button did nothing.
   const btn = $('#locbtn'), ms = matchMedia('(pointer: coarse)').matches ? 8000 : 15000;   // computers find you by Wi-Fi: slower
   if (!quiet) btn?.classList.add('busy');
   gpsWhy = ''; gpsErr.info = '';   // this try's answer only
