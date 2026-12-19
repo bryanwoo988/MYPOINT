@@ -35,8 +35,8 @@ const f=await p.evaluate(()=>FORM&&{lat:FORM.lat,lng:FORM.lng});
 ok('"add at my location" waits for a fresh position (not the 2-minute-old one)',f&&Math.abs(f.lat-3.107)<1e-6,f);
 await p.evaluate(()=>closeSheet());
 // locate button with very rough location → explains how to turn on Precise Location
-await p.evaluate(()=>{GPS=null});const lp=p.evaluate(()=>locate());await sleep(300);
-await ctx.setGeolocation({latitude:3.3,longitude:101.9,accuracy:3000});await lp;await sleep(300);
+await ctx.setGeolocation({latitude:3.3,longitude:101.9,accuracy:3000});await sleep(300);
+await p.evaluate(()=>{GPS=null});await p.evaluate(()=>locate());await sleep(300);
 const tt=await p.$eval('#toast',x=>x.textContent);
-ok('very rough location: says so and how to turn on Precise Location',tt.includes('精确位置')&&tt.includes('3 km'),tt);
+ok('very rough location: says so and how to turn on Precise Location',tt.includes('精确位置')&&tt.includes('3 km'),[tt,await p.evaluate(()=>JSON.stringify(GPS))]);
 ok('no JS errors',errs.length===0,errs);console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();})();
