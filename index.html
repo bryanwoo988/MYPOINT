@@ -246,7 +246,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .cmenu button+button{border-top:1px solid var(--line);border-radius:0}.cmenu button:active{background:var(--surface-2)}
 .cmenu b{display:block;font-size:15px;font-weight:600}.cmenu small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 @keyframes cmIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
-.ph.two{padding-right:84px}
+.ph.full{padding-right:0}.ph.full h2{overflow-wrap:anywhere}
+.ptop{height:38px;margin:0 0 10px}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:13px;background:color-mix(in srgb,var(--c) 15%,var(--surface));font-size:13px;font-weight:700}
 .tg .e{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:12px}
@@ -1572,9 +1573,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '89';
+const APP_VERSION = '90';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-20T00:11Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-20T09:11Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2010,10 +2011,10 @@ function showPlace(id, pan = true) {
   const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id;
   sheet('', `<div style="--c:${c.color}">
     ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>`
-      : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : ''}
+      : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : '<div class="ptop"></div>'}
     <button class="x pcopy" onclick="copyMenu(this,'${p.id}')" aria-label="${t('copyBtn')}">${ic('copy')}</button>
     <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
-    <div class="ph${NEAR?.back || PBACK ? '' : ' two'}"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
+    <div class="ph full"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
     ${tags.length ? `<div class="tagrow">${tags.map(x => `<span class="tg" style="--c:${x.color}"><span class="e">${x.emoji}</span>${esc(tagName(x))}</span>`).join('')}</div>` : ''}
     <div class="qrow">
