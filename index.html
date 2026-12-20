@@ -299,6 +299,14 @@ a.cv2{color:#1a73e8!important}
 .phs .pt.wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:600;color:var(--ink-2);cursor:default}
 .phs .pt.wait i{width:22px;height:22px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--c) 25%,transparent);border-top-color:var(--c);animation:phspin .8s linear infinite}
 @keyframes phspin{to{transform:rotate(360deg)}}
+/* computer: no sideways scrolling with a mouse, so the photos sit in rows of four */
+@media(min-width:760px){.phs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.phs .pt{width:auto;height:auto;aspect-ratio:1}}
+#phw.over .phs{outline:2px dashed var(--c);outline-offset:6px;border-radius:14px}
+#pv .pvnav{display:none;position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;align-items:center;justify-content:center;cursor:pointer;padding:0 0 4px}
+#pv .pvnav:hover,#pv .pvb:hover{background:rgba(255,255,255,.28)}
+#pv .pvnav.l{left:16px}#pv .pvnav.r{right:16px}
+@media(hover:hover) and (pointer:fine){#pv .pvnav:not([hidden]){display:flex}#pv .pvi{cursor:zoom-out}#pv .pvi img{cursor:default}}
+@media(min-width:760px){#pv .pvc{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;text-align:center}#pv #pvcap{text-align:center}#pv .pvs{padding:0 80px;box-sizing:border-box;scroll-padding:0 80px}}
 .item .lth{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
 #pv{position:fixed;inset:0;z-index:1100;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:pan-x}
 #pv .pvt{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;font-size:15px;font-weight:600}
@@ -1036,7 +1044,8 @@ function migrateLocal() {
     if (!live(m).length) { delete DB.maps[id]; continue; }
     moved++; m.meta.uploading = true;
     // the local copy is only removed after the server has confirmed every write
-    createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m)))
+    const done = createMap(m.meta.name, m.meta.emoji, true, clean(m.tags), clean(live(m))), nid = DB.cur;
+    done.then(() => phToCloud(m, DB.maps[nid]).catch(() => {}))   // photos kept on this phone go up too
       .then(() => { delete DB.maps[id]; persist(); render(); })
       .catch(e => { m.meta.uploading = false; toast(e.message); });
     if (id === wasCur) newCur = DB.cur;
@@ -1314,8 +1323,10 @@ const phDay = (at, long) => new Date(at).toLocaleDateString(lang, long ? {year: 
 async function phLoad(m, p) {
   if (phCached(p)) return PH[p.id].list;
   const at = p.phAt || 0; let list;
-  if (m.meta.cloud) list = (await photosRef(m.meta.id).where('pid', '==', p.id).get()).docs.map(d => { const x = d.data();
-    return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, url: phUrl(new Blob([x.data.toUint8Array()], {type: 'image/jpeg'}))}; });
+  if (m.meta.cloud) { const q = await photosRef(m.meta.id).where('pid', '==', p.id).get();
+    if (q.metadata.fromCache && q.size < (p.ph || 0)) throw new Error('offline');
+    list = q.docs.map(d => { const x = d.data();
+    return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, url: phUrl(new Blob([x.data.toUint8Array()], {type: 'image/jpeg'}))}; }); }
   else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []).map(x => ({...x, url: phUrl(x.blob)}));
   list.sort((a, b) => b.at - a.at);
   PH[p.id]?.list.forEach(x => URL.revokeObjectURL(x.url));
@@ -1391,13 +1402,15 @@ function phView(pid, i = 0) {
   const el = document.createElement('div'); el.id = 'pv';
   el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></div>
     <div class="pvs" id="pvs">${list.map(x => `<div class="pvi"><img src="${x.url}" alt="" draggable="false"></div>`).join('')}</div>
+    <button class="pvnav l" id="pvl" onclick="phStep(-1)" aria-label="‹">‹</button><button class="pvnav r" id="pvr" onclick="phStep(1)" aria-label="›">›</button>
     <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><div class="dots" id="pvdots"></div></div>`;
   document.body.append(el);
   const s = $('#pvs'), cap = $('#pvcap');
-  s.scrollLeft = PV.i * s.clientWidth;
-  s.onscroll = () => { const k = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); if (PV && k !== PV.i && list[k]) { phCapSave(); PV.i = k; phMeta(); } };
+  s.scrollLeft = PV.i * s.firstElementChild.offsetWidth;
+  s.onscroll = () => { const k = Math.round(s.scrollLeft / Math.max(1, s.firstElementChild.offsetWidth)); if (PV && k !== PV.i && list[k]) { phCapSave(); PV.i = k; phMeta(); } };
   cap.onfocus = () => el.classList.add('ed'); cap.onblur = () => { el.classList.remove('ed'); phCapSave(); };
   cap.onkeydown = e => { if (e.key === 'Enter') cap.blur(); };
+  s.onclick = e => { if (!e.target.closest('img') && matchMedia('(hover: hover) and (pointer: fine)').matches) phClose(); };   // computer: click beside the picture to close
   phMeta();
 }
 function phMeta() {
@@ -1406,8 +1419,10 @@ function phMeta() {
   $('#pvcap').hidden = !mine; $('#pvcap').value = x.cap || ''; $('#pvtxt').hidden = mine || !x.cap; $('#pvtxt').textContent = x.cap || '';
   $('#pvm').textContent = phDay(x.at, true) + (m.meta.cloud && x.byName ? ' · ' + t('phBy', x.byName) : '');
   $('#pvd').hidden = !(mine || m.meta.owner === CL.user?.uid);
+  $('#pvl').hidden = PV.i === 0; $('#pvr').hidden = PV.i >= list.length - 1;
   $('#pvdots').innerHTML = list.length > 1 ? list.map((_, k) => `<i${k === PV.i ? ' class="on"' : ''}></i>`).join('') : '';
 }
+function phStep(d) { const s = $('#pvs'), w = s.firstElementChild.offsetWidth; s.scrollTo({left: (PV.i + d) * w, behavior: 'smooth'}); }
 function phCapSave() {
   const m = M(), x = PV && PH[PV.pid]?.list[PV.i], v = ($('#pvcap')?.value || '').trim(); if (!x || !phMine(m, x) || v === (x.cap || '')) return;
   x.cap = v;
@@ -1426,9 +1441,20 @@ function phDelCur() {
 document.addEventListener('keydown', e => { if (!PV) return;
   if (e.key === 'Escape') { e.stopPropagation(); return document.activeElement === $('#pvcap') ? $('#pvcap').blur() : phClose(); }
   if (document.activeElement === $('#pvcap')) return;
-  const s = $('#pvs'), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-  if (d) s.scrollTo({left: (PV.i + d) * s.clientWidth, behavior: 'smooth'});
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (d) { e.preventDefault(); phStep(d); }
 }, true);
+// computer: drop pictures on the open place, or paste one (a screenshot, a copied picture)
+const phFiles = dt => [...(dt?.files || [])].filter(f => /^image\//.test(f.type));
+const phHasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+document.addEventListener('dragover', e => { if (!phHasFiles(e)) return; e.preventDefault();   // never let the browser open the dropped file instead of the app
+  const on = !PV && openView?.pid && e.target.closest?.('#sheet'); e.dataTransfer.dropEffect = on ? 'copy' : 'none'; $('#phw')?.classList.toggle('over', !!on); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#phw')?.classList.remove('over'); });
+document.addEventListener('drop', e => { if (!phHasFiles(e)) return; e.preventDefault(); $('#phw')?.classList.remove('over');
+  if (PV || !openView?.pid || !e.target.closest?.('#sheet')) return;
+  const f = phFiles(e.dataTransfer); f.length ? phAddFiles(openView.pid, f) : toast(t('phBad')); });
+document.addEventListener('paste', e => { if (PV || !openView?.pid || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  const f = phFiles(e.clipboardData); if (f.length) { e.preventDefault(); phAddFiles(openView.pid, f); } });
 // a place erased for good takes its photos with it
 async function phDrop(m, pid) {
   delete PH[pid];
@@ -1546,9 +1572,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '88';
+const APP_VERSION = '89';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-19T15:48Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-20T00:11Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
