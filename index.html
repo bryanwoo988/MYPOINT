@@ -842,6 +842,7 @@ const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
 let DB = loadLocal();
+setTimeout(() => phThumbs().catch(() => {}), 0);
 // A copy of your cloud maps on this phone, so they show instantly when the app opens or you sign back in
 // (Firebase takes a moment to start and fetch). Only shown again to the same account; the server always wins.
 const CKEY = 'mapnote.cloud', UKEY = 'mapnote.uid';
@@ -863,7 +864,7 @@ function saveCloudCache() {
       const {id, name, emoji, owner, members, memberInfo, joinCode} = m.meta;
       maps[k] = {meta: {id, name, emoji, owner, members, memberInfo, joinCode}, tags: m.tags, places: m.places};
     }
-    try { localStorage.setItem(CKEY, JSON.stringify({uid: CL.user.uid, cur: DB.cur, maps})); }
+    try { localStorage.setItem(CKEY, JSON.stringify({uid: CL.user.uid, cur: DB.cur, maps}, noThumb)); }
     catch (e) { try { localStorage.removeItem(CKEY); } catch (e2) {} }   // too big for this phone: just load from the cloud
   }, 600);
 }
@@ -909,10 +910,12 @@ function loadLocal() {
     tags: old?.cats ? old.cats.map(c => ({...c})) : defaultTags(), places: (old?.places || []).map(p => normP(p))};
   return d;
 }
+// (a shared map gets them back from the cloud's own copy; a map on this phone from its photos, see phThumbs)
+function noThumb(k, v) { return k === 'thumb' ? undefined : v; }
 function persist() {
   const out = {cur: DB.cur, home: DB.home, maps: {}};
   for (const [k, m] of Object.entries(DB.maps)) if (!m.meta.cloud) out.maps[k] = m;
-  try { localStorage.setItem(LKEY, JSON.stringify(out)); } catch (e) { toast(t('storageFull')); }
+  try { localStorage.setItem(LKEY, JSON.stringify(out, noThumb)); } catch (e) { toast(t('storageFull')); }
 }
 function ensureMap() {
   if (!Object.keys(DB.maps).length) DB.maps.local = {meta: {id: 'local', name: '', emoji: '🗺️', cloud: false}, tags: defaultTags(), places: []};
@@ -1321,18 +1324,32 @@ const phIDB = () => phDb ||= new Promise((res, rej) => { const r = indexedDB.ope
 const phTx = async (mode, fn) => { const db = await phIDB(); return new Promise((res, rej) => { const tx = db.transaction('ph', mode), q = fn(tx.objectStore('ph'));
   tx.oncomplete = () => res(q?.result); tx.onerror = tx.onabort = () => rej(tx.error); }); };
 const phDay = (at, long) => new Date(at).toLocaleDateString(lang, long ? {year: 'numeric', month: 'long', day: 'numeric'} : {month: 'short', day: 'numeric'});
+// which version of a place's photos this phone last fetched from the server (so the same ones aren't downloaded again)
+const PHSEEN = (() => { try { return JSON.parse(localStorage.getItem('mapnote.phseen')) || {}; } catch (e) { return {}; } })();
+function phSeen(k, at) { PHSEEN[k] = at; const ks = Object.keys(PHSEEN); if (ks.length > 600) ks.slice(0, ks.length - 500).forEach(x => delete PHSEEN[x]);
+  try { localStorage.setItem('mapnote.phseen', JSON.stringify(PHSEEN)); } catch (e) {} }
 async function phLoad(m, p) {
-  if (phCached(p)) return PH[p.id].list;
-  const at = p.phAt || 0; let list;
-  if (m.meta.cloud) { const q = await photosRef(m.meta.id).where('pid', '==', p.id).get();
+  if (phCached(p)) { PH[p.id].used = Date.now(); return PH[p.id].list; }
+  const at = p.phAt || 0, key = phKey(m, p.id); let list;
+  if (m.meta.cloud) { const ref = photosRef(m.meta.id).where('pid', '==', p.id);
+    // nothing changed since we last fetched them: the phone's copy is enough (about 1 MB less per place with 6 photos)
+    let q = PHSEEN[key] === at ? await ref.get({source: 'cache'}).catch(() => null) : null;
+    if (!q || q.size !== (p.ph || 0)) { q = await ref.get(); if (!q.metadata.fromCache) phSeen(key, at); }
     if (q.metadata.fromCache && q.size < (p.ph || 0)) throw new Error('offline');
     list = q.docs.map(d => { const x = d.data();
     return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, url: phUrl(new Blob([x.data.toUint8Array()], {type: 'image/jpeg'}))}; }); }
   else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []).map(x => ({...x, url: phUrl(x.blob)}));
   list.sort((a, b) => b.at - a.at);
   PH[p.id]?.list.forEach(x => URL.revokeObjectURL(x.url));
-  PH[p.id] = {at, list}; return list;
+  PH[p.id] = {at, list, used: Date.now()}; phTrim(); return list;
 }
+// keep the photos of the last few places only: each is ~1 MB in memory, and a phone closes a page that holds too much
+const PH_KEEP = 8;
+function phTrim() {
+  const ks = Object.keys(PH).filter(k => k !== PV?.pid && k !== openView?.pid).sort((a, b) => PH[a].used - PH[b].used);
+  while (Object.keys(PH).length > PH_KEEP && ks.length) phForget(ks.shift());
+}
+function phForget(pid) { PH[pid]?.list.forEach(x => URL.revokeObjectURL(x.url)); delete PH[pid]; }
 // the place's own summary (count + tiny picture), so lists and other phones know without loading the photos
 function phSum(m, pid) {
   const list = PH[pid]?.list || [], at = Date.now();
@@ -1342,7 +1359,7 @@ function phSum(m, pid) {
 function phStrip(p) {
   const ok = phCached(p), n = ok ? PH[p.id].list.length : p.ph || 0;
   const wait = Array.from({length: PHW[p.id] || 0}, () => `<span class="pt wait"><i></i>${t('phWait')}</span>`).join('');
-  const tiles = ok ? PH[p.id].list.map((x, i) => `<button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(x.cap)}"><span class="d">${esc(phDay(x.at))}</span></button>`)
+  const tiles = ok ? PH[p.id].list.map((x, i) => `<button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(x.cap)}" decoding="async"><span class="d">${esc(phDay(x.at))}</span></button>`)
     : Array.from({length: n}, (_, i) => `<span class="pt ld">${i === 0 && p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : ''}</span>`);
   return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}</div><div class="phs${wait ? ' busy' : ''}" id="phs">${wait}${tiles.join('')}${n + (PHW[p.id] || 0) < PH_MAX ? `<button class="pt add" onclick="phPick('${p.id}')"><b>＋</b>${t('phAdd')}</button>` : ''}</div></div>`;
 }
@@ -1402,7 +1419,7 @@ function phView(pid, i = 0) {
   phClose(); PV = {pid, i: Math.min(i, list.length - 1)};
   const el = document.createElement('div'); el.id = 'pv';
   el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></div>
-    <div class="pvs" id="pvs">${list.map(x => `<div class="pvi"><img src="${x.url}" alt="" draggable="false"></div>`).join('')}</div>
+    <div class="pvs" id="pvs">${list.map((x, k) => `<div class="pvi"><img src="${x.url}" alt="" draggable="false" decoding="async"${Math.abs(k - PV.i) > 1 ? ' loading="lazy"' : ''}></div>`).join('')}</div>
     <button class="pvnav l" id="pvl" onclick="phStep(-1)" aria-label="‹">‹</button><button class="pvnav r" id="pvr" onclick="phStep(1)" aria-label="›">›</button>
     <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><div class="dots" id="pvdots"></div></div>`;
   document.body.append(el);
@@ -1427,6 +1444,7 @@ function phStep(d) { const s = $('#pvs'), w = s.firstElementChild.offsetWidth; s
 function phCapSave() {
   const m = M(), x = PV && PH[PV.pid]?.list[PV.i], v = ($('#pvcap')?.value || '').trim(); if (!x || !phMine(m, x) || v === (x.cap || '')) return;
   x.cap = v;
+  if (m.meta.cloud) { const at = Date.now(); PH[PV.pid].at = at; patchPlace(PV.pid, {phAt: at}, m); }
   (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).update({cap: v})
     : phTx('readwrite', s => { const g = s.get(x.id); g.onsuccess = () => g.result && s.put({...g.result, cap: v}); })).catch(e => toast(phWhy(e)));
   phRedraw(PV.pid);
@@ -1458,7 +1476,7 @@ document.addEventListener('paste', e => { if (PV || !openView?.pid || /^(INPUT|T
   const f = phFiles(e.clipboardData); if (f.length) { e.preventDefault(); phAddFiles(openView.pid, f); } });
 // a place erased for good takes its photos with it
 async function phDrop(m, pid) {
-  delete PH[pid];
+  phForget(pid);
   if (m.meta.cloud) { const q = await photosRef(m.meta.id).where('pid', '==', pid).get(); await Promise.all(q.docs.map(d => d.ref.delete())); }
   else await phTx('readwrite', s => { const r = s.index('k').openKeyCursor(IDBKeyRange.only(phKey(m, pid))); r.onsuccess = () => { const c = r.result; if (c) { s.delete(c.primaryKey); c.continue(); } }; });
 }
@@ -1467,10 +1485,22 @@ async function phDropMap(m) {
   else await phTx('readwrite', s => { const r = s.index('k').openKeyCursor(IDBKeyRange.bound(m.meta.id + '|', m.meta.id + '|\uffff')); r.onsuccess = () => { const c = r.result; if (c) { s.delete(c.primaryKey); c.continue(); } }; });
 }
 // a map kept on this phone is being put in the cloud: its photos go along
+// a map kept on this phone: its places' tiny pictures come back from the photos stored with it
+async function phThumbs() {
+  const want = Object.values(DB.maps).filter(m => !m.meta.cloud && m.places.some(p => p.ph && !p.thumb)); if (!want.length) return;
+  const all = (await phTx('readonly', s => s.getAll())) || [], newest = {};
+  for (const x of all) if (!newest[x.k] || x.at > newest[x.k].at) newest[x.k] = x;
+  let any = false;
+  for (const m of want) for (const p of m.places) { const x = p.ph && !p.thumb && newest[phKey(m, p.id)]; if (x) { p.thumb = x.th; any = true; } }
+  if (any) { render(); if ($('#ls')) refreshSheet(); }
+}
 async function phToCloud(from, to) {
   if (!to || !from.places.some(p => p.ph)) return;
   const all = (await phTx('readonly', s => s.index('k').getAll(IDBKeyRange.bound(from.meta.id + '|', from.meta.id + '|\uffff')))) || [];
   for (const x of all) await phSave(to, {...x, cap: x.cap || '', by: CL.user.uid, byName: me().name});
+  // the moved places carry their count and tiny picture (they may have left before it was back from the phone)
+  const by = {}; for (const x of all) (by[x.pid] ||= []).push(x);
+  for (const [pid, l] of Object.entries(by)) if (to.places.some(p => p.id === pid)) { l.sort((a, b) => b.at - a.at); patchPlace(pid, {ph: l.length, thumb: l[0].th, phAt: Date.now()}, to); }
   await phDropMap(from);
 }
 
@@ -1573,9 +1603,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '90';
+const APP_VERSION = '91';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-20T09:11Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-20T14:27Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
