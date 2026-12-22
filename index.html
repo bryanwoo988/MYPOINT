@@ -451,9 +451,14 @@ input,textarea,[contenteditable],#sheet .addr,#sheet .note,.codebox{-webkit-user
 .mk .pin{position:absolute;left:2px;top:0;width:34px;height:34px;border-radius:50% 50% 50% 4px;background:var(--c);transform:rotate(-45deg);display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.28)}
 .mk .pin span{transform:rotate(45deg);font-size:16px;line-height:1}
 .mk .ok{position:absolute;right:-1px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--good);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;border:2px solid #fff;font-weight:800}
-.mk em{display:none;position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-family:var(--font);font-weight:700;font-size:12px;color:#222;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;max-width:140px;overflow:hidden;text-overflow:ellipsis}
-#map.labels .mk em{display:block}
-html.dark .mk em{color:#f3f1f5;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+.mk em{display:none;position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-family:var(--font);font-weight:700;font-size:12px;color:#1c1c1e;text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px 1px #fff,1px -1px #fff,-1px -1px #fff;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#map.labels .mk em,.mk.sel em{display:block}
+/* a name goes where there is room: under the pin, else right or left of it, else it waits until you zoom in */
+.mk em.r,.mk em.l{top:9px;transform:none}.mk em.r{left:41px}.mk em.l{left:auto;right:41px}#map.labels .mk em.no{display:none}
+html.dark .mk em,#map.sat .mk em{color:#fff;text-shadow:1.5px 0 #14161b,-1.5px 0 #14161b,0 1.5px #14161b,0 -1.5px #14161b,1px 1px #14161b,-1px 1px #14161b,1px -1px #14161b,-1px -1px #14161b}
+/* places too close to tell apart: one circle with how many */
+.mc{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);font:800 15px var(--font)}
+.mc:active{transform:scale(.94)}
 .mk.sel .pin{transform:rotate(-45deg) scale(1.2)}
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .homemk svg{width:18px;height:18px}
@@ -1617,9 +1622,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '93';
+const APP_VERSION = '94';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-22T10:25Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-22T10:47Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1875,7 +1880,7 @@ useTiles(styleKey());
 const layer = L.layerGroup().addTo(map);
 let homeMarker = null, meMarker = null, draft = null, selId = null;
 const PINS = new Map();   // place id → {mk, sig}
-const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);
+const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);   // same as NAMES_Z
 map.on('zoomend', syncLabels); syncLabels();
 function fitMap() {
   const ps = live(M()); if (!ps.length) return;
@@ -1920,19 +1925,85 @@ function render() {
 // Pins: keep the ones that didn't change (a big map doesn't rebuild every pin on each update), and only put the
 // ones on or near the screen on the map: hundreds of pins off-screen made zooming and panning stutter on phones.
 // The rest appear as you move there (drawn again when the map stops moving).
+// Zoomed out, places too close to tell apart become one circle with their number; tapping it zooms in on them.
+// Worked out for the whole map at this zoom (not only what is on screen), so circles stay put while you move around.
+const NAMES_Z = 16;   // from here on every place has its own pin, with its name
+const mcSize = n => n > 99 ? 58 : n > 19 ? 50 : 42;
+function groupPins(vis, z) {
+  const key = z + '|' + vis.map(p => p.id + ',' + p.lat + ',' + p.lng).join(';');
+  if (groupPins.key === key) return groupPins.out;
+  // each pin's round part sits 25px above its spot
+  let gs = vis.map(p => { const q = map.project([p.lat, p.lng], z); return {x: q.x, y: q.y - 25, ps: [p]}; });
+  const cell = 60, half = g => g.ps.length > 1 ? mcSize(g.ps.length) / 2 : 17;
+  for (let again = true; again;) {   // until nothing touches; each round joins at least two, so it ends
+    again = false; const grid = new Map(), out = [];
+    for (const g of gs) {
+      const cx = Math.floor(g.x / cell), cy = Math.floor(g.y / cell); let best = null, bd = 1e9;
+      for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get((cx + i) + ',' + (cy + j)) || []) {
+        const d = Math.hypot(h.x - g.x, h.y - g.y); if (d < half(h) + half(g) + 2 && d < bd) { best = h; bd = d; } }
+      if (best) {   // the joined circle stays in best's cell; the next round puts it where it belongs
+        const n = best.ps.length, m = g.ps.length; best.x = (best.x * n + g.x * m) / (n + m); best.y = (best.y * n + g.y * m) / (n + m);
+        best.ps = best.ps.concat(g.ps); again = true;
+      } else { out.push(g); const k = cx + ',' + cy; grid.has(k) ? grid.get(k).push(g) : grid.set(k, [g]); }
+    }
+    gs = out;
+  }
+  groupPins.key = key; return groupPins.out = gs;
+}
+function openGroup(ps) {
+  const b = L.latLngBounds(ps.map(p => [p.lat, p.lng])), z = map.getZoom();
+  const fit = map.getBoundsZoom(b, false, L.point(110, 300));   // room for the tags above and the buttons below
+  map.setView(b.getCenter(), Math.max(z + 1, Math.min(fit, NAMES_Z + 1)));
+}
 function drawPins(vis = visible()) {
-  const box = map.getBounds().pad(0.6), keep = new Set();
-  vis.forEach(p => {
-    if (p.id !== selId && !box.contains([p.lat, p.lng])) return;
-    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
-    keep.add(p.id); const old = PINS.get(p.id);
+  const box = map.getBounds().pad(0.6), keep = new Set(), z = map.getZoom(); let changed = drawPins.z !== z; drawPins.z = z;
+  const put = (id, sig, ll, opt, click) => {
+    keep.add(id); const old = PINS.get(id);
     if (old && old.sig === sig) return;
     if (old) layer.removeLayer(old.mk);
-    const mk = L.marker([p.lat, p.lng], {icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0})
-      .on('click', () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); }).addTo(layer);
-    PINS.set(p.id, {mk, sig});
-  });
-  for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); }
+    changed = true;
+    PINS.set(id, {mk: L.marker(ll, opt()).on('click', click).addTo(layer), sig});
+  };
+  const pin = p => {
+    if (p.id !== selId && !box.contains([p.lat, p.lng])) return;
+    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
+    put(p.id, sig, [p.lat, p.lng], () => ({icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0}),
+      () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); });
+  };
+  if (z >= NAMES_Z) vis.forEach(pin);
+  else {
+    const open = vis.find(p => p.id === selId); if (open) pin(open);   // the open place keeps its own pin
+    for (const g of groupPins(open ? vis.filter(p => p !== open) : vis, z)) {
+      if (g.ps.length === 1) { pin(g.ps[0]); continue; }
+      const ll = map.unproject([g.x, g.y], z), n = g.ps.length, S = mcSize(n); if (!box.contains(ll)) continue;
+      put('group:' + Math.round(g.x) + ',' + Math.round(g.y), z + '|' + g.ps.map(p => p.id).join(), ll, () => ({title: t('places', n), zIndexOffset: 200,
+        icon: L.divIcon({className: '', html: `<div class="mc">${n}</div>`, iconSize: [S, S], iconAnchor: [S / 2, S / 2]})}), () => openGroup(g.ps));
+    }
+  }
+  for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); changed = true; }
+  if (changed && z >= NAMES_Z) placeNames(vis, z);
+}
+// Names never cover each other or another pin. The open place comes first, so its name always shows.
+function placeNames(vis, z) {
+  const all = [];
+  for (const p of vis) {
+    const x = PINS.get(p.id), em = x?.mk.getElement()?.querySelector('em'); if (!em) continue;
+    const q = map.project([p.lat, p.lng], z); all.push({x, em, sel: p.id === selId, l: q.x - 19, t: q.y - 42});
+  }
+  const need = all.filter(a => !a.x.w); need.forEach(a => a.em.classList.remove('no')); need.forEach(a => { a.x.w = a.em.offsetWidth; });   // measured once, all together
+  const cell = 80, grid = new Map();
+  const add = r => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++) { const k = i + ',' + j; grid.has(k) ? grid.get(k).push(r) : grid.set(k, [r]); } };
+  const free = (r, me) => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++)
+    for (const o of grid.get(i + ',' + j) || []) if (o.me !== me && r.l < o.r && o.l < r.r && r.t < o.b && o.t < r.b) return false; return true; };
+  all.forEach(a => add({l: a.l + 2, r: a.l + 36, t: a.t, b: a.t + 41, me: a}));
+  all.sort((a, b) => b.sel - a.sel);
+  for (const a of all) {
+    const w = a.x.w || 60, h = 15, side = {t: a.t + 10, b: a.t + 10 + h};
+    const at = [['', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t + 41, b: a.t + 41 + h}], ['r', {l: a.l + 41, r: a.l + 41 + w, ...side}], ['l', {l: a.l - 3 - w, r: a.l - 3, ...side}]];
+    const hit = at.find(([, r]) => free(r, a)) || (a.sel ? at[0] : null);
+    const cls = hit ? hit[0] : 'no'; if (a.em.className !== cls) a.em.className = cls;
+    if (hit) add(hit[1]);
+  }
 }
 map.on('moveend', () => drawPins());
 // The tag row (one row on phones): fade the edge that has more; with a mouse, the wheel scrolls it sideways and
