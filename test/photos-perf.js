@@ -26,7 +26,7 @@ await sleep(500);
 let st=await p.evaluate(()=>({held:Object.keys(PH).length,open:!!PH[openView?.pid],thumbs:M().places.filter(x=>x.thumb).length}));
 ok('photos of 14 places opened: only the last 8 stay in memory (the open one included)',st.held<=8&&st.open,st);
 ok('… every place still has its tiny picture for the list',st.thumbs===14,st);
-await p.evaluate(()=>showPlace('p0'));await p.waitForFunction(()=>document.querySelectorAll('#phs .pt img[decoding="async"]').length===2,null,{timeout:8000}).catch(()=>{});
+await p.evaluate(()=>showPlace('p0'));await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.ld) img').length===2,null,{timeout:8000}).catch(()=>{});
 ok('a place whose photos were let go shows them again when opened',await p.evaluate(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld):not(.wait)').length)===2);
 st=await p.evaluate(()=>{const raw=localStorage.getItem(LKEY);return {thumbInStorage:raw.includes('data:image'),kb:Math.round(raw.length*2/1024)};});
 ok('the phone\'s small storage holds no tiny pictures',!st.thumbInStorage,st);
