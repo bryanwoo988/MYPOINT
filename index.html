@@ -91,6 +91,9 @@ html[data-th="grape"]{--sbar:#17131f;--accent:#b693f5;--accent-soft:#2f2342;--on
 #sbar{position:fixed;z-index:4800;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--sbar);pointer-events:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--map-bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+/* iPhone home-screen app: iOS opens it one status bar too short, leaving a grey strip at the bottom that nothing can
+   draw on. A page as tall as the whole screen (100vh, not 100%) makes iOS grow the app to the bottom edge. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh;overflow:hidden}}}
 button{font:inherit;color:inherit;cursor:pointer}
 button,a,.item,.chip{touch-action:manipulation}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
@@ -1603,9 +1606,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '91';
+const APP_VERSION = '92';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-20T14:27Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-22T07:51Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
