@@ -22,7 +22,7 @@ const job=async([lang,mode,dark],VS)=>{
   p.on('dialog',d=>d.dismiss());
   await p.goto(CLOUD?'http://localhost:8765/':'http://localhost:8766/');await sleep(3000);
   if(CLOUD){await p.waitForFunction(()=>typeof CL!=='undefined'&&CL.on,null,{timeout:15000});
-    await p.evaluate(u=>CL.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify({sub:u,email:u+'@ex.com',name:'Sweep',email_verified:true}))),'sw'+Date.now().toString(36));await sleep(3000);}
+    await p.evaluate(u=>CL.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(JSON.stringify({sub:u,email:u+'@ex.com',name:'Sweep',email_verified:true}))),'sw'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));await sleep(3000);}
   const seed=()=>p.evaluate((lang)=>{const w=$('#welcome');if(w&&!w.hidden)hideWelcome();setLang(lang);
     putPlaces([normP({id:'a',name:'Ramen A Very Long Restaurant Name That Goes On And On',lat:3.1301,lng:101.6201,tags:['food'],addr:'12, Jalan SS 2/24, SS2, 47300 Petaling Jaya, Selangor',note:'try the 🍜',status:'been',rating:4}),
       normP({id:'b',name:'Cafe B',lat:3.1305,lng:101.6195,tags:['cafe']}),normP({id:'c',name:'无地址 C',lat:3.2,lng:101.7,tags:[]})]);},lang);
@@ -54,6 +54,6 @@ const job=async([lang,mode,dark],VS)=>{
   await ctx.close();
 };
 // a few pages side by side, each with its share of the screens
-const N=CLOUD?1:6,jobs=[];for(const m of MODES)for(let k=0;k<N;k++)jobs.push([m,VIEWS.filter((_,i)=>i%N===k)]);
+const N=CLOUD?4:6,jobs=[];for(const m of MODES)for(let k=0;k<N;k++)jobs.push([m,VIEWS.filter((_,i)=>i%N===k)]);
 await Promise.all(Array.from({length:6},async()=>{for(let j;(j=jobs.shift());)await job(...j);}));
 await b.close();console.log(issues.length?issues.join('\n')+'\n'+issues.length+' FAILED':'ALL PASSED');process.exit(issues.length?1:0);})();
