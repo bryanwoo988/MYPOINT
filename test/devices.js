@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout
 const DEVICES=[['phone-320 (iPhone SE 1)',320,568,1],['phone-360 (small Android)',360,640,1],['phone-390 (iPhone)',390,844,1],['phone-430 (big iPhone)',430,932,1],
   ['phone-sideways',844,390,1],['small-phone-sideways',568,320,1],['tablet-upright',768,1024,1],['tablet-sideways',1024,768,1],['big-tablet',1366,1024,1],
   ['narrow-window',480,700,0],['split-window',760,600,0],['laptop',1280,720,0],['monitor',1920,1080,0],['short-window',1100,480,0]];
-const VIEWS=['showList()','showMaps()','showNewMap()','showMapSettings()','showInvite()','showStyles()','showSettings()','showHome()','showSpots()','showSpotForm()',
+const VIEWS=['showList()','showFilter()','showMaps()','showNewMap()','showMapSettings()','showInvite()','showStyles()','showSettings()','showHome()','showSpots()','showSpotForm()',
  'showTags()','showTrash()','showShare()','showGImport()','showCsvImport()','showAdd()',"showAdd('ramen')","showPlace('a')","editPlace('a')",
  "showNearby({name:'SS2',lat:3.118,lng:101.62})","showSignInPrompt()","showSpotPicker()","showDelTag('food')","showBulkTags()",
  "showGPreview({gid:'g9',name:'Test G',addr:'1 Jalan Test',lat:3.12,lng:101.63,hours:[],rating:4.3,count:120,phone:'+60 3-1234 5678',web:'https://example.com'})"];
@@ -56,7 +56,9 @@ async function run(b,[name,w,h,touch]){
     await p.evaluate(v=>{try{closeSheet();}catch(e){}window.__e=null;try{eval(v);}catch(e){window.__e=String(e);}},v);await sleep(430);
     r=await p.evaluate(sb=>{const sh=$('#sheet');if(window.__e)return {err:window.__e};if(!sh.classList.contains('open'))return {closed:true};
       const box=eval(sb),q=sh.getBoundingClientRect(),ctl=[...sh.querySelectorAll('button,input,select,textarea,a[href],.linkrow')].filter(VIS);
-      const side=ctl.filter(el=>{const r=el.getBoundingClientRect();return r.left<q.left-1.5||r.right>q.right+1.5;}).map(NAME);
+      // a row that slides sideways: every button must come fully into view when slid to
+      const slide=ctl.filter(el=>{const row=el.closest('.hrow');if(!row)return false;const x0=row.scrollLeft;el.scrollIntoView({block:'nearest',inline:'nearest'});const r=el.getBoundingClientRect(),bad=r.left<q.left-1.5||r.right>q.right+1.5;row.scrollLeft=x0;return bad;}).map(NAME);
+      const side=ctl.filter(el=>!el.closest('.hrow')).filter(el=>{const r=el.getBoundingClientRect();return r.left<q.left-1.5||r.right>q.right+1.5;}).map(NAME).concat(slide);
       const x=sh.querySelector('.x:not(.pcopy):not(.pshare)');
       // text cut off inside a button (no room): its words are wider than it
       const cut=ctl.filter(el=>el.tagName==='BUTTON'&&el.scrollWidth>el.clientWidth+3&&getComputedStyle(el).textOverflow!=='ellipsis'&&!el.closest('.phs,.seg')).map(NAME);
