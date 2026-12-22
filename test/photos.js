@@ -109,6 +109,15 @@ ok('the owner may delete a friend\'s photo, but not reword it',await A.evaluate(
 await A.click('#pvd');await sleep(2000);
 sv=await A.evaluate(async id=>({n:(await photosRef(id).get({source:'server'})).size,ph:(await placesRef(id).doc('mc').get({source:'server'})).data().ph}),mapId);
 ok('deleted on the server; the place says 1',sv.n===1&&sv.ph===1,sv);
+// slow network: the place's new count reaches Ann before the friend's photo does
+await A.evaluate(()=>closeSheet());
+await B.evaluate(async id=>{await placesRef(id).doc('mc').update({ph:2,phAt:Date.now()});},mapId);
+await A.waitForFunction(()=>M().places.find(x=>x.id==='mc')?.ph===2,null,{timeout:10000});await A.evaluate(()=>showPlace('mc'));await sleep(700);
+await B.evaluate(async id=>{const h=(await photosRef(id).get()).docs[0].data();await photosRef(id).doc('late').set({...h,cap:'',at:Date.now(),by:CL.user.uid,byName:'Ben'});},mapId);
+await A.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld)').length>0,null,{timeout:10000}).catch(()=>{});
+ok('a photo that arrives after its count is not missed',await tiles(A)===2,await tiles(A));
+await B.evaluate(async id=>{await photosRef(id).doc('late').delete();await placesRef(id).doc('mc').update({ph:1,phAt:Date.now()+1});},mapId);
+await A.waitForFunction(()=>M().places.find(x=>x.id==='mc')?.ph===1,null,{timeout:10000});await sleep(500);
 // deleting the whole map takes the photos with it
 await A.evaluate(()=>{$('#pv')?.remove();PV=null;});
 await A.evaluate(id=>deleteMap(id),mapId);await sleep(3000);
