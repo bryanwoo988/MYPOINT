@@ -1365,7 +1365,8 @@ async function phLoad(m, p) {
     let q = PHSEEN[key] === at ? await ref.get({source: 'cache'}).catch(() => null) : null;
     if (!q || q.size !== (p.ph || 0)) { q = await ref.get();
       // the place already says there is one more: a friend's photo still on its way. Look again before showing one too few
-      for (let i = 0; i < 2 && !q.metadata.fromCache && q.size < (p.ph || 0); i++) { await new Promise(r => setTimeout(r, 1500)); q = await ref.get(); }
+      // (only just after a change: an old count that is off by one would download everything three times on every visit)
+      for (let i = 0; i < 2 && Date.now() - at < 180000 && !q.metadata.fromCache && q.size < (p.ph || 0); i++) { await new Promise(r => setTimeout(r, 1500)); q = await ref.get(); }
       if (!q.metadata.fromCache) phSeen(key, at); }
     if (q.metadata.fromCache && q.size < (p.ph || 0)) throw new Error('offline');
     list = q.docs.map(d => { const x = d.data();
@@ -1636,9 +1637,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '96';
+const APP_VERSION = '97';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-22T15:40Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-22T16:06Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1984,7 +1985,10 @@ function openGroup(ps) {
   map.setView(b.getCenter(), Math.max(z + 1, Math.min(fit, NAMES_Z + 1)));
 }
 function drawPins(vis = visible()) {
-  const box = map.getBounds().pad(0.6), keep = new Set(), z = map.getZoom(); let changed = drawPins.z !== z; drawPins.z = z;
+  const z = map.getZoom(), wide = map.getBounds().pad(0.6), keep = new Set(); let changed = drawPins.z !== z;
+  // a new zoom redraws everything: first what you can see, the pins around the screen a moment later
+  const first = changed, box = first ? map.getBounds().pad(0.08) : wide; drawPins.z = z;
+  clearTimeout(drawPins.t); if (first) drawPins.t = setTimeout(() => { if (!map._animatingZoom) drawPins(); }, 140);
   const put = (id, sig, ll, opt, click) => {
     keep.add(id); const old = PINS.get(id);
     if (old && old.sig === sig) return;
@@ -2009,16 +2013,23 @@ function drawPins(vis = visible()) {
     }
   }
   for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); changed = true; }
-  if (changed && z >= NAMES_Z) placeNames(vis, z);
+  if (changed && z >= NAMES_Z) placeNames(vis.filter(p => p.id === selId || wide.contains([p.lat, p.lng])), z);
 }
+// how wide a name is on the map: worked out without laying out the page, and remembered
+const NAMEW = new Map(); let nameCtx = null;
+function nameW(s) {
+  let w = NAMEW.get(s); if (w) return w;
+  if (!nameCtx) { nameCtx = document.createElement('canvas').getContext('2d'); nameCtx.font = '700 12px ' + getComputedStyle(document.body).fontFamily; }
+  if (NAMEW.size > 5000) NAMEW.clear();
+  w = Math.min(140, Math.ceil(nameCtx.measureText(s).width) + 1); NAMEW.set(s, w); return w;
+}
+document.fonts?.addEventListener?.('loadingdone', () => { NAMEW.clear(); nameCtx = null; });   // the app's font arrived: other widths
 // Names never cover each other or another pin. The open place comes first, so its name always shows.
 function placeNames(vis, z) {
   const all = [];
   for (const p of vis) {
-    const x = PINS.get(p.id), em = x?.mk.getElement()?.querySelector('em'); if (!em) continue;
-    const q = map.project([p.lat, p.lng], z); all.push({x, em, sel: p.id === selId, l: q.x - 19, t: q.y - 42});
+    const q = map.project([p.lat, p.lng], z); all.push({p, em: PINS.get(p.id)?.mk.getElement()?.querySelector('em'), sel: p.id === selId, l: q.x - 19, t: q.y - 42});
   }
-  const need = all.filter(a => !a.x.w); need.forEach(a => a.em.classList.remove('no')); need.forEach(a => { a.x.w = a.em.offsetWidth; });   // measured once, all together
   const cell = 80, grid = new Map();
   const add = r => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++) { const k = i + ',' + j; grid.has(k) ? grid.get(k).push(r) : grid.set(k, [r]); } };
   const free = (r, me) => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++)
@@ -2026,10 +2037,10 @@ function placeNames(vis, z) {
   all.forEach(a => add({l: a.l + 2, r: a.l + 36, t: a.t, b: a.t + 41, me: a}));
   all.sort((a, b) => b.sel - a.sel);
   for (const a of all) {
-    const w = a.x.w || 60, h = 15, side = {t: a.t + 10, b: a.t + 10 + h};
+    const w = nameW(a.p.name), h = 15, side = {t: a.t + 10, b: a.t + 10 + h};
     const at = [['', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t + 41, b: a.t + 41 + h}], ['r', {l: a.l + 41, r: a.l + 41 + w, ...side}], ['l', {l: a.l - 3 - w, r: a.l - 3, ...side}]];
     const hit = at.find(([, r]) => free(r, a)) || (a.sel ? at[0] : null);
-    const cls = hit ? hit[0] : 'no'; if (a.em.className !== cls) a.em.className = cls;
+    const cls = hit ? hit[0] : 'no'; if (a.em && a.em.className !== cls) a.em.className = cls;
     if (hit) add(hit[1]);
   }
 }
