@@ -46,10 +46,10 @@ ok('map loaded with a cloud map',await p.evaluate(()=>Object.values(DB.maps).som
 ok('no page errors',!p.errs.length,p.errs);
 // launch screen: no text in the page itself (so nothing shows in the wrong language before it's set), then the app's language
 const html=await (await fetch('http://localhost:8765/')).text();
-ok('launch screen has no built-in title text',/id="sp-t"><\/div>/.test(html)&&/id="sp-b"><\/div>/.test(html));
+ok('launch screen has no built-in title text',/id="sp-t"><\/div>/.test(html)&&/id="sp-s"><\/div>/.test(html));
 const sp=await b.newPage({locale:'zh-TW'});await sp.addInitScript(()=>{try{localStorage.setItem('mapnote.lang','zh-TW');localStorage.setItem('mapnote.v2','{}');}catch(e){}});
 await sp.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.FIREBASE_CONFIG=null'}));
 await sp.goto('http://localhost:8765/',{waitUntil:'domcontentloaded'});
-const st=await sp.evaluate(()=>[$('#sp-t')?.textContent,$('#sp-b')?.textContent,$('#sp-s')?.textContent]);
-ok('launch screen in the app\'s language (繁體)',st[0]==='地圖筆記'&&st[1]==='收藏 · 分享 · 出發'&&st[2]==='Map Notes',st);
+const st=await sp.evaluate(()=>[$('#sp-t')?.textContent,$('#sp-s')?.textContent]);
+ok('launch screen in the app\'s language (繁體)',st[0]==='地圖筆記'&&st[1]==='Map Notes',st);
 await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);})();
