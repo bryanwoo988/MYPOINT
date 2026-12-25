@@ -250,15 +250,21 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .ph h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .addr{font-size:13px;color:var(--ink-3);margin-top:3px}
 .pclose{position:absolute;right:16px;top:18px}
-.pshare{position:absolute;right:60px;top:18px;color:var(--accent)}
-.pcopy{position:absolute;right:104px;top:18px;color:var(--accent)}.pcopy.solo{right:60px}
+.pcopy{color:var(--accent)}.pcopy.solo{position:absolute;right:60px;top:18px}
+/* a place's top row: back, edit, copy, share, close. It stays in view while the card scrolls, then with the place's name */
+.pbar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:8px;margin:-9px -20px 11px;padding:0 16px 10px 20px;background:var(--surface)}
+.pbar .x{position:static}.pbar .pedit,.pbar .pshare{color:var(--accent)}
+.pbar .pill.back{margin:0;min-width:0;flex:0 1 auto;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar .pn{flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+.pbar.stuck .pn{opacity:1}.pbar.stuck .pill.back{flex:none;min-width:38px;height:36px;padding:0;text-align:center;font-size:19px}.pbar.stuck .bl{display:none}
+.pbar.stuck::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:20px;background:inherit}
+.pbar.stuck::after{content:'';position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(rgba(0,0,0,.09),transparent);pointer-events:none}
 .cmenu{position:fixed;z-index:1300;width:244px;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:6px;animation:cmIn .14s ease-out}
 .cmenu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:11px 12px;border-radius:12px}
 .cmenu button+button{border-top:1px solid var(--line);border-radius:0}.cmenu button:active{background:var(--surface-2)}
 .cmenu b{display:block;font-size:15px;font-weight:600}.cmenu small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 @keyframes cmIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .ph.full{padding-right:0}.ph.full h2{overflow-wrap:anywhere}
-.ptop{height:38px;margin:0 0 10px}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;border-radius:13px;background:color-mix(in srgb,var(--c) 15%,var(--surface));font-size:13px;font-weight:700}
 .tg .e{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:12px}
@@ -1667,9 +1673,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '99';
+const APP_VERSION = '100';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-25T14:42Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-25T14:58Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2203,7 +2209,7 @@ function sheet(title, body, view = null, opts = {}) {
   $('#sheet').classList.toggle('selmode', !!opts.sel && SEL.on);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
     (title ? `<div class="sh-h"><h3>${title}</h3>${opts.sel ? `<button class="selbtn" onclick="selToggle()">${t(SEL.on ? 'selCancel' : 'selBtn')}</button>` : ''}<button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
-           : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body + (opts.sel ? `<div class="selbar" id="selbar"></div>` : '');
+           : opts.bar ? '' : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body + (opts.sel ? `<div class="selbar" id="selbar"></div>` : '');
   if (opts.sel) selBar();
   const sh = $('#sheet'); if (!sh.classList.contains('open')) sh.scrollTop = 0;
   sh.classList.add('open'); $('#scrim').classList.toggle('on', !opts.noScrim);
@@ -2241,6 +2247,7 @@ function refreshSheet() {
   if (openView && $('#sheet').classList.contains('open')) openView();
 }
 (() => { let y0 = null; const sh = $('#sheet');
+  sh.addEventListener('scroll', barStuck, {passive: true});
   sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true});
   sh.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90 && !draft) closeSheet(); y0 = null; });
 })();
@@ -2252,10 +2259,11 @@ function showPlace(id, pan = true) {
   if (selId !== id) { selId = id; render(); }
   const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id;
   sheet('', `<div style="--c:${c.color}">
-    ${NEAR?.back ? `<button class="pill back" onclick="renderNearby()">‹ ${esc(t('nearBack', NEAR.c.name))}</button>`
-      : PBACK ? `<button class="pill back" onclick="goBack()">‹ ${esc(PBACK.label)}</button>` : '<div class="ptop"></div>'}
-    <button class="x pcopy" onclick="copyMenu(this,'${p.id}')" aria-label="${t('copyBtn')}">${ic('copy')}</button>
-    <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
+    <div class="pbar">${NEAR?.back ? backBtn('renderNearby()', t('nearBack', NEAR.c.name)) : PBACK ? backBtn('goBack()', PBACK.label) : ''}<span class="pn" aria-hidden="true">${esc(p.name)}</span>
+      <button class="x pedit" onclick="editPlace('${p.id}')" aria-label="${t('edit')}">${ic('edit')}</button>
+      <button class="x pcopy" onclick="copyMenu(this,'${p.id}')" aria-label="${t('copyBtn')}">${ic('copy')}</button>
+      <button class="x pshare" onclick="sharePlace('${p.id}')" aria-label="${t('sharePlace')}">${ic('share')}</button>
+      <button class="x pclose" onclick="closeSheet()">${ic('x')}</button></div>
     <div class="ph full"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
     ${tags.length ? `<div class="tagrow">${tags.map(x => `<span class="tg" style="--c:${x.color}"><span class="e">${x.emoji}</span>${esc(tagName(x))}</span>`).join('')}</div>` : ''}
@@ -2283,9 +2291,10 @@ function showPlace(id, pan = true) {
     ${phStrip(p)}
     ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
-      <button class="ghost" onclick="editPlace('${p.id}')">${ic('edit')}${t('edit')}</button><button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
-  </div>`, Object.assign(() => showPlace(id, false), {pid: id}));
+      <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
+  </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
   if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
+  barStuck();
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
   if (pan) focusOn([p.lat, p.lng]);
   if (GKEY() && !p.needsCheck) gCard(p);
@@ -2359,6 +2368,12 @@ async function gFixOne(id, btn) {
 }
 // "‹ Back to list / search" on a place you opened from there (cleared when the sheet closes or a pin is tapped)
 let PBACK = null;
+const backBtn = (fn, label) => `<button class="pill back" onclick="${fn}" aria-label="${esc(label)}">‹<span class="bl"> ${esc(label)}</span></button>`;
+// the name in the place's top row shows once the big one has scrolled under it
+function barStuck() {
+  const b = $('#sheet .pbar'), h = b && $('#sheet .ph h2'); if (!h) return;
+  b.classList.toggle('stuck', $('#sheet').scrollTop > 0 && h.getBoundingClientRect().bottom < b.getBoundingClientRect().bottom + 6);
+}
 function goBack() { const b = PBACK; PBACK = null; b?.fn(); }
 function fromList(id) {
   const y = $('#sheet').scrollTop;
