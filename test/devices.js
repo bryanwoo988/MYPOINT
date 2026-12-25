@@ -66,7 +66,7 @@ async function run(b,[name,w,h,touch]){
       const bt=ctl.filter(el=>el.tagName==='BUTTON'||el.tagName==='A');const over=[];for(let i=0;i<bt.length&&over.length<4;i++)for(let j=i+1;j<bt.length;j++)if(!bt[i].contains(bt[j])&&!bt[j].contains(bt[i])&&HIT(bt[i],bt[j])){const a=bt[i].getBoundingClientRect(),c=bt[j].getBoundingClientRect();
         const ox=Math.min(a.right,c.right)-Math.max(a.left,c.left),oy=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(ox>4&&oy>4){over.push(NAME(bt[i])+' × '+NAME(bt[j]));break;}}
       return {top:Math.round(q.top),bottom:Math.round(q.bottom),left:Math.round(q.left),right:Math.round(q.right),H:innerHeight,W:innerWidth,sideways:sh.scrollWidth>sh.clientWidth+2,side,cut,over,
-        canScroll:sh.scrollHeight<=sh.clientHeight+2||/auto|scroll/.test(getComputedStyle(sh).overflowY),xOut:x?OUT([x],box):['no close button'],xCov:x?COVERED([x]):[],
+        canScroll:(()=>{const h=sh.classList.contains('half');if(h)setHalf(false);const y=sh.scrollHeight<=sh.clientHeight+2||/auto|scroll/.test(getComputedStyle(sh).overflowY);if(h)setHalf(true);return y;})(),xOut:x?OUT([x],box):['no close button'],xCov:x?COVERED([x]):[],
         wide:document.documentElement.scrollWidth>innerWidth+1,bad:(/\bundefined\b|\bNaN\b|\[object/.exec(sh.innerText)||[''])[0]};},screenBox);
     if(r.err){add(dev,'throws: '+v,r.err);continue;}if(r.closed)continue;
     if(r.top<-1||r.bottom>r.H+1.5||r.left<-1||r.right>r.W+1.5)add(dev,'panel sticks out of the screen: '+v,{top:r.top,bottom:r.bottom,left:r.left,right:r.right,H:r.H,W:r.W});
