@@ -59,7 +59,7 @@ async function run(b,[name,w,h,touch]){
       // a row that slides sideways: every button must come fully into view when slid to
       const slide=ctl.filter(el=>{const row=el.closest('.hrow');if(!row)return false;const x0=row.scrollLeft;el.scrollIntoView({block:'nearest',inline:'nearest'});const r=el.getBoundingClientRect(),bad=r.left<q.left-1.5||r.right>q.right+1.5;row.scrollLeft=x0;return bad;}).map(NAME);
       const side=ctl.filter(el=>!el.closest('.hrow')).filter(el=>{const r=el.getBoundingClientRect();return r.left<q.left-1.5||r.right>q.right+1.5;}).map(NAME).concat(slide);
-      const x=sh.querySelector('.x:not(.pcopy):not(.pshare):not(.pedit)');
+      const x=sh.querySelector('#f-cancel, .x:not(.pcopy):not(.pshare):not(.pedit)');
       // text cut off inside a button (no room): its words are wider than it
       const cut=ctl.filter(el=>el.tagName==='BUTTON'&&el.scrollWidth>el.clientWidth+3&&getComputedStyle(el).textOverflow!=='ellipsis'&&!el.closest('.phs,.seg')).map(NAME);
       // things on top of each other inside the panel (buttons only)

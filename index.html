@@ -257,8 +257,12 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .pbar .pill.back{margin:0;min-width:0;flex:0 1 auto;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbar .pn{flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
 .pbar.stuck .pn{opacity:1}.pbar.stuck .pill.back{flex:none;min-width:38px;height:36px;padding:0;text-align:center;font-size:19px}.pbar.stuck .bl{display:none}
-.pbar.stuck::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:20px;background:inherit}
-.pbar.stuck::after{content:'';position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(rgba(0,0,0,.09),transparent);pointer-events:none}
+.fbar{position:sticky;top:8px;z-index:20;margin:0 -20px 4px;padding:0 20px 10px;gap:8px;background:var(--surface)}   /* the form's title, cancel and save: always in view */
+.fbar h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar .btn{flex:none;width:auto;min-height:42px;padding:0 17px;border-radius:99px;white-space:nowrap}
+#sheet.compact{scroll-padding:70px 0 12px}
+.pbar.stuck::before,.fbar.stuck::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:20px;background:inherit}
+.pbar.stuck::after,.fbar.stuck::after{content:'';position:absolute;left:0;right:0;top:100%;height:8px;background:linear-gradient(rgba(0,0,0,.09),transparent);pointer-events:none}
 .cmenu{position:fixed;z-index:1300;width:244px;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:6px;animation:cmIn .14s ease-out}
 .cmenu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:11px 12px;border-radius:12px}
 .cmenu button+button{border-top:1px solid var(--line);border-radius:0}.cmenu button:active{background:var(--surface-2)}
@@ -493,6 +497,7 @@ html.dark .spot0 line,#map.sat .spot0 line{stroke:#fff;stroke-opacity:.9}
 .moved{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border-radius:16px;padding:10px 10px 10px 14px;margin:-2px 0 16px}
 .moved>div{flex:1;min-width:0}.moved b{display:block;font-size:15px;color:var(--accent)}.moved small{display:block;font-size:12.5px;color:var(--ink-2)}
 .moved button{flex:none;border:0;background:var(--surface);color:var(--accent);font:800 14.5px var(--font);min-height:44px;padding:0 15px;border-radius:99px;box-shadow:0 1px 5px rgba(0,0,0,.12);white-space:nowrap}
+.moved button .i,.moved button svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px;stroke-width:2.6}
 .moved[hidden],.coord[hidden]{display:none}
 .mk.sel .pin{transform:rotate(-45deg) scale(1.2)}
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
@@ -837,6 +842,7 @@ const ICONS = {
   list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  undo:'<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',
   star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
   nav:'<path d="M3 11 21 3l-8 18-2-8z"/>',
   car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/>',
@@ -1673,9 +1679,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '100';
+const APP_VERSION = '101';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-25T14:58Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-25T15:24Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2208,7 +2214,8 @@ function sheet(title, body, view = null, opts = {}) {
   $('#sheet').classList.toggle('compact', !!opts.compact);
   $('#sheet').classList.toggle('selmode', !!opts.sel && SEL.on);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
-    (title ? `<div class="sh-h"><h3>${title}</h3>${opts.sel ? `<button class="selbtn" onclick="selToggle()">${t(SEL.on ? 'selCancel' : 'selBtn')}</button>` : ''}<button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
+    (opts.form ? `<div class="sh-h fbar"><h3>${title}</h3><button class="btn" id="f-cancel" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`
+      : title ? `<div class="sh-h"><h3>${title}</h3>${opts.sel ? `<button class="selbtn" onclick="selToggle()">${t(SEL.on ? 'selCancel' : 'selBtn')}</button>` : ''}<button class="x" onclick="closeSheet()">${ic('x')}</button></div>`
            : opts.bar ? '' : `<button class="x pclose" onclick="closeSheet()">${ic('x')}</button>`) + body + (opts.sel ? `<div class="selbar" id="selbar"></div>` : '');
   if (opts.sel) selBar();
   const sh = $('#sheet'); if (!sh.classList.contains('open')) sh.scrollTop = 0;
@@ -2219,7 +2226,9 @@ function focusOn(ll, zoom = map.getZoom()) {
   const sh = $('#sheet'), wide = innerWidth >= 760;
   const h = sh.classList.contains('open') && !wide ? Math.min(sh.scrollHeight, sh.offsetHeight) : 0;
   const top = 120, targetY = top + Math.max(60, innerHeight - h - top) / 2;
-  const pt = map.project(L.latLng(ll), zoom).add([0, innerHeight / 2 - targetY]);
+  // beside the map (phone on its side, small tablet) the panel can reach past the middle: then the middle of what is left
+  const left = sh.offsetLeft, dx = wide && sh.classList.contains('open') && innerWidth / 2 > left - 130 ? innerWidth / 2 - left / 2 : 0;
+  const pt = map.project(L.latLng(ll), zoom).add([dx, innerHeight / 2 - targetY]);
   map.setView(map.unproject(pt, zoom), zoom);
 }
 function closeSheet() {
@@ -2371,6 +2380,7 @@ let PBACK = null;
 const backBtn = (fn, label) => `<button class="pill back" onclick="${fn}" aria-label="${esc(label)}">‹<span class="bl"> ${esc(label)}</span></button>`;
 // the name in the place's top row shows once the big one has scrolled under it
 function barStuck() {
+  const f = $('#sheet .fbar'); if (f) return f.classList.toggle('stuck', $('#sheet').scrollTop > 14);
   const b = $('#sheet .pbar'), h = b && $('#sheet .ph h2'); if (!h) return;
   b.classList.toggle('stuck', $('#sheet').scrollTop > 0 && h.getBoundingClientRect().bottom < b.getBoundingClientRect().bottom + 6);
 }
@@ -2423,6 +2433,20 @@ function paintMoved() {
   }
   const [line, was] = wasLayer.getLayers(); line.setLatLngs([f, FORM]); was.getElement()?.firstChild.classList.toggle('r', FORM.lng < f.lng);
 }
+// after a move: slide the map just enough that the new and the old position are both clear of the panel and the
+// bars on top. Too far apart for that: the new one counts.
+function fitMoved() {
+  if (!draft || !wasLayer || document.documentElement.classList.contains('typing')) return;
+  const o = map.getContainer().getBoundingClientRect(), sh = $('#sheet').getBoundingClientRect(), wide = innerWidth >= 760;
+  const L0 = 8, T0 = Math.max($('#chips').getBoundingClientRect().bottom, 60) - o.top + 6, R0 = (wide ? sh.left : innerWidth) - o.left - 8, B0 = (wide ? innerHeight : sh.top) - o.top - 8;
+  const n = map.latLngToContainerPoint(FORM), w = map.latLngToContainerPoint(FORM.from), r = FORM.lng < FORM.from.lng;
+  const wd = e => e?.offsetWidth || 0, nw = Math.max(24, wd(draft.getElement()?.querySelector('.ptag')) / 2 + 2), ow = 30 + wd(wasLayer.getLayers()[1].getElement()?.querySelector('.ptag'));
+  const a = {l: n.x - nw, r: n.x + nw, t: n.y - 48, b: n.y + 30}, c = k => ({l: w.x - (r ? 22 : k), r: w.x + (r ? k : 22), t: w.y - 46, b: w.y + 4});
+  const both = c => ({l: Math.min(a.l, c.l), r: Math.max(a.r, c.r), t: Math.min(a.t, c.t), b: Math.max(a.b, c.b)});
+  const u = [both(c(ow)), both(c(22))].find(b => b.r - b.l <= R0 - L0 && b.b - b.t <= B0 - T0) || a;   // with the old label, without it, or only the new one
+  const by = (lo, hi, min, max) => lo < min ? lo - min : hi > max ? Math.min(hi - max, lo - min) : 0;
+  const x = by(u.l, u.r, L0, R0), y = by(u.t, u.b, T0, B0); if (x || y) map.panBy([x, y]);
+}
 function putBack() {
   if (!draft || !FORM?.from) return;
   FORM.lat = FORM.from.lat; FORM.lng = FORM.from.lng; draft.setLatLng(FORM.from); paintMoved(); focusOn(FORM.from); toast('✓ ' + t('isBack'));
@@ -2434,21 +2458,21 @@ function editForm(p) {
   // where it was: for a place that has a position already (saved, or found by searching), not for a bare point on the map
   FORM.from = p.id || p.name ? {lat: p.lat, lng: p.lng} : null; clearWas();
   draft = L.marker([p.lat, p.lng], {draggable: true, icon: draftIcon(), zIndexOffset: 1000}).addTo(map)
-    .on('drag', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; paintMoved(); });
+    .on('drag', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; paintMoved(); }).on('dragend', fitMoved);
   drawPins();
   document.activeElement?.blur();   // close the search keyboard
   sheet(t(p.id ? 'editTitle' : 'addTitle'), `
     <label class="field"><span>${t('name')}</span><input id="f-name" value="${esc(p.name)}" placeholder="${esc(t('namePh'))}"></label>
     <div class="coord" id="f-hint">${ic('target')}${t('dragHint')}</div>
-    <div class="moved" id="f-moved" hidden><div><b></b><small>${t('movedNote')}</small></div><button type="button" onclick="putBack()">↩ ${t('putBack')}</button></div>
+    <div class="moved" id="f-moved" hidden><div><b></b><small>${t('movedNote')}</small></div><button type="button" onclick="putBack()">${ic('undo')}${t('putBack')}</button></div>
     <div class="field"><span>${t('tags')}</span><div class="catpick" id="f-tags"></div></div>
     <div class="qrow">
       <div class="seg sm" id="f-st"><button class="want" data-v="want">♡ ${t('want')}</button><button class="been" data-v="been">✓ ${t('been')}</button></div>
       <div class="stars" id="f-rate">${[1,2,3,4,5].map(i => `<button type="button" data-v="${i}">★</button>`).join('')}</div>
     </div>
     <label class="field"><span>${t('note')}</span><textarea id="f-note" placeholder="${esc(t('notePh'))}">${esc(p.note)}</textarea></label>
-    <div class="field"><span>${t('gurl')}</span><div class="pastewrap"><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…" inputmode="url" autocomplete="off" autocapitalize="off"><button type="button" class="paste" onpointerdown="event.preventDefault()" onclick="pasteGurl(event)">${t('paste')}</button></div><div class="hint">${t('gurlHint')}</div></div>
-    <div class="row2"><button class="btn" onclick="closeSheet()">${t('cancel')}</button><button class="btn primary" id="f-save">${t('save')}</button></div>`, null, {compact: true, noScrim: true});
+    <div class="field"><span>${t('gurl')}</span><div class="pastewrap"><input id="f-gurl" value="${esc(p.gurl)}" placeholder="https://maps.app.goo.gl/…" inputmode="url" autocomplete="off" autocapitalize="off"><button type="button" class="paste" onpointerdown="event.preventDefault()" onclick="pasteGurl(event)">${t('paste')}</button></div><div class="hint">${t('gurlHint')}</div></div>`, null, {compact: true, noScrim: true, form: true});
+  $('#sheet').scrollTop = 0;
   // only zoom in when the map is too far out to place a pin precisely
   focusOn([p.lat, p.lng], map.getZoom() < 14 ? 16 : map.getZoom());
   const paintTags = () => {
@@ -2795,7 +2819,7 @@ map.on('contextmenu', e => { if (!draft) editForm({lat: e.latlng.lat, lng: e.lat
 // while adding/editing, tapping the map moves the pin there
 map.on('click', e => {
   if (!draft || !FORM) return;
-  draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng; paintMoved();
+  draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng; paintMoved(); fitMoved();
 });
 
 /* ================= distance origin & driving ================= */
