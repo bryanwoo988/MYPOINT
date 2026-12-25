@@ -23,7 +23,7 @@ ok('map not dimmed while editing',!(await p.$eval('#scrim',x=>x.classList.contai
 // tap map moves pin
 const before=await p.evaluate(()=>[FORM.lat,FORM.lng]);
 await p.touchscreen.tap(120,200);await sleep(400);
-const after=await p.evaluate(()=>[FORM.lat,FORM.lng,document.getElementById('f-ll').textContent]);
+const after=await p.evaluate(()=>[FORM.lat,FORM.lng,document.querySelector('.mk.sel .ptag').textContent]);
 ok('tapping the map moves the pin',after[0]!==before[0]&&after[1]!==before[1],after[2]);
 // far out → zooms in to place precisely
 await p.evaluate(()=>{closeSheet();map.setView([3.1,101.6],9)});await sleep(300);

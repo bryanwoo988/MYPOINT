@@ -470,11 +470,24 @@ input,textarea,[contenteditable],#sheet .addr,#sheet .note,.codebox{-webkit-user
 .mk em{display:none;position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-family:var(--font);font-weight:700;font-size:12px;color:#1c1c1e;text-shadow:1.5px 0 #fff,-1.5px 0 #fff,0 1.5px #fff,0 -1.5px #fff,1px 1px #fff,-1px 1px #fff,1px -1px #fff,-1px -1px #fff;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 #map.labels .mk em,.mk.sel em{display:block}
 /* a name goes where there is room: under the pin, else right or left of it, else it waits until you zoom in */
-.mk em.r,.mk em.l{top:9px;transform:none}.mk em.r{left:41px}.mk em.l{left:auto;right:41px}#map.labels .mk em.no{display:none}
+.mk em.r,.mk em.l{top:9px;transform:none}.mk em.r{left:41px}.mk em.l{left:auto;right:41px}.mk em.t{top:-19px}#map.labels .mk em.no{display:none}
 html.dark .mk em,#map.sat .mk em{color:#fff;text-shadow:1.5px 0 #14161b,-1.5px 0 #14161b,0 1.5px #14161b,0 -1.5px #14161b,1px 1px #14161b,-1px 1px #14161b,1px -1px #14161b,-1px -1px #14161b}
 /* places too close to tell apart: one circle with how many */
 .mc{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);font:800 15px var(--font)}
 .mc:active{transform:scale(.94)}
+/* places at one spot: moved apart, lines to where they really are */
+.spot0{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.spot0 line{stroke:#444;stroke-width:2;stroke-opacity:.65}.spot0 circle{fill:var(--accent);stroke:#fff;stroke-width:2}
+html.dark .spot0 line,#map.sat .spot0 line{stroke:#fff;stroke-opacity:.9}
+/* moving a place: the new position and where it was */
+.mk .ptag{position:absolute;top:43px;left:50%;transform:translateX(-50%);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;color:#1c1c1e;font:800 12px/1.2 var(--font);padding:4px 9px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mk .ptag.new{background:var(--accent);color:var(--on-accent)}.mk .ptag:empty{display:none}
+.mk.was .pin{background:rgba(255,255,255,.75);border:2px dashed #6b6b6b;box-shadow:none}.mk.was .pin span{filter:grayscale(1);opacity:.55}
+.mk.was .ptag{top:7px;left:auto;right:42px;transform:none;background:rgba(255,255,255,.94);color:#555;font-weight:700}.mk.was.r .ptag{right:auto;left:42px}
+.moved{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border-radius:16px;padding:10px 10px 10px 14px;margin:-2px 0 16px}
+.moved>div{flex:1;min-width:0}.moved b{display:block;font-size:15px;color:var(--accent)}.moved small{display:block;font-size:12.5px;color:var(--ink-2)}
+.moved button{flex:none;border:0;background:var(--surface);color:var(--accent);font:800 14.5px var(--font);min-height:44px;padding:0 15px;border-radius:99px;box-shadow:0 1px 5px rgba(0,0,0,.12);white-space:nowrap}
+.moved[hidden],.coord[hidden]{display:none}
 .mk.sel .pin{transform:rotate(-45deg) scale(1.2)}
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .homemk svg{width:18px;height:18px}
@@ -549,6 +562,8 @@ html.typing #welcome .wfoot{display:none}
 @media(prefers-reduced-motion:reduce){#splash .bb i{animation:none}}
 #toast{position:fixed;z-index:1200;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translate(-50%,-10px);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.up{top:calc(env(safe-area-inset-top) + 14px)} /* above the panel: not over the name of the place just saved */
+#toast.act{width:max-content;flex-direction:row;gap:16px}#toast.act button{padding:12px 8px;margin:-12px -8px}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 #toast button{border:0;background:none;color:#ff8a6b;font-weight:800;font-size:14px;padding:0}
 #sync.on{display:block}
@@ -618,7 +633,7 @@ const L10N = {
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
-    dragHint:'點地圖或拖曳標記來調整位置', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
+    dragHint:'點地圖或拖曳圖示來調整位置', newPos:'新位置', oldPos:'原來的位置', movedBy:d=>`位置已移動 ${d}`, movedNote:'儲存後才會改', putBack:'還原位置', isBack:'已回到原來的位置', metre:'公尺', kilo:'公里', save:'儲存', cancel:'取消', nameReq:'請輸入名稱',
     want:'想去', been:'去過', rating:'我的評分', fromHome:d=>`離家 <b>${d}</b>`, noHome:'設定家的位置即可顯示距離',
     info:'評價·營業', directions:'Google Maps', waze:'Waze', edit:'編輯', del:'刪除', confirmDel:'確定要刪除這個地點？',
     addHere:'在我目前的位置新增', homeSearchPh:'輸入地址、社區或大樓名稱', homeNow:'目前：', homeLinkUse:'使用這個連結的位置', locating:'正在取得你的位置…', longPress:'小技巧：長按地圖任一處也能直接新增', useLink:'使用這個 Google 地圖連結',
@@ -678,7 +693,7 @@ const L10N = {
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
-    dragHint:'点地图或拖动标记来调整位置', save:'保存', cancel:'取消', nameReq:'请输入名称',
+    dragHint:'点地图或拖动图标来调整位置', newPos:'新位置', oldPos:'原来的位置', movedBy:d=>`位置已移动 ${d}`, movedNote:'保存后才会改', putBack:'还原位置', isBack:'已回到原来的位置', metre:'米', kilo:'公里', save:'保存', cancel:'取消', nameReq:'请输入名称',
     want:'想去', been:'去过', rating:'我的评分', fromHome:d=>`离家 <b>${d}</b>`, noHome:'设置家的位置即可显示距离',
     info:'评价·营业', directions:'Google Maps', waze:'Waze', edit:'编辑', del:'删除', confirmDel:'确定要删除这个地点？',
     addHere:'在我当前的位置添加', homeSearchPh:'输入地址、小区或大楼名称', homeNow:'目前：', homeLinkUse:'使用这个链接的位置', locating:'正在获取你的位置…', longPress:'小技巧：长按地图任意位置也能直接添加', useLink:'使用这个 Google 地图链接',
@@ -738,7 +753,7 @@ const L10N = {
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
-    dragHint:'Tap the map or drag the pin to adjust', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
+    dragHint:'Tap the map or drag the pin to adjust', newPos:'New position', oldPos:'Was here', movedBy:d=>`Moved ${d}`, movedNote:'Changes when you save', putBack:'Put back', isBack:'Back where it was', metre:'m', kilo:'km', save:'Save', cancel:'Cancel', nameReq:'Please enter a name',
     want:'Want to go', been:'Been there', rating:'My rating', fromHome:d=>`<b>${d}</b> from home`, noHome:'Set your home to see distances',
     info:'Reviews', directions:'Google Maps', waze:'Waze', edit:'Edit', del:'Delete', confirmDel:'Delete this place?',
     addHere:'Add at my location', homeSearchPh:'Type your address, area or building', homeNow:'Now: ', homeLinkUse:'Use this link’s location', locating:'Finding your location…', longPress:'Tip: long-press anywhere on the map to add a place', useLink:'Use this Google Maps link',
@@ -976,7 +991,7 @@ const mainTag = p => {
 };
 const visible = () => live(M()).filter(p => (F.status === 'all' || p.status === F.status) && (!F.photo || p.ph) && (!F.tags.size || (p.tags || []).some(x => F.tags.has(x))));
 function toast(m, action) {
-  const el = $('#toast'); el.textContent = m; el.classList.toggle('act', !!action);
+  const el = $('#toast'); el.textContent = m; el.classList.toggle('act', !!action); el.classList.toggle('up', !!action?.up);
   if (action) { const b = document.createElement('button'); b.textContent = action.label; b.onclick = () => { el.classList.remove('on'); action.fn(); }; el.append(b); }
   // long messages (e.g. how to turn location on) stay long enough to read
   el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), action ? 5000 : Math.min(10000, Math.max(2600, String(m).length * 80)));
@@ -1652,9 +1667,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '98';
+const APP_VERSION = '99';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-23T10:18Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-25T14:42Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2000,7 +2015,49 @@ function openGroup(ps) {
   const fit = map.getBoundsZoom(b, false, L.point(110, 300));   // room for the tags above and the buttons below
   map.setView(b.getCenter(), Math.max(z + 1, Math.min(fit, NAMES_Z + 1)));
 }
+// Zoomed in, places at (nearly) one spot would hide each other however far you zoom: they are moved apart around it,
+// with a dot where they really are and a line to each. Only the drawing moves, never the place itself.
+const STACK = 12;   // pins closer than this on screen cover each other
+const fanCache = {};
+function fanPins(vis, z) {
+  const key = z + '|' + vis.map(p => p.id + ',' + p.lat + ',' + p.lng).join(';');
+  if (fanCache.key === key) return fanCache.out;
+  const cell = 48, grid = new Map(), k = (x, y) => Math.floor(x / cell) + ',' + Math.floor(y / cell);
+  const near = (x, y, r, f) => { const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const a of grid.get((cx + i) + ',' + (cy + j)) || []) if (Math.hypot(a.x - x, a.y - y) < r && f(a)) return a; return null; };
+  const inWay = (x, y, me) => { let c = 0; near(x, y, 34, a => { if (a !== me) c += (34 - Math.hypot(a.x - x, a.y - y)) ** 2; return false; }); return c; };
+  const put = a => { const c = k(a.x, a.y); grid.has(c) ? grid.get(c).push(a) : grid.set(c, [a]); };
+  const heads = []; for (const p of [...vis].sort((a, b) => a.id < b.id ? -1 : 1)) {   // same order whatever changed last
+    const q = map.project([p.lat, p.lng], z), h = near(q.x, q.y, STACK, () => true);
+    if (h) h.ps.push(p); else { const a = {x: q.x, y: q.y, ps: [p]}; heads.push(a); put(a); }
+  }
+  const out = {at: new Map(), spots: []};
+  for (const g of heads) {
+    const n = g.ps.length; if (n < 2) continue;
+    let best = null, bs = 1e9;
+    // the first arrangement nobody else is in the way of (two: beside each other, a little left or right, then one above the other)
+    const ways = n === 2 ? [0, -16, 16, -30, 30].map(d => [[d - 22, -12], [d + 22, -12]]).concat([[[0, -44], [0, 14]], [[-38, -12], [38, -12]], [[-38, 26], [38, 26]], [[-20, 38], [20, 38]], [[-44, 20], [0, 38]], [[0, 38], [44, 20]]])
+      : [0, 16, 32].flatMap(g => [fanSpots(n, g, 0), fanSpots(n, g, Math.PI / n)]);
+    for (const o of ways) {
+      const hits = o.reduce((sum, [x, y]) => sum + inWay(g.x + x, g.y + y, g), 0);   // how much of the pins would be covered
+      if (hits < bs) { bs = hits; best = o; } if (!hits) break;
+    }
+    // others now stay clear of these too
+    g.ps.forEach((p, i) => { const [x, y] = best[i]; out.at.set(p.id, {x: g.x + x, y: g.y + y}); put({x: g.x + x, y: g.y + y, ps: [p]}); });
+    out.spots.push({x: g.x, y: g.y, ps: g.ps, o: best});
+  }
+  fanCache.key = key; return fanCache.out = out;
+}
+// where the points of three or more pins go around the spot: in rings
+function fanSpots(n, grow, turn) {
+  const o = []; for (let r = 54 + grow, left = n; left > 0; r += 44) {
+    const m = Math.min(left, Math.floor(Math.PI / Math.asin(20 / r))); left -= m;
+    for (let i = 0; i < m; i++) { const a = -Math.PI / 2 + turn + i * 2 * Math.PI / m; o.push([r * Math.cos(a), r * Math.sin(a)]); }
+  }
+  return o;
+}
 function drawPins(vis = visible()) {
+  if (draft && FORM?.id) vis = vis.filter(p => p.id !== FORM.id);   // the place being edited is drawn by its form
   const z = map.getZoom(), wide = map.getBounds().pad(0.6), keep = new Set(); let changed = drawPins.z !== z;
   // a new zoom redraws everything: first what you can see, the pins around the screen a moment later
   const first = changed, box = first ? map.getBounds().pad(0.08) : wide; drawPins.z = z;
@@ -2012,13 +2069,22 @@ function drawPins(vis = visible()) {
     changed = true;
     PINS.set(id, {mk: L.marker(ll, opt()).on('click', click).addTo(layer), sig});
   };
+  const fan = z >= NAMES_Z ? fanPins(vis, z) : null;
   const pin = p => {
     if (p.id !== selId && !box.contains([p.lat, p.lng])) return;
     const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
-    put(p.id, sig, [p.lat, p.lng], () => ({icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0}),
+    const f = fan?.at.get(p.id), ll = f ? map.unproject([f.x, f.y], z) : [p.lat, p.lng];
+    put(p.id, f ? sig + '|' + z + ',' + f.x + ',' + f.y : sig, ll, () => ({icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0}),
       () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); });
   };
-  if (z >= NAMES_Z) vis.forEach(pin);
+  if (fan) {
+    vis.forEach(pin);
+    for (const g of fan.spots) {
+      const ll = map.unproject([g.x, g.y], z); if (!box.contains(ll)) continue;
+      put('spot:' + g.ps[0].id, z + '|' + g.x + ',' + g.y + '|' + g.o.join(';'), ll, () => ({interactive: false, keyboard: false, zIndexOffset: -1e5,
+        icon: L.divIcon({className: '', iconSize: [0, 0], html: `<svg class="spot0">${g.o.map(([x, y]) => `<line x2="${x.toFixed(1)}" y2="${(y - 4).toFixed(1)}"/>`).join('')}<circle r="5"/></svg>`})}), () => {});
+    }
+  }
   else {
     const open = vis.find(p => p.id === selId); if (open) pin(open);   // the open place keeps its own pin
     for (const g of groupPins(open ? vis.filter(p => p !== open) : vis, z)) {
@@ -2029,7 +2095,7 @@ function drawPins(vis = visible()) {
     }
   }
   for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); changed = true; }
-  if (changed && z >= NAMES_Z) placeNames(vis.filter(p => p.id === selId || wide.contains([p.lat, p.lng])), z);
+  if (changed && z >= NAMES_Z) placeNames(vis.filter(p => p.id === selId || wide.contains([p.lat, p.lng])), z, fan);
 }
 // how wide a name is on the map: worked out without laying out the page, and remembered
 const NAMEW = new Map(); let nameCtx = null;
@@ -2041,20 +2107,22 @@ function nameW(s) {
 }
 document.fonts?.addEventListener?.('loadingdone', () => { NAMEW.clear(); nameCtx = null; });   // the app's font arrived: other widths
 // Names never cover each other or another pin. The open place comes first, so its name always shows.
-function placeNames(vis, z) {
+function placeNames(vis, z, fan) {
   const all = [];
   for (const p of vis) {
-    const q = map.project([p.lat, p.lng], z); all.push({p, em: PINS.get(p.id)?.mk.getElement()?.querySelector('em'), sel: p.id === selId, l: q.x - 19, t: q.y - 42});
+    const q = fan?.at.get(p.id) || map.project([p.lat, p.lng], z); all.push({p, em: PINS.get(p.id)?.mk.getElement()?.querySelector('em'), sel: p.id === selId, l: q.x - 19, t: q.y - 42});
   }
   const cell = 80, grid = new Map();
   const add = r => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++) { const k = i + ',' + j; grid.has(k) ? grid.get(k).push(r) : grid.set(k, [r]); } };
   const free = (r, me) => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++)
     for (const o of grid.get(i + ',' + j) || []) if (o.me !== me && r.l < o.r && o.l < r.r && r.t < o.b && o.t < r.b) return false; return true; };
   all.forEach(a => add({l: a.l + 2, r: a.l + 36, t: a.t, b: a.t + 41, me: a}));
+  fan?.spots.forEach(g => add({l: g.x - 7, r: g.x + 7, t: g.y - 7, b: g.y + 7}));
   all.sort((a, b) => b.sel - a.sel);
   for (const a of all) {
     const w = nameW(a.p.name), h = 15, side = {t: a.t + 10, b: a.t + 10 + h};
-    const at = [['', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t + 41, b: a.t + 41 + h}], ['r', {l: a.l + 41, r: a.l + 41 + w, ...side}], ['l', {l: a.l - 3 - w, r: a.l - 3, ...side}]];
+    const at = [['', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t + 41, b: a.t + 41 + h}], ['r', {l: a.l + 41, r: a.l + 41 + w, ...side}], ['l', {l: a.l - 3 - w, r: a.l - 3, ...side}],
+      ...(fan?.at.has(a.p.id) ? [['t', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t - 18, b: a.t - 3}]] : [])];
     const hit = at.find(([, r]) => free(r, a)) || (a.sel ? at[0] : null);
     const cls = hit ? hit[0] : 'no'; if (a.em && a.em.className !== cls) a.em.className = cls;
     if (hit) add(hit[1]);
@@ -2157,7 +2225,7 @@ function closeSheet() {
     setTimeout(() => { if (sh.classList.contains('open')) return;
       sh.style.transition = 'none'; document.documentElement.classList.remove('typing', 'qrest'); void sh.offsetWidth; sh.style.transition = ''; }, 220);
   }
-  if (draft) { draft.remove(); draft = null; }
+  if (draft) { draft.remove(); draft = null; clearWas(); drawPins(); }
   if (pvMk) { pvMk.remove(); pvMk = null; }
   if (nearLayer) { nearLayer.remove(); nearLayer = null; }
   if (NEAR) NEAR.back = false;
@@ -2319,16 +2387,45 @@ function editPlace(id) { editForm({...M().places.find(p => p.id === id)}); }
 
 /* ================= add / edit form ================= */
 let FORM = null;
+// While a place is edited there is one pin, with its name. Moved: it says "new position", a grey one stays where the
+// place was, and the form says how far it moved, with a button to put it back.
+let wasLayer = null;
+const clearWas = () => { wasLayer?.remove(); wasLayer = null; };
+const draftIcon = () => L.divIcon({className: '', iconSize: [38, 46], iconAnchor: [19, 42],
+  html: `<div class="mk sel" style="--c:${mainTag(FORM).color}"><div class="pin"><span>${mainTag(FORM).emoji}</span></div><b class="ptag">${esc(FORM.name || '')}</b></div>`});
+const fmtMoved = m => m < 1000 ? `${Math.max(1, Math.round(m))} ${t('metre')}` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} ${t('kilo')}`;
+function paintMoved() {
+  if (!draft || !FORM) return;
+  const f = FORM.from, d = f ? dist(f, FORM) : 0, moved = d >= .5, tag = draft.getElement()?.querySelector('.ptag');
+  if (tag) { tag.textContent = moved ? t('newPos') : FORM.name || ''; tag.classList.toggle('new', moved); }
+  const box = $('#f-moved'); if (box) { box.hidden = !moved; $('#f-hint').hidden = moved; if (moved) box.querySelector('b').textContent = t('movedBy', fmtMoved(d)); }
+  if (!moved) return clearWas();
+  if (!wasLayer) {
+    const c = mainTag(FORM), color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff5a36';
+    wasLayer = L.layerGroup([L.polyline([f, FORM], {color, weight: 3, dashArray: '2 7', interactive: false}),
+      L.marker(f, {interactive: false, keyboard: false, zIndexOffset: 900, icon: L.divIcon({className: '', iconSize: [38, 46], iconAnchor: [19, 42],
+        html: `<div class="mk was"><div class="pin"><span>${c.emoji}</span></div><b class="ptag">${esc(t('oldPos'))}</b></div>`})})]).addTo(map);
+  }
+  const [line, was] = wasLayer.getLayers(); line.setLatLngs([f, FORM]); was.getElement()?.firstChild.classList.toggle('r', FORM.lng < f.lng);
+}
+function putBack() {
+  if (!draft || !FORM?.from) return;
+  FORM.lat = FORM.from.lat; FORM.lng = FORM.from.lng; draft.setLatLng(FORM.from); paintMoved(); focusOn(FORM.from); toast('✓ ' + t('isBack'));
+}
 function editForm(p) {
   FORM = {status: 'want', rating: 0, ...p, tags: [...(p.tags || (M().tags[0] ? [M().tags[0].id] : []))]};
   if (draft) draft.remove();
   if (pvMk) { pvMk.remove(); pvMk = null; }
-  draft = L.marker([p.lat, p.lng], {draggable: true, icon: pinIcon(mainTag(FORM)), zIndexOffset: 1000}).addTo(map)
-    .on('dragend', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; $('#f-ll').textContent = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`; });
+  // where it was: for a place that has a position already (saved, or found by searching), not for a bare point on the map
+  FORM.from = p.id || p.name ? {lat: p.lat, lng: p.lng} : null; clearWas();
+  draft = L.marker([p.lat, p.lng], {draggable: true, icon: draftIcon(), zIndexOffset: 1000}).addTo(map)
+    .on('drag', e => { const ll = e.target.getLatLng(); FORM.lat = ll.lat; FORM.lng = ll.lng; paintMoved(); });
+  drawPins();
   document.activeElement?.blur();   // close the search keyboard
   sheet(t(p.id ? 'editTitle' : 'addTitle'), `
     <label class="field"><span>${t('name')}</span><input id="f-name" value="${esc(p.name)}" placeholder="${esc(t('namePh'))}"></label>
-    <div class="coord">${ic('target')}<span id="f-ll">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span> · ${t('dragHint')}</div>
+    <div class="coord" id="f-hint">${ic('target')}${t('dragHint')}</div>
+    <div class="moved" id="f-moved" hidden><div><b></b><small>${t('movedNote')}</small></div><button type="button" onclick="putBack()">↩ ${t('putBack')}</button></div>
     <div class="field"><span>${t('tags')}</span><div class="catpick" id="f-tags"></div></div>
     <div class="qrow">
       <div class="seg sm" id="f-st"><button class="want" data-v="want">♡ ${t('want')}</button><button class="been" data-v="been">✓ ${t('been')}</button></div>
@@ -2342,7 +2439,7 @@ function editForm(p) {
   const paintTags = () => {
     $('#f-tags').innerHTML = M().tags.map(c => `<button type="button" data-id="${c.id}" style="--c:${c.color}" class="${FORM.tags.includes(c.id) ? 'on' : ''}"><span class="e">${c.emoji}</span>${esc(tagName(c))}</button>`).join('')
       + `<button type="button" class="add" data-new="1">＋ ${t('newTag')}</button>`;
-    draft.setIcon(pinIcon(mainTag(FORM)));
+    draft.setIcon(draftIcon()); paintMoved();
   };
   const paintQ = () => {
     [...$('#f-st').children].forEach(b => b.classList.toggle('on', b.dataset.v === FORM.status));
@@ -2369,10 +2466,15 @@ function editForm(p) {
     FORM.tags.forEach(x => F.tags.size && F.tags.add(x));
     if (F.status !== 'all' && F.status !== p2.status) F.status = 'all';
     if (!p2.ph) F.photo = false;
-    draft.remove(); draft = null;
-    if (isNew || !M().places.some(x => x.id === p2.id)) putPlace(p2);
-    else patchPlace(p2.id, {name: p2.name, note: p2.note, gurl: p2.gurl, tags: p2.tags, status: p2.status, rating: p2.rating, lat: p2.lat, lng: p2.lng, needsCheck: false});
-    showPlace(p2.id); toast('✓ ' + t('saved'));
+    draft.remove(); draft = null; clearWas();
+    const m = M(), was = isNew ? null : m.places.find(x => x.id === p2.id), keys = ['name', 'note', 'gurl', 'tags', 'status', 'rating', 'lat', 'lng', 'needsCheck'];
+    const old = was && Object.fromEntries(keys.map(k => [k, k === 'tags' ? [...(was.tags || [])] : was[k]]));
+    if (!was) putPlace(p2);
+    else patchPlace(p2.id, {...Object.fromEntries(keys.map(k => [k, p2[k]])), needsCheck: false});
+    // changed something: five seconds to take it back
+    const undo = old && keys.some(k => k !== 'needsCheck' && JSON.stringify(old[k]) !== JSON.stringify(p2[k]))
+      && {label: t('undo'), up: true, fn: () => { patchPlace(p2.id, old, m); if (selId === p2.id && !draft && M() === m) showPlace(p2.id); toast('✓ ' + t('undone')); }};
+    showPlace(p2.id); drawPins(); toast('✓ ' + t('saved'), undo || undefined);
     if (!p2.addr) reverse(p2.id);
   };
   if (!p.name) setTimeout(() => $('#f-name')?.focus(), 350);
@@ -2678,8 +2780,7 @@ map.on('contextmenu', e => { if (!draft) editForm({lat: e.latlng.lat, lng: e.lat
 // while adding/editing, tapping the map moves the pin there
 map.on('click', e => {
   if (!draft || !FORM) return;
-  draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng;
-  const el = $('#f-ll'); if (el) el.textContent = `${FORM.lat.toFixed(5)}, ${FORM.lng.toFixed(5)}`;
+  draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng; paintMoved();
 });
 
 /* ================= distance origin & driving ================= */
