@@ -198,6 +198,9 @@ html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92)
 #scrim.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:84vh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:8px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
 #sheet.open{transform:none}
+/* phones: a place opens half way, so you see where it is above the card; swipe up for the rest */
+#sheet.half{max-height:var(--half);overflow:hidden;touch-action:pan-x}
+#sheet.anim{transition:transform .32s cubic-bezier(.2,.9,.25,1),max-height .28s cubic-bezier(.2,.9,.25,1)}
 #sheet.compact{max-height:56vh}
 /* iPhone keyboard open: sit right above it and fit what's still visible, so the search box stays in view */
 html.kb #sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 16px);padding-bottom:12px;transition:none}
@@ -218,7 +221,8 @@ html.kb #sheet.compact{max-height:calc(var(--vvh) * .62)}
   #sheet{left:auto;right:20px;bottom:20px;width:420px;border-radius:28px;max-height:calc(100vh - 40px)}
   #scrim{display:none}
 }
-.grab{width:40px;height:5px;border-radius:3px;margin:4px auto 10px;background:var(--ink-3);opacity:.35}
+.grab{width:40px;height:5px;border-radius:3px;margin:4px auto 10px;background:var(--ink-3);opacity:.35;position:relative}
+.grab::after{content:'';position:absolute;inset:-9px -60px -8px}
 .sh-h{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
 .sh-h h3{flex:1;margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
 .sh-h .sub{font-size:13px;font-weight:600;color:var(--ink-3)}
@@ -500,6 +504,33 @@ html.dark .spot0 line,#map.sat .spot0 line{stroke:#fff;stroke-opacity:.9}
 .moved button .i,.moved button svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px;stroke-width:2.6}
 .moved[hidden],.coord[hidden]{display:none}
 .mk.sel .pin{transform:rotate(-45deg) scale(1.2)}
+/* the place you opened: a bigger pin with its name on a label, and a glow under it (four looks, see GLOWS) */
+.mk.here .pin{transform:translateY(-6px) rotate(-45deg) scale(1.32)}
+.mk.here .ok,.mk.here .q{right:-7px;top:-15px}
+.mk.here em{display:block;left:50%;right:auto;top:47px;transform:translateX(-50%);max-width:210px;padding:5px 13px 7px;border-radius:14px;border:2px solid #fff;background:color-mix(in srgb,var(--c) 90%,#000);color:#fff!important;text-shadow:none!important;font-size:15px;font-weight:800;line-height:1.25;text-align:center;box-shadow:0 5px 16px rgba(0,0,0,.3)}
+.mk.here em::before{content:attr(data-h);display:block;font-size:11.5px;font-weight:700;opacity:.92}
+.glow{position:absolute;left:0;top:-31px;width:0;height:0;pointer-events:none;--k:1}
+.glow i,.glow b{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%);box-sizing:border-box}
+.g-ring i{width:150px;height:150px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 46%,transparent) 0 37px,color-mix(in srgb,var(--c) 32%,transparent) 38px 53px,color-mix(in srgb,var(--c) 18%,transparent) 54px 74px,transparent 75px)}
+.g-ring b{width:108px;height:108px;border:2.5px solid var(--c);box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+.g-white i{width:190px;height:190px;background:radial-gradient(circle,#fff 0 26%,rgba(255,255,255,.75) 42%,rgba(255,255,255,0) 70%)}
+.g-white b{width:88px;height:88px;border:3px solid var(--c)}
+.g-gold i{width:190px;height:190px;background:radial-gradient(circle,#ffc81e 0 24%,rgba(255,196,20,.7) 44%,rgba(255,190,0,0) 70%)}
+.g-gold b{width:94px;height:94px;border:3.5px solid #fff;box-shadow:0 0 14px 4px rgba(255,180,0,.9)}
+.g-spot i{width:240px;height:240px;border-radius:0;will-change:transform;transform:translate(-50%,-50%) scale(var(--k));background:radial-gradient(circle,transparent 0 calc(78px / var(--k)),rgba(10,14,26,.56) calc(96px / var(--k)))}   /* drawn small and stretched: a screen-size layer would eat a phone's memory */
+.g-spot b{width:164px;height:164px;border:3px solid rgba(255,255,255,.95);box-shadow:0 0 18px rgba(255,255,255,.7)}
+.glow.go b{animation:glowB 1s ease-out 3}.glow.go:not(.g-spot) i{animation:glowI 1s ease-in-out 3}
+@keyframes glowB{0%{transform:translate(-50%,-50%) scale(.55);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes glowI{50%{transform:translate(-50%,-50%) scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.glow.go i,.glow.go b{animation:none!important}}
+.focus .mk:not(.sel),.focus .mc,.focus .spot0{opacity:.36}
+#map .glow{transition:opacity .2s}#map.far .glow{opacity:0}#map.focus.far .mk,#map.focus.far .mc,#map.focus.far .spot0{opacity:1}
+/* settings: a small map that shows the choice */
+.gpv{position:relative;isolation:isolate;height:168px;border-radius:18px;overflow:hidden;margin:0 0 10px;background:linear-gradient(90deg,transparent 21%,#fff 21% 23.5%,transparent 23.5% 74%,#fff 74% 76.5%,transparent 76.5%),linear-gradient(#cfe5bb 26%,#fff 26% 31%,#cfe5bb 31% 82%,#fff 82% 87%,#cfe5bb 87%)}
+html.dark .gpv{background:linear-gradient(90deg,transparent 21%,#4a5160 21% 23.5%,transparent 23.5% 74%,#4a5160 74% 76.5%,transparent 76.5%),linear-gradient(#262c36 26%,#4a5160 26% 31%,#262c36 31% 82%,#4a5160 82% 87%,#262c36 87%)}
+.gpv>div{position:absolute}.gpv>div>.mk{position:absolute;left:-19px;top:-42px}
+.gsw{position:relative;isolation:isolate;width:100%;height:58px;border-radius:13px;overflow:hidden;background:#cfe5bb;display:block}html.dark .gsw{background:#39424f}
+.gsw .glow{left:50%;top:50%;transform:scale(.36)}.gsw u{position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px;border-radius:50% 50% 50% 3px;transform:rotate(-45deg);background:var(--accent);border:2px solid #fff;box-sizing:content-box;margin:-9.5px}
 .homemk{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .homemk svg{width:18px;height:18px}
 .homemk.spot{background:var(--surface);font-size:19px;border-color:var(--ink)}
@@ -696,6 +727,7 @@ const L10N = {
     gpsAcc:n=>`目前定位精度約 ±${n} 公尺`, gpsRough:n=>`定位很不準（約 ±${n}）。請到 iPhone「設定 → 隱私權與安全性 → 定位服務 → Safari 網站」，打開「精確位置」。`,
     nearBtn:n=>`附近還有 ${n} 個你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾選幾間，一鍵分享給朋友。', nearIn:n=>`在 ${n} 裡`, nearOut:n=>`${n} 附近（開車約 10 分鐘內）`, nearWalk:'走路就到', nearDrive:'附近（開車約 10 分鐘內）', nearNone:n=>`${n} 附近還沒有你想去的地點`, nearBeen:n=>`也顯示去過的（${n}）`, nearShare:n=>`分享 ${n} 間給朋友`, nearShareHead:n=>`${n} 附近，想去哪一間？👇`, nearCopied:'已複製，可以貼到 WhatsApp', backList:'返回清單', backSearch:'返回搜尋', orWord:'或', sharePlace:'分享', copyBtn:'複製', copyName:'複製名稱', copyAddr:'複製地址', copyBoth:'複製名稱＋地址', copiedName:'已複製名稱', copiedAddr:'已複製地址', copiedBoth:'已複製名稱和地址', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`開車 ${m} 分鐘`,
     selBtn:'選擇', selCancel:'取消', selHint:'點選要分享的地點', selHintList:'點選地點，或按右邊「全選」', selAll:'全選', selNone:'取消全選', selCount:n=>`已選 ${n} 間`, setCheck:'設為待確認', checkOkDone:n=>`${n} 間已確認位置`, setCheckDone:n=>`${n} 間已設為待確認`, pickShareHead:'想去哪一間？👇', nearHint2:'按右上角「選擇」，勾幾間分享給朋友。',
+    selSec:'選中的地點', hereIs:'就是這間', selGlow:'發亮', selFocus:'聚焦', selGlowD:'旁邊的照常顯示', selFocusD:'旁邊的變淡', glowStyle:'光的樣式', gl_ring:'光圈', gl_white:'白光', gl_gold:'金光', gl_spot:'聚光燈',
     language:'語言', theme:'外觀', themeAuto:'跟隨系統', themeHint:'「跟隨系統」時：手機是淺色就用你選的淺色主題，深色就用深色主題。', themeLight:'淺色主題', themeDarkSet:'深色主題', themeLight:'淺色', themeDark:'深色', settings:'設定', general:'一般', data:'資料', untitled:'未命名', places:n=>`${n} 個地點`,
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
@@ -756,6 +788,7 @@ const L10N = {
     gpsAcc:n=>`目前定位精度约 ±${n} 米`, gpsRough:n=>`定位很不准（约 ±${n}）。请到 iPhone「设置 → 隐私与安全性 → 定位服务 → Safari 网站」，打开「精确位置」。`,
     nearBtn:n=>`附近还有 ${n} 个你的收藏`, nearTitle:n=>`${n} 附近`, nearHint:'勾选几间，一键分享给朋友。', nearIn:n=>`在 ${n} 里`, nearOut:n=>`${n} 附近（开车约 10 分钟内）`, nearWalk:'走路就到', nearDrive:'附近（开车约 10 分钟内）', nearNone:n=>`${n} 附近还没有你想去的地点`, nearBeen:n=>`也显示去过的（${n}）`, nearShare:n=>`分享 ${n} 间给朋友`, nearShareHead:n=>`${n} 附近，想去哪一间？👇`, nearCopied:'已复制，可以贴到 WhatsApp', backList:'返回清单', backSearch:'返回搜索', orWord:'或', sharePlace:'分享', copyBtn:'复制', copyName:'复制名称', copyAddr:'复制地址', copyBoth:'复制名称＋地址', copiedName:'已复制名称', copiedAddr:'已复制地址', copiedBoth:'已复制名称和地址', nearBack:n=>`回到「${n}」附近`, driveMins:m=>`开车 ${m} 分钟`,
     selBtn:'选择', selCancel:'取消', selHint:'点选要分享的地点', selHintList:'点选地点，或按右边「全选」', selAll:'全选', selNone:'取消全选', selCount:n=>`已选 ${n} 间`, setCheck:'设为待确认', checkOkDone:n=>`${n} 间已确认位置`, setCheckDone:n=>`${n} 间已设为待确认`, pickShareHead:'想去哪一间？👇', nearHint2:'按右上角「选择」，勾几间分享给朋友。',
+    selSec:'选中的地点', hereIs:'就是这间', selGlow:'发亮', selFocus:'聚焦', selGlowD:'旁边的照常显示', selFocusD:'旁边的变淡', glowStyle:'光的样式', gl_ring:'光圈', gl_white:'白光', gl_gold:'金光', gl_spot:'聚光灯',
     language:'语言', theme:'外观', themeAuto:'跟随系统', themeHint:'「跟随系统」时：手机是浅色就用你选的浅色主题，深色就用深色主题。', themeLight:'浅色主题', themeDarkSet:'深色主题', themeLight:'浅色', themeDark:'深色', settings:'设置', general:'通用', data:'数据', untitled:'未命名', places:n=>`${n} 个地点`,
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
@@ -816,6 +849,7 @@ const L10N = {
     gpsAcc:n=>`Location accurate to about ±${n} m`, gpsRough:n=>`Location is very rough (about ±${n}). On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → turn on “Precise Location”.`,
     nearBtn:n=>`${n} of your saved places nearby`, nearTitle:n=>`Around ${n}`, nearHint:'Tick a few and share them with friends.', nearIn:n=>`In ${n}`, nearOut:n=>`Near ${n} (≈ 10 min drive)`, nearWalk:'Walking distance', nearDrive:'Nearby (≈ 10 min drive)', nearNone:n=>`None of your “want to go” places near ${n} yet`, nearBeen:n=>`Also show places you’ve been (${n})`, nearShare:n=>`Share ${n} with friends`, nearShareHead:n=>`Around ${n} — which one? 👇`, nearCopied:'Copied — paste it into WhatsApp', backList:'Back to list', orWord:'or', backSearch:'Back to search', sharePlace:'Share', copyBtn:'Copy', copyName:'Copy name', copyAddr:'Copy address', copyBoth:'Copy name + address', copiedName:'Name copied', copiedAddr:'Address copied', copiedBoth:'Name and address copied', nearBack:n=>`Back to “${n}”`, driveMins:m=>`${m} min drive`,
     selBtn:'Select', selCancel:'Cancel', selHint:'Tap the places to share', selHintList:'Tap places, or “Select all” on the right', selAll:'Select all', selNone:'Deselect all', selCount:n=>`${n} selected`, setCheck:'Mark “Check”', checkOkDone:n=>`${n} places confirmed`, setCheckDone:n=>`${n} places marked “Check”`, pickShareHead:'Which one? 👇', nearHint2:'Tap “Select” to tick a few and share them.',
+    selSec:'Selected place', hereIs:'This one', selGlow:'Glow', selFocus:'Focus', selGlowD:'the others stay as they are', selFocusD:'the others fade', glowStyle:'Light', gl_ring:'Ring', gl_white:'White', gl_gold:'Gold', gl_spot:'Spotlight',
     language:'Language', theme:'Appearance', themeAuto:'System', themeHint:'In System mode the app follows your phone: your light theme when the phone is light, your dark theme when it is dark.', themeLight:'Light theme', themeDarkSet:'Dark theme', themeLight:'Light', themeDark:'Dark', settings:'Settings', general:'General', data:'Data', untitled:'Untitled', places:n=>`${n} places`,
     cat_food:'Food', cat_drink:'Drinks', cat_cafe:'Café', cat_sight:'Sights', cat_store:'Convenience', cat_shop:'Shopping',
   },
@@ -941,7 +975,8 @@ const PKEY = 'mapnote.prefs';
 const normPrefs = p => ({
   spots: (p.spots || []).filter(s => isFinite(s.lat) && isFinite(s.lng)).slice(0, 3).map((s, i) => ({id: safeId(s.id) || 's' + uid(), name: String(s.name || '').slice(0, 30),
     emoji: safeEmoji(s.emoji) || ['🏠', '🏢', '⭐'][i], lat: +s.lat, lng: +s.lng, label: String(s.label || '').slice(0, 120)})),
-  from: safeId(p.from) || 'me', mode: p.mode === 'transit' ? 'transit' : 'car', updated: +p.updated || 0,
+  from: safeId(p.from) || 'me', mode: p.mode === 'transit' ? 'transit' : 'car',
+  ...(/^(focus|glow)$/.test(p.sel) && {sel: p.sel}), ...(/^(ring|white|gold|spot)$/.test(p.glow) && {glow: p.glow}), updated: +p.updated || 0,
   ...(/^(auto|light|dark)$/.test(p.theme) && {theme: p.theme}), ...(/^(classic|paper|mint|lavender)$/.test(p.themeL) && {themeL: p.themeL}),
   ...(/^(midnight|oled|slate|grape)$/.test(p.themeD) && {themeD: p.themeD})});
 let PREFS = (() => {
@@ -1679,9 +1714,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '101';
+const APP_VERSION = '102';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-25T15:24Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-25T21:59Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -1935,7 +1970,7 @@ function closeUpMissing(layer, e) {
 function tileReady(l) { (tileReady.fns || []).forEach(f => l.once('load', f)); tileReady.fns = []; }
 useTiles(styleKey());
 const layer = L.layerGroup().addTo(map);
-let homeMarker = null, meMarker = null, draft = null, selId = null;
+let homeMarker = null, meMarker = null, draft = null, selId = null, kept = null, litId = null;   // kept: its card is closed, it still glows. litId: the one glowing now
 const PINS = new Map();   // place id → {mk, sig}
 const syncLabels = () => $('#map').classList.toggle('labels', map.getZoom() >= 16);   // same as NAMES_Z
 map.on('zoomend', syncLabels); syncLabels();
@@ -1943,8 +1978,12 @@ function fitMap() {
   const ps = live(M()); if (!ps.length) return;
   const b = L.latLngBounds(ps.map(p => [p.lat, p.lng])); map.fitBounds(b, {padding: [80, 60], maxZoom: 16});
 }
+// how the chosen place stands out: its light, and whether the others fade. Any mix; saved with your other settings
+const GLOWS = ['ring', 'white', 'gold', 'spot'];
+const glowOf = () => PREFS.glow || 'gold', focusOnly = () => PREFS.sel !== 'glow';
+const glowHtml = (color, g, k = 1, go = false) => `<div class="glow g-${g}${go ? ' go' : ''}" style="--c:${color};--k:${k}"><i></i><b></b></div>`;
 const pinIcon = (c, name = '', sel = false, been = false, unsure = false) => L.divIcon({className: '',
-  html: `<div class="mk${sel ? ' sel' : ''}${unsure ? ' unsure' : ''}" style="--c:${c.color}"><div class="pin"><span>${c.emoji}</span></div>${unsure ? '<i class="q">?</i>' : been ? '<i class="ok">✓</i>' : ''}${name ? `<em>${esc(name)}</em>` : ''}</div>`,
+  html: `<div class="mk${sel ? ' sel here' : ''}${unsure ? ' unsure' : ''}" style="--c:${c.color}"><div class="pin"><span>${c.emoji}</span></div>${unsure ? '<i class="q">?</i>' : been ? '<i class="ok">✓</i>' : ''}${name ? `<em${sel ? ` data-h="${t('hereIs')}"` : ''}>${esc(name)}</em>` : ''}</div>`,
   iconSize: [38, 46], iconAnchor: [19, 42]});
 
 // the filter buttons: above the map, in the list and on the filter page (one filter everywhere). then: what to redraw
@@ -2070,6 +2109,8 @@ function fanSpots(n, grow, turn) {
 }
 function drawPins(vis = visible()) {
   if (draft && FORM?.id) vis = vis.filter(p => p.id !== FORM.id);   // the place being edited is drawn by its form
+  const lit = !draft && !pvMk && vis.find(p => p.id === selId); litId = lit ? lit.id : null;
+  $('#map').classList.toggle('focus', !!lit && focusOnly());
   const z = map.getZoom(), wide = map.getBounds().pad(0.6), keep = new Set(); let changed = drawPins.z !== z;
   // a new zoom redraws everything: first what you can see, the pins around the screen a moment later
   const first = changed, box = first ? map.getBounds().pad(0.08) : wide; drawPins.z = z;
@@ -2084,9 +2125,9 @@ function drawPins(vis = visible()) {
   const fan = z >= NAMES_Z ? fanPins(vis, z) : null;
   const pin = p => {
     if (p.id !== selId && !box.contains([p.lat, p.lng])) return;
-    const c = mainTag(p), sel = p.id === selId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel, p.status === 'been', !!p.needsCheck].join('|');
+    const c = mainTag(p), sel = p.id === litId, sig = [p.lat, p.lng, c.color, c.emoji, p.name, sel && lang, p.status === 'been', !!p.needsCheck].join('|');
     const f = fan?.at.get(p.id), ll = f ? map.unproject([f.x, f.y], z) : [p.lat, p.lng];
-    put(p.id, f ? sig + '|' + z + ',' + f.x + ',' + f.y : sig, ll, () => ({icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 500 : 0}),
+    put(p.id, f ? sig + '|' + z + ',' + f.x + ',' + f.y : sig, ll, () => ({icon: pinIcon(c, p.name, sel, p.status === 'been', p.needsCheck), title: p.name, zIndexOffset: sel ? 2e4 : 0}),
       () => { PBACK = null; if (NEAR) NEAR.back = false; showPlace(p.id); });
   };
   if (fan) {
@@ -2106,9 +2147,23 @@ function drawPins(vis = visible()) {
         icon: L.divIcon({className: '', html: `<div class="mc">${n}</div>`, iconSize: [S, S], iconAnchor: [S / 2, S / 2]})}), () => openGroup(g.ps));
     }
   }
+  if (lit) {   // its light lies under all the pins; it blinks when you choose the place, then stays
+    const f = fan?.at.get(lit.id), g = glowOf(), color = mainTag(lit).color, key = lit.id + g, k = g === 'spot' ? Math.ceil(Math.hypot(innerWidth, innerHeight) / 96) : 1;
+    put('glow:' + lit.id, [lit.lat, lit.lng, f ? z + ',' + f.x + ',' + f.y : '', color, g, k].join('|'), f ? map.unproject([f.x, f.y], z) : [lit.lat, lit.lng], () => ({interactive: false, keyboard: false, zIndexOffset: -9e4,
+      icon: L.divIcon({className: '', iconSize: [0, 0], html: glowHtml(color, g, k, drawPins.lit !== key)})}), () => {});
+    drawPins.lit = key;
+  } else drawPins.lit = '';
+  litFar();
   for (const [id, x] of PINS) if (!keep.has(id)) { layer.removeLayer(x.mk); PINS.delete(id); changed = true; }
   if (changed && z >= NAMES_Z) placeNames(vis.filter(p => p.id === selId || wide.contains([p.lat, p.lng])), z, fan);
 }
+// you moved on to another part of the map: the light goes out and the others come back, until the place is in view again
+function litFar() {
+  const p = litId && M().places.find(x => x.id === litId); let far = false;
+  if (p) { const q = map.latLngToContainerPoint([p.lat, p.lng]), s = map.getSize(); far = q.x < -60 || q.y < -60 || q.x > s.x + 60 || q.y > s.y + 90; }
+  if (far !== litFar.on) $('#map').classList.toggle('far', litFar.on = far);
+}
+map.on('move', () => { if (litId) litFar(); });
 // how wide a name is on the map: worked out without laying out the page, and remembered
 const NAMEW = new Map(); let nameCtx = null;
 function nameW(s) {
@@ -2122,7 +2177,7 @@ document.fonts?.addEventListener?.('loadingdone', () => { NAMEW.clear(); nameCtx
 function placeNames(vis, z, fan) {
   const all = [];
   for (const p of vis) {
-    const q = fan?.at.get(p.id) || map.project([p.lat, p.lng], z); all.push({p, em: PINS.get(p.id)?.mk.getElement()?.querySelector('em'), sel: p.id === selId, l: q.x - 19, t: q.y - 42});
+    const q = fan?.at.get(p.id) || map.project([p.lat, p.lng], z); all.push({p, em: PINS.get(p.id)?.mk.getElement()?.querySelector('em'), sel: p.id === litId, l: q.x - 19, t: q.y - 42});
   }
   const cell = 80, grid = new Map();
   const add = r => { for (let i = Math.floor(r.l / cell); i <= Math.floor(r.r / cell); i++) for (let j = Math.floor(r.t / cell); j <= Math.floor(r.b / cell); j++) { const k = i + ',' + j; grid.has(k) ? grid.get(k).push(r) : grid.set(k, [r]); } };
@@ -2135,7 +2190,11 @@ function placeNames(vis, z, fan) {
     const w = nameW(a.p.name), h = 15, side = {t: a.t + 10, b: a.t + 10 + h};
     const at = [['', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t + 41, b: a.t + 41 + h}], ['r', {l: a.l + 41, r: a.l + 41 + w, ...side}], ['l', {l: a.l - 3 - w, r: a.l - 3, ...side}],
       ...(fan?.at.has(a.p.id) ? [['t', {l: a.l + 19 - w / 2, r: a.l + 19 + w / 2, t: a.t - 18, b: a.t - 3}]] : [])];
-    const hit = at.find(([, r]) => free(r, a)) || (a.sel ? at[0] : null);
+    if (a.sel) {   // on its label, always under the pin
+      const lw = Math.min(210, w * 1.27 + 32); if (a.em) a.em.className = '';
+      add({l: a.l + 19 - lw / 2, r: a.l + 19 + lw / 2, t: a.t + 45, b: a.t + 93}); continue;
+    }
+    const hit = at.find(([, r]) => free(r, a));
     const cls = hit ? hit[0] : 'no'; if (a.em && a.em.className !== cls) a.em.className = cls;
     if (hit) add(hit[1]);
   }
@@ -2211,6 +2270,7 @@ function sheet(title, body, view = null, opts = {}) {
   openView = view; document.documentElement.classList.remove('typing', 'qrest');
   if (!opts.sel && SEL.on) selEnd();   // selecting only lives in the search, list and "around" views
   SEL.head = opts.selHead || ''; SEL.tags = !!opts.selTags;
+  $('#sheet').classList.remove('half', 'anim');
   $('#sheet').classList.toggle('compact', !!opts.compact);
   $('#sheet').classList.toggle('selmode', !!opts.sel && SEL.on);
   $('#sheet').innerHTML = `<div class="grab"></div>` +
@@ -2224,15 +2284,35 @@ function sheet(title, body, view = null, opts = {}) {
 // Move the map so a point sits in the part of the screen the sheet doesn't cover.
 function focusOn(ll, zoom = map.getZoom()) {
   const sh = $('#sheet'), wide = innerWidth >= 760;
-  const h = sh.classList.contains('open') && !wide ? Math.min(sh.scrollHeight, sh.offsetHeight) : 0;
-  const top = 120, targetY = top + Math.max(60, innerHeight - h - top) / 2;
+  const half = sh.classList.contains('half') && parseFloat(sh.style.getPropertyValue('--half'));   // where it is going, not where it is on the way
+  const h = sh.classList.contains('open') && !wide ? Math.min(sh.scrollHeight, half || sh.offsetHeight) : 0;
+  const top = wide ? 120 : Math.max(120, $('#chips').getBoundingClientRect().bottom), targetY = top + Math.max(60, innerHeight - h - top) / 2;
   // beside the map (phone on its side, small tablet) the panel can reach past the middle: then the middle of what is left
   const left = sh.offsetLeft, dx = wide && sh.classList.contains('open') && innerWidth / 2 > left - 130 ? innerWidth / 2 - left / 2 : 0;
   const pt = map.project(L.latLng(ll), zoom).add([dx, innerHeight / 2 - targetY]);
-  map.setView(map.unproject(pt, zoom), zoom);
+  focusOn.at = {c: map.unproject(pt, zoom), z: zoom}; map.setView(focusOn.at.c, zoom);
+}
+// Phones: a place's card opens as far as its map buttons; 0: no half way (computers, very low screens, short cards)
+function halfH() {
+  const sh = $('#sheet'), a = sh.querySelector('.acts'); if (!a || !openView?.pid || innerWidth >= 760 || innerHeight < 500) return 0;
+  const h = Math.max(innerHeight * .4, Math.min(innerHeight * .62, innerHeight - Math.max(120, $('#chips').getBoundingClientRect().bottom) - 128, a.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + sh.scrollTop + 16));
+  return sh.scrollHeight > h + 24 ? Math.round(h) : 0;
+}
+function setHalf(on, anim) {
+  const sh = $('#sheet'), h = on ? halfH() : 0;
+  if (anim) { if (!sh.classList.contains('half')) sh.style.setProperty('--half', sh.offsetHeight + 'px'); sh.classList.add('anim'); }
+  if (h) { sh.scrollTop = 0; sh.style.setProperty('--half', h + 'px'); }
+  sh.classList.toggle('half', !!h); $('#scrim').classList.toggle('on', !h); barStuck();
+}
+// The card is gone: bring its place to the middle of the map, unless you moved the map yourself meanwhile
+function centreKept(p) {
+  const at = focusOn.at; focusOn.at = null;
+  if (!at || innerWidth >= 760 || map.getZoom() !== at.z || !(map._panAnim?._inProgress || map.project(map.getCenter()).distanceTo(map.project(at.c)) < 5)) return;
+  const top = Math.max(120, $('#chips').getBoundingClientRect().bottom), y = top + (innerHeight - top) * .45;
+  map.setView(map.unproject(map.project([p.lat, p.lng], at.z).add([0, innerHeight / 2 - y]), at.z), at.z);
 }
 function closeSheet() {
-  closeCopyMenu();
+  closeCopyMenu(); const pid = openView?.pid, pv = pvMk;
   openView = null; selEnd(); PBACK = null;
   $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on');
   if (document.documentElement.classList.contains('typing')) {   // up top: let it fade there, then put it back below, unseen
@@ -2244,7 +2324,9 @@ function closeSheet() {
   if (pvMk) { pvMk.remove(); pvMk = null; }
   if (nearLayer) { nearLayer.remove(); nearLayer = null; }
   if (NEAR) NEAR.back = false;
-  if (selId) { selId = null; render(); }
+  const p = selId && (pid === selId || kept === selId) && visible().find(x => x.id === selId);
+  if (p) { kept = selId; if (pv) drawPins(); if (pid === selId) centreKept(p); }   // keeps glowing till you tap the map
+  else if (selId) { selId = kept = null; render(); }
 }
 $('#sheet').addEventListener('wheel', e => {   // with a mouse: the wheel slides a row sideways
   const r = e.target.closest?.('.hrow'); if (!r || r.scrollWidth <= r.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
@@ -2255,10 +2337,23 @@ function refreshSheet() {
   if (a && $('#sheet').contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;   // don't wipe what you're typing
   if (openView && $('#sheet').classList.contains('open')) openView();
 }
-(() => { let y0 = null; const sh = $('#sheet');
-  sh.addEventListener('scroll', barStuck, {passive: true});
-  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true});
-  sh.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90 && !draft) closeSheet(); y0 = null; });
+(() => { let g = null; const sh = $('#sheet'), half = () => sh.classList.contains('half');
+  sh.addEventListener('scroll', () => { if (half() && sh.scrollTop > 0) setHalf(false); barStuck(); }, {passive: true});   // something further down was asked for
+  sh.addEventListener('wheel', e => { if (half() && e.deltaY > 0) setHalf(false, true); }, {passive: true});
+  sh.addEventListener('click', e => { if (e.target.closest('.grab') && openView?.pid) setHalf(!half(), true); });
+  const rest = () => { sh.style.transition = sh.style.transform = ''; };
+  sh.addEventListener('touchstart', e => { if (g) rest(); const a = e.touches[0]; g = e.touches.length > 1 ? null : {x: a.clientX, y: a.clientY, top: sh.scrollTop <= 0, half: half()}; }, {passive: true});
+  sh.addEventListener('touchmove', e => {
+    if (!g?.half || g.up) return; const a = e.touches[0], dx = a.clientX - g.x, dy = a.clientY - g.y;
+    if (!g.pull && Math.abs(dx) > Math.abs(dy)) return;
+    if (dy < -24 && !g.pull) { g.up = true; return setHalf(false, true); }
+    if (dy > 6 || g.pull) { g.pull = true; sh.style.transition = 'none'; sh.style.transform = `translateY(${Math.max(0, dy)}px)`; }
+  }, {passive: true});
+  sh.addEventListener('touchend', e => { const s = g; g = null; if (!s) return;
+    const dy = e.changedTouches[0].clientY - s.y; if (s.pull) { void sh.offsetWidth; rest(); }
+    if (s.half) { if (s.pull && dy > 70) closeSheet(); return; }
+    if (s.top && dy > 90 && !draft) { if (halfH()) setHalf(true, true); else closeSheet(); } });
+  sh.addEventListener('touchcancel', () => { if (g?.pull) rest(); g = null; });
 })();
 
 /* ================= place detail ================= */
@@ -2266,7 +2361,7 @@ function showPlace(id, pan = true) {
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   if (selId !== id) { selId = id; render(); }
-  const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id;
+  const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id && $('#sheet').classList.contains('open'), full = same && !$('#sheet').classList.contains('half'), was = $('#sheet').classList.contains('open');
   sheet('', `<div style="--c:${c.color}">
     <div class="pbar">${NEAR?.back ? backBtn('renderNearby()', t('nearBack', NEAR.c.name)) : PBACK ? backBtn('goBack()', PBACK.label) : ''}<span class="pn" aria-hidden="true">${esc(p.name)}</span>
       <button class="x pedit" onclick="editPlace('${p.id}')" aria-label="${t('edit')}">${ic('edit')}</button>
@@ -2303,7 +2398,7 @@ function showPlace(id, pan = true) {
       <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
   if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
-  barStuck();
+  if (full) barStuck(); else setHalf(true, was && !same);   // a new card opens half way
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
   if (pan) focusOn([p.lat, p.lng]);
   if (GKEY() && !p.needsCheck) gCard(p);
@@ -2637,7 +2732,7 @@ function showGPreview(d) {
   const have = savedByGid(d.gid);
   GCACHE[d.gid + '+'] = d;
   if (pvMk) pvMk.remove();
-  pvMk = L.marker([d.lat, d.lng], {icon: pinIcon({color: '#ea4335', emoji: '📍'}), zIndexOffset: 900}).addTo(map);
+  pvMk = L.marker([d.lat, d.lng], {icon: pinIcon({color: '#ea4335', emoji: '📍'}), zIndexOffset: 900}).addTo(map); drawPins();
   showGPreview.d = d;
   sheet('', `<div style="--c:#ea4335">
     <button class="x pcopy solo" onclick="copyMenu(this)" aria-label="${t('copyBtn')}">${ic('copy')}</button>
@@ -2818,7 +2913,11 @@ function fromLink(u) {
 map.on('contextmenu', e => { if (!draft) editForm({lat: e.latlng.lat, lng: e.latlng.lng, name: ''}); });
 // while adding/editing, tapping the map moves the pin there
 map.on('click', e => {
-  if (!draft || !FORM) return;
+  if (!draft || !FORM) {   // a tap on the empty map: first the card goes, then the light
+    if (!$('#sheet').classList.contains('open')) { if (selId) { selId = kept = null; render(); } }
+    else if ($('#sheet').classList.contains('half')) closeSheet();
+    return;
+  }
   draft.setLatLng(e.latlng); FORM.lat = e.latlng.lat; FORM.lng = e.latlng.lng; paintMoved(); fitMoved();
 });
 
@@ -3085,6 +3184,17 @@ async function checkNow() {
   UPD.checking = false; paintVer();
   if (!UPD.ready) toast(navigator.onLine ? '✓ ' + t('verNone') : t('offline'));
 }
+function glowSettings() {
+  const g = glowOf(), c = M().tags[0] || NOTAG(), c2 = M().tags[1] || c, at = (x, y, h) => `<div style="left:${x}%;top:${y}px">${h}</div>`;
+  const pin = (c, name, sel) => pinIcon(c, name, sel).options.html;
+  return `<div class="sec">${t('selSec')}</div>
+    <div class="gpv${focusOnly() ? ' focus' : ''}" aria-hidden="true">${at(50, 98, glowHtml(c.color, g, 5, true))}${[[12, 66, c], [31, 118, c2], [68, 60, c], [88, 104, c2], [83, 160, c], [17, 164, c]].map(([x, y, k]) => at(x, y, pin(k))).join('')}${at(50, 98, pin(c, t('name'), true))}</div>
+    <div class="seg">${[['focus', 'selFocus'], ['glow', 'selGlow']].map(([k, l]) => `<button class="${(k === 'focus') === focusOnly() ? 'on' : ''}" onclick="setGlow('sel','${k}')">${t(l)}</button>`).join('')}</div>
+    <p class="thh">${t(focusOnly() ? 'selFocus' : 'selGlow')}: ${t(focusOnly() ? 'selFocusD' : 'selGlowD')}</p>
+    <div class="sec">${t('glowStyle')}</div>
+    <div class="thg">${GLOWS.map(k => `<button class="thc${k === g ? ' on' : ''}" onclick="setGlow('glow','${k}')" aria-pressed="${k === g}"><span class="gsw" style="--accent:${c.color}">${glowHtml(c.color, k, 2)}<u></u></span>${t('gl_' + k)}</button>`).join('')}</div>`;
+}
+function setGlow(k, v) { PREFS[k] = v; savePrefs(); showSettings(); }
 function showSettings() {
   const m = M();
   sheet(t('settings'), `${verCard()}
@@ -3101,6 +3211,7 @@ function showSettings() {
     <p class="thh">${t('themeHint')}</p>
     ${[['L', 'themeLight', THEMES.L], ['D', 'themeDarkSet', THEMES.D]].map(([g, lbl, ks]) => `<div class="sec">${t(lbl)}</div><div class="thg">${ks.map(k =>
       `<button class="thc${themeOf(g) === k ? ' on' : ''}" onclick="setThemeOf('${g}','${k}')" aria-pressed="${themeOf(g) === k}"><span class="sw" style="background:${THEMES.c[k][1]}"><i style="background:${THEMES.c[k][0]}"><b style="background:${THEMES.c[k][2]}"></b><u></u></i></span>${THEMES.n[k]}</button>`).join('')}</div>`).join('')}
+    ${glowSettings()}
     <div class="sec">${esc(m.meta.emoji)} ${esc(mapName(m))}</div>
     ${m.meta.cloud ? `<div class="row2" style="margin:0 0 10px"><button class="btn primary" onclick="showInvite('${m.meta.id}')">${ic('users')}${t('invite')}</button></div>`
       : CL.user ? `<div class="row2" style="margin:0 0 10px"><button class="btn soft" onclick="uploadMap('${m.meta.id}')">${ic('users')}${t('makeShared')}</button></div>` : ''}

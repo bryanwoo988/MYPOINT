@@ -13,7 +13,7 @@ const st=()=>p.evaluate(()=>{const cs=getComputedStyle(document.documentElement)
 let s=await st();ok('iPhone status bar: see-through, with a theme-coloured strip behind it',await p.evaluate(()=>document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content==='black-translucent')&&s.sbar==='rgb(255, 90, 54)',s);
 ok('default: Classic (orange, white), like before',s.th==='classic'&&s.accent==='#ff5a36'&&!s.dark,s);
 await p.evaluate(()=>showSettings());await sleep(300);
-const cards=await p.$$eval('#sheet .thc',x=>x.map(e=>e.textContent.trim()));
+const cards=await p.$$eval('#sheet .thc:has(.sw)',x=>x.map(e=>e.textContent.trim()));
 ok('Settings shows 8 theme cards in two rows',cards.join()==='Classic,Paper,Mint,Lavender,Midnight,OLED Black,Slate,Grape',cards);
 ok('… with the hint and both headings',await p.evaluate(()=>{const t=$('#sheet').textContent;return t.includes('浅色主题')&&t.includes('深色主题')&&t.includes('跟随系统」时');}));
 await p.click('#sheet .thc:has-text("Paper")');await sleep(300);s=await st();
