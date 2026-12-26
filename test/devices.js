@@ -89,8 +89,8 @@ async function run(b,[name,w,h,touch]){
   r=await p.evaluate(()=>{const sh=$('#sheet'),s=$('#phs'),q=sh.getBoundingClientRect();if(!s)return {none:true};sh.scrollTop=s.offsetTop;const t=[...s.children],rs=t.map(x=>x.getBoundingClientRect());
     // every photo is either visible in the panel or reachable by sliding the row
     const reach=s.scrollWidth<=s.clientWidth+1||/auto|scroll/.test(getComputedStyle(s).overflowX);
-    return {n:t.length,reach,rowOut:rs.some(x=>x.left<q.left-1)||(s.scrollWidth<=s.clientWidth+1&&rs.some(x=>x.right>q.right+1)),square:rs.every(x=>Math.abs(x.width-x.height)<2),sideways:sh.scrollWidth>sh.clientWidth+2};});
-  if(r.none)add(dev,'photos: no photo row on the card');else{if(r.n!==6)add(dev,'photos: expected 5 photos + add tile',r.n);if(!r.reach)add(dev,'photos: some cannot be reached');if(r.rowOut)add(dev,'photos: row sticks out of the card');if(!r.square)add(dev,'photos: tiles not square');if(r.sideways)add(dev,'photos: card scrolls sideways');}
+    return {n:t.length,reach,rowOut:rs.some(x=>x.left<q.left-1)||(s.scrollWidth<=s.clientWidth+1&&rs.some(x=>x.right>q.right+1)),shape:rs.every(x=>Math.abs(x.width/x.height-.8)<.02)&&t.every(x=>{const a=x.getBoundingClientRect();return [...x.querySelectorAll('.pt,.ptn span,.nm')].every(y=>{const b=y.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1;});}),sideways:sh.scrollWidth>sh.clientWidth+2};});
+  if(r.none)add(dev,'photos: no photo row on the card');else{if(r.n!==6)add(dev,'photos: expected 5 photos + add tile',r.n);if(!r.reach)add(dev,'photos: some cannot be reached');if(r.rowOut)add(dev,'photos: row sticks out of the card');if(!r.shape)add(dev,'photos: tiles not 4:5, or a label sticks out');if(r.sideways)add(dev,'photos: card scrolls sideways');}
   await shot('6photos');
   for(const i of [0,3]){   // a wide one and the tall one
     await p.evaluate(i=>phView('a',i),i);await sleep(450);
