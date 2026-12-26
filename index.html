@@ -354,7 +354,7 @@ a.cv2{color:#1a73e8!important}
 #pv .pvt{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;font-size:15px;font-weight:600}
 #pv .pvb{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #pv .pvb .i{width:19px;height:19px;stroke:#fff}
-#pv .pvb[hidden]{display:flex;visibility:hidden}
+#pv .pvb[hidden]{display:none}#pv .pvr{display:flex;gap:10px;min-width:40px}
 #pv .pvs{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #pv .pvs::-webkit-scrollbar{display:none}
 #pv .pvi{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -459,6 +459,15 @@ html.dark .bdg.warn{background:#3a2c10;color:#f5c66b}
 .radio button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-3);flex:none}
 .radio button.on{border-color:var(--accent)}
 .radio button.on::before{border:6px solid var(--accent)}
+.bkr button::before{box-sizing:border-box}.bkr button{font-size:15px}.bkr small{display:block;color:var(--ink-3);font-weight:500;font-size:12.5px;line-height:1.45;margin-top:2px}
+.menu .ck{color:var(--accent);font-weight:800}
+.bkf{display:flex;gap:12px;align-items:center;background:var(--surface-2);border-radius:18px;padding:14px 16px;margin:0 0 14px}.bkf>div{min-width:0}
+.bkf i{width:46px;height:54px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:800 13px/1 inherit;font-style:normal;font-weight:800;font-size:13px;flex:none}
+.bkf b{display:block;font-size:14.5px;overflow-wrap:anywhere}.bkf small{color:var(--ink-3);font-size:12.5px;overflow-wrap:anywhere}
+.bkp{text-align:center;font-weight:700;font-size:20px;color:var(--ink-3);padding:14px 0 0}.bkp b{font-size:40px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bkb{height:10px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin:14px 0 10px}.bkb i{display:block;height:100%;border-radius:9px;background:var(--accent);transition:width .2s}
+.bkok{width:60px;height:60px;border-radius:50%;background:var(--good);color:#fff;font-size:30px;font-weight:700;display:grid;place-items:center;margin:4px auto 14px}.bkok.off{background:var(--ink-3)}
+.bks{max-width:48%;min-height:40px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;text-overflow:ellipsis}
 .codebox{font-size:34px;font-weight:800;letter-spacing:.22em;text-align:center;padding:18px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin:4px 0 12px;font-variant-numeric:tabular-nums;user-select:all}
 /* Like an app, not a web page: a long press (to add a place, or a finger left down as a panel opens) doesn't start
    selecting text (the map's "Map data" line, panel titles). Text you type or may want to copy stays selectable. */
@@ -671,6 +680,8 @@ var w=m.replace(/[^\x00-\xff]/g,'xx').length;a.className='tt'+(m?' map':'')+(w>3
 /* ================= i18n ================= */
 const L10N = {
   'zh-TW': {
+    gImportB:'從 Google 地圖匯入', bkImport:'匯入備份', bkImportS:'把地點和照片放回來', bkImportD:'選一個之前匯出的備份（.zip 或 .json），可以在手機、iCloud、Google Drive… 任何地方。', bkWhat:'要匯出什麼', bkBoth:'地點 + 照片', bkOnlyP:'只要地點', bkOnlyPD:'很小，很快', bkNoPh:'還沒有照片', bkMaps:'哪些地圖', bkGo:'開始打包', bkPacking:'正在打包…', bkImporting:'正在匯入…', bkKeep:'請先不要關掉 App', bkNet:'沒有網路，連上後會繼續', bkStop:'停止', bkReady:'備份好了', bkWhere:'選擇要存在哪裡', bkWhereHint:'「檔案」、Google Drive、AirDrop、LINE…看你手機裡有什麼', bkSaveFile:'儲存檔案', bkSaved:'已儲存', bkMissed:'這些地點的照片沒有全部拿到（請連上網路再試）：', bkFail:'備份沒有做好，請再試一次', bkCheck:'檢查內容', bkBackTo:'會回到各自地點的相簿', bkNoneIn:'這個檔案裡沒有照片', bkPut:'要放在哪裡', bkNew:'還原成新地圖', bkNewD:'最安全，現在的地圖不會動', bkMerge:'合併到現有地圖', bkMergeD:'只補上缺少的，不覆蓋你現在的資料', bkNewMap:'新地圖', bkInGo:'開始匯入', bkInDone:'匯入完成', bkStopped:'還沒匯入完', bkGoOn:'繼續', bkOpen:'打開', bkOpenMap:'打開地圖', bkBad:'這些地點有照片讀不到：', phSaveB:'儲存照片',
+    bkPhotos:n=>`${n} 張照片`, bkSize:(n,s)=>`${n} 張照片，最多約 ${s}`, bkAddedP:n=>`加了 ${n} 個地點`, bkHadP:n=>`${n} 個本來就有`, bkAddedPh:n=>`加了 ${n} 張照片`, bkHadPh:n=>`${n} 張本來就有`, bkOver:n=>`一個地點最多 ${n} 張，這些放不下：`,
     phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
@@ -710,7 +721,7 @@ const L10N = {
     icon:'圖示', iconHint:'點圖示，可以換成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已儲存', autoSave:'修改會自動儲存。', storedCloud:'☁️ 存在雲端：換手機、刪除 App 都不會不見，重新登入就回來了。', storedLocal:'⚠️ 只存在這支手機：刪除主畫面 App 或清除 Safari 資料，這張地圖就會不見。建議改為雲端。', storedGuest:'☁️ 存在雲端，但你目前是訪客：刪除 App 後就回不到這個帳號了。建議到設定綁定 Google 帳號。', newLocalHint:'只存在這支手機，不能分享，刪除 App 會不見。', newCloudHint:'存在雲端，可以邀請朋友，換手機也不會不見。',
     movedToCloud:n=>`已把 ${n} 張本機地圖搬到雲端`,
     fromMe:d=>`離你 <b>${d}</b>`, straightFrom:'直線距離，從：', originMe:'我的位置', originHome:'家', originCenter:'地圖中心', useMyLoc:'用我的位置', drive:(d,t)=>`開車 <b>${d}</b> · ${t}`, driveCalc:'計算開車距離…', mins:m=>`${m} 分鐘`, hrs:(h,m)=>`${h} 小時${m ? ` ${m} 分` : ''}`, straightTag:'直線',
-    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'檢查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在載入你的地圖…', loadingSub:'請稍等，資料在雲端', loadingWait:'還在載入，請稍等一下再改', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出全部地圖備份', exportAllDesc:'把你所有地圖存成一個檔案，以防萬一。', importedMaps:n=>`已匯入 ${n} 張地圖`, backup:'備份',
+    searchShort:'搜尋地點', undo:'復原', deletedToast:'已刪除', trash:'最近刪除', trashDesc:'刪除的地點會保留 30 天，可以隨時還原。', restore:'還原', restored:'已還原', trashEmpty:'沒有最近刪除的地點', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天後永久刪除`, offline:'離線中：修改會在連上網路後自動同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'檢查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在載入你的地圖…', loadingSub:'請稍等，資料在雲端', loadingWait:'還在載入，請稍等一下再改', storageFull:'手機儲存空間不足，資料可能沒有存好！', leaveTransfer:n=>`退出（交給 ${n} 管理）`, transferConfirm:n=>`你退出後，這張地圖會交給「${n}」管理，資料都會保留。確定退出？`, deleteSharedConfirm:n=>`還有 ${n} 位朋友在用這張地圖！刪除後所有人的資料都會永久消失，無法復原。確定刪除？`, exportAll:'匯出備份', exportAllDesc:'地點和照片存成一個檔案，存在哪裡由你選', backup:'備份',
     gImport:'從 Google Maps 匯入', gImportSub:'匯入你在 Google Maps 存的清單和星號地點',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打開 <b>takeout.google.com</b>，先按「取消全選」，只勾選 <b>已儲存 (Saved)</b> 和 <b>地圖（你的地點）</b> → 建立匯出。</li><li>收到 Email 後下載 zip，在「檔案」App 點一下解壓縮。</li><li>回來按下面的「選擇檔案」：清單在 <b>Takeout › Saved</b>（可以一次選多個 .csv）；星號地點在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'選擇檔案', csvTitle:'匯入 Google Maps 清單', csvDesc:'Google 匯出的清單沒有座標，App 會用店名自動找位置。找到的位置會標「待確認」，請檢查一下。',
@@ -718,7 +729,7 @@ const L10N = {
     csvProgress:(i,n)=>`正在找位置 ${i} / ${n}`, csvNone:'選的清單都是空的', csvDone:(n,c,s)=>`已匯入 ${n} 個地點${c ? `，其中 ${c} 個位置需要確認` : ''}${s ? `（${s} 個已存在，略過）` : ''}`,
     needsCheck:'這個位置是用店名自動找的，可能不準。請確認一下。', checkOk:'位置正確', checkFix:'調整位置', onlyCheck:n=>`只看待確認（${n}）`, badgeCheck:'待確認', seeCheck:'查看需要確認的地點',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要準確位置（推薦）</b>：Google 匯出的清單<b>沒有座標</b>，App 只能用店名查，可能會跑掉。可以借 Google「我的地圖」補上準確位置（建議用電腦）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打開 <b>mymaps.google.com</b> → 建立新地圖 → <b>匯入</b> → 上傳清單的 .csv</li><li>「選擇用來放置地標的欄」勾 <b>Title</b>；「選擇標題欄」也選 <b>Title</b> → 完成</li><li>地圖名稱旁的 ⋮ → <b>匯出為 KML/KMZ</b> → 勾「匯出為 .KML 檔案」→ 下載</li><li>回來選那個 <b>.kml</b>：已匯入的「待確認」地點會自動更新成準確位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 個地點的準確位置${a ? `，新增 ${a} 個地點` : ''}`, kmlNone:'KML 檔案裡沒有地點', recheck:'在附近區域重新查位置', recheckDone:n=>`重新查好了，${n} 個地點換了位置，還是請確認一下`,
-    shareCopy:'分享一份副本', shareCopyDesc:'產生連結給朋友，他打開後會得到這張地圖的一份副本（之後不會同步）。要一起即時編輯，請用「邀請朋友一起編輯」。', importAny:'匯入地點', importAnySub:'Google Maps 清單、星號地點，或本 App 的備份檔', importBackupHint:'也可以選本 App「匯出全部地圖備份」的檔案來還原。',
+    shareCopy:'分享一份副本', shareCopyDesc:'產生連結給朋友，他打開後會得到這張地圖的一份副本（之後不會同步）。要一起即時編輯，請用「邀請朋友一起編輯」。', importAny:'匯入地點', importAnySub:'Google Maps 清單、星號地點、我的地圖',
     spots:'常用地點', spotsDesc:'最多 3 個你常在的地方（家、公司…）。看地點時可以選從哪裡出發，也可以比較從各處過去要多久。會跟著你的帳號同步，只有你看得到。', addSpot:'新增常用地點', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名稱，例如：家、公司、爸媽家', changeLoc:'改位置', pickLoc:'選擇位置', spotsCount:n=>`${n} / 3`, fromLbl:'出發地', compare:'比較', fastest:'最近', mode:'通勤方式', modeCar:'開車', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'設定常用地點，就能看到過去要多久', delSpotConfirm:'刪除這個常用地點？',
     spotIcon:'圖示', spotNameLbl:'名稱', spotLoc:'位置', nextLoc:'下一步：設定位置', setLocFor:n=>`設定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'請先填名稱', spotNoLoc:'還沒設定位置',
     skipRest:'跳過剩下的', keepOpen:'匯入時請讓 App 保持開著；切到別的 App 會暫停。已經查好的地點會先存起來。', importStopped:'已停止，剩下的放在附近並標為「待確認」',
@@ -732,6 +743,8 @@ const L10N = {
     cat_food:'美食', cat_drink:'飲料', cat_cafe:'咖啡', cat_sight:'景點', cat_store:'超商', cat_shop:'購物',
   },
   'zh-CN': {
+    gImportB:'从 Google 地图导入', bkImport:'导入备份', bkImportS:'把地点和照片放回来', bkImportD:'选一个之前导出的备份（.zip 或 .json），可以在手机、iCloud、Google Drive… 任何地方。', bkWhat:'要导出什么', bkBoth:'地点 + 照片', bkOnlyP:'只要地点', bkOnlyPD:'很小，很快', bkNoPh:'还没有照片', bkMaps:'哪些地图', bkGo:'开始打包', bkPacking:'正在打包…', bkImporting:'正在导入…', bkKeep:'请先不要关掉 App', bkNet:'没有网络，连上后会继续', bkStop:'停止', bkReady:'备份好了', bkWhere:'选择要存在哪里', bkWhereHint:'「文件」、Google Drive、AirDrop、WhatsApp…看你手机里有什么', bkSaveFile:'保存文件', bkSaved:'已保存', bkMissed:'这些地点的照片没有全部拿到（请联网再试）：', bkFail:'备份没有做好，请再试一次', bkCheck:'检查内容', bkBackTo:'会回到各自地点的相册', bkNoneIn:'这个文件里没有照片', bkPut:'要放在哪里', bkNew:'还原成新地图', bkNewD:'最安全，现在的地图不会动', bkMerge:'合并到现有地图', bkMergeD:'只补上缺少的，不覆盖你现在的资料', bkNewMap:'新地图', bkInGo:'开始导入', bkInDone:'导入完成', bkStopped:'还没导入完', bkGoOn:'继续', bkOpen:'打开', bkOpenMap:'打开地图', bkBad:'这些地点有照片读不到：', phSaveB:'保存照片',
+    bkPhotos:n=>`${n} 张照片`, bkSize:(n,s)=>`${n} 张照片，最多约 ${s}`, bkAddedP:n=>`加了 ${n} 个地点`, bkHadP:n=>`${n} 个本来就有`, bkAddedPh:n=>`加了 ${n} 张照片`, bkHadPh:n=>`${n} 张本来就有`, bkOver:n=>`一个地点最多 ${n} 张，这些放不下：`,
     phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
@@ -771,7 +784,7 @@ const L10N = {
     icon:'图标', iconHint:'点图标，可以换成任何 emoji（例如 🇹🇼 🍜 ✈️）', saved:'已保存', autoSave:'修改会自动保存。', storedCloud:'☁️ 存在云端：换手机、删除 App 都不会不见，重新登录就回来了。', storedLocal:'⚠️ 只存在这台手机：删除主屏幕 App 或清除 Safari 数据，这张地图就会不见。建议改为云端。', storedGuest:'☁️ 存在云端，但你目前是访客：删除 App 后就回不到这个账号了。建议到设置绑定 Google 账号。', newLocalHint:'只存在这台手机，不能分享，删除 App 会不见。', newCloudHint:'存在云端，可以邀请朋友，换手机也不会不见。',
     movedToCloud:n=>`已把 ${n} 张本机地图搬到云端`,
     fromMe:d=>`离你 <b>${d}</b>`, straightFrom:'直线距离，从：', originMe:'我的位置', originHome:'家', originCenter:'地图中心', useMyLoc:'用我的位置', drive:(d,t)=>`开车 <b>${d}</b> · ${t}`, driveCalc:'计算开车距离…', mins:m=>`${m} 分钟`, hrs:(h,m)=>`${h} 小时${m ? ` ${m} 分` : ''}`, straightTag:'直线',
-    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'检查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在载入你的地图…', loadingSub:'请稍等，资料在云端', loadingWait:'还在载入，请稍等一下再改', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出全部地图备份', exportAllDesc:'把你所有地图存成一个文件，以防万一。', importedMaps:n=>`已导入 ${n} 张地图`, backup:'备份',
+    searchShort:'搜索地点', undo:'撤销', deletedToast:'已删除', trash:'最近删除', trashDesc:'删除的地点会保留 30 天，可以随时还原。', restore:'还原', restored:'已还原', trashEmpty:'没有最近删除的地点', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}${d} 天后永久删除`, offline:'离线中：修改会在联网后自动同步', syncing:'同步中…', synced:'已同步', updReady:'有新版本', updNow:'更新', updDone:'已更新到新版本', verLatest:'已是最新', verChecking:'检查中…', verUpdate:'有新版本 · 更新', verNone:'已是最新版本', verDate:d=>`${d} 更新`, updating:'更新中…', loadingMaps:'正在载入你的地图…', loadingSub:'请稍等，资料在云端', loadingWait:'还在载入，请稍等一下再改', storageFull:'手机存储空间不足，数据可能没有保存！', leaveTransfer:n=>`退出（交给 ${n} 管理）`, transferConfirm:n=>`你退出后，这张地图会交给「${n}」管理，数据都会保留。确定退出？`, deleteSharedConfirm:n=>`还有 ${n} 位朋友在用这张地图！删除后所有人的数据都会永久消失，无法恢复。确定删除？`, exportAll:'导出备份', exportAllDesc:'地点和照片存成一个文件，存在哪里由你选', backup:'备份',
     gImport:'从 Google Maps 导入', gImportSub:'导入你在 Google Maps 存的清单和星号地点',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>打开 <b>takeout.google.com</b>，先按「取消全选」，只勾选 <b>已保存 (Saved)</b> 和 <b>地图（您的地点）</b> → 创建导出。</li><li>收到邮件后下载 zip，在「文件」App 点一下解压。</li><li>回来按下面的「选择文件」：清单在 <b>Takeout › Saved</b>（可以一次选多个 .csv）；星号地点在 <b>Maps (your places) › Saved Places.json</b>。</li></ol>',
     chooseFiles:'选择文件', csvTitle:'导入 Google Maps 清单', csvDesc:'Google 导出的清单没有坐标，App 会用店名自动查位置。查到的位置会标「待确认」，请检查一下。',
@@ -779,7 +792,7 @@ const L10N = {
     csvProgress:(i,n)=>`正在查位置 ${i} / ${n}`, csvNone:'选的清单都是空的', csvDone:(n,c,s)=>`已导入 ${n} 个地点${c ? `，其中 ${c} 个位置需要确认` : ''}${s ? `（${s} 个已存在，跳过）` : ''}`,
     needsCheck:'这个位置是用店名自动查的，可能不准。请确认一下。', checkOk:'位置正确', checkFix:'调整位置', onlyCheck:n=>`只看待确认（${n}）`, badgeCheck:'待确认', seeCheck:'查看需要确认的地点',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>想要准确位置（推荐）</b>：Google 导出的清单<b>没有坐标</b>，App 只能用店名查，可能会跑掉。可以借 Google「我的地图」补上准确位置（建议用电脑）：<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>打开 <b>mymaps.google.com</b> → 创建新地图 → <b>导入</b> → 上传清单的 .csv</li><li>「选择用于放置地标的列」勾 <b>Title</b>；「选择标题列」也选 <b>Title</b> → 完成</li><li>地图名称旁的 ⋮ → <b>导出为 KML/KMZ</b> → 勾「导出为 .KML 文件」→ 下载</li><li>回来选那个 <b>.kml</b>：已导入的「待确认」地点会自动更新成准确位置</li></ol></div>', kmlDone:(u,a)=>`已更新 ${u} 个地点的准确位置${a ? `，新增 ${a} 个地点` : ''}`, kmlNone:'KML 文件里没有地点', recheck:'在附近区域重新查位置', recheckDone:n=>`重新查好了，${n} 个地点换了位置，还是请确认一下`,
-    shareCopy:'分享一份副本', shareCopyDesc:'生成链接给朋友，他打开后会得到这张地图的一份副本（之后不会同步）。要一起实时编辑，请用「邀请朋友一起编辑」。', importAny:'导入地点', importAnySub:'Google Maps 清单、星号地点，或本 App 的备份文件', importBackupHint:'也可以选本 App「导出全部地图备份」的文件来还原。',
+    shareCopy:'分享一份副本', shareCopyDesc:'生成链接给朋友，他打开后会得到这张地图的一份副本（之后不会同步）。要一起实时编辑，请用「邀请朋友一起编辑」。', importAny:'导入地点', importAnySub:'Google Maps 清单、星号地点、我的地图',
     spots:'常用地点', spotsDesc:'最多 3 个你常在的地方（家、公司…）。看地点时可以选从哪里出发，也可以比较从各处过去要多久。会跟着你的账号同步，只有你看得到。', addSpot:'新增常用地点', spotDef1:'家', spotDef2:'公司', spotDef3:'常去', spotNamePh:'名称，例如：家、公司、爸妈家', changeLoc:'改位置', pickLoc:'选择位置', spotsCount:n=>`${n} / 3`, fromLbl:'出发地', compare:'比较', fastest:'最近', mode:'通勤方式', modeCar:'开车', modeTransit:'公共交通', transitOpen:'在 Google Maps 看公共交通', setSpots:'设定常用地点，就能看到过去要多久', delSpotConfirm:'删除这个常用地点？',
     spotIcon:'图标', spotNameLbl:'名称', spotLoc:'位置', nextLoc:'下一步：设定位置', setLocFor:n=>`设定「${n}」的位置`, back:'上一步', spotAdded:n=>`已新增「${n}」`, spotUpdated:'已更新', spotNameReq:'请先填名称', spotNoLoc:'还没设定位置',
     skipRest:'跳过剩下的', keepOpen:'导入时请让 App 保持开着；切到别的 App 会暂停。已经查好的地点会先存起来。', importStopped:'已停止，剩下的放在附近并标为「待确认」',
@@ -793,6 +806,8 @@ const L10N = {
     cat_food:'美食', cat_drink:'饮料', cat_cafe:'咖啡', cat_sight:'景点', cat_store:'便利店', cat_shop:'购物',
   },
   en: {
+    gImportB:'Import from Google Maps', bkImport:'Import backup', bkImportS:'Bring places and photos back', bkImportD:'Pick a backup you exported before (.zip or .json), from your phone, iCloud, Google Drive… anywhere.', bkWhat:'What to export', bkBoth:'Places + photos', bkOnlyP:'Places only', bkOnlyPD:'Small and quick', bkNoPh:'No photos yet', bkMaps:'Which maps', bkGo:'Make backup', bkPacking:'Packing…', bkImporting:'Importing…', bkKeep:'Please keep the app open', bkNet:'No connection. It goes on once you’re online', bkStop:'Stop', bkReady:'Backup ready', bkWhere:'Choose where to save', bkWhereHint:'Files, Google Drive, AirDrop, WhatsApp… whatever is on your phone', bkSaveFile:'Save file', bkSaved:'Saved', bkMissed:'Some photos of these places couldn’t be fetched (go online and try again):', bkFail:'The backup didn’t work. Please try again', bkCheck:'Check contents', bkBackTo:'Each goes back to its own place', bkNoneIn:'No photos in this file', bkPut:'Where to put it', bkNew:'Restore as new maps', bkNewD:'Safest: your maps stay as they are', bkMerge:'Merge into my maps', bkMergeD:'Adds what’s missing, overwrites nothing', bkNewMap:'New map', bkInGo:'Import', bkInDone:'Import done', bkStopped:'Not finished yet', bkGoOn:'Continue', bkOpen:'Open', bkOpenMap:'Open map', bkBad:'Some photos of these places couldn’t be read:', phSaveB:'Save photo',
+    bkPhotos:n=>`${n} photo${n===1?'':'s'}`, bkSize:(n,s)=>`${n} photo${n===1?'':'s'}, up to about ${s}`, bkAddedP:n=>`${n} place${n===1?'':'s'} added`, bkHadP:n=>`${n} already there`, bkAddedPh:n=>`${n} photo${n===1?'':'s'} added`, bkHadPh:n=>`${n} already there`, bkOver:n=>`Up to ${n} photos per place; these didn’t fit:`,
     phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
@@ -832,7 +847,7 @@ const L10N = {
     icon:'Icon', iconHint:'Tap the icon to use any emoji (e.g. 🇹🇼 🍜 ✈️)', saved:'Saved', autoSave:'Changes save automatically.', storedCloud:'☁️ Stored in the cloud: safe if you change phones or delete the app — just sign in again.', storedLocal:'⚠️ Stored only on this phone: deleting the home-screen app or clearing Safari data erases this map. Consider moving it to the cloud.', storedGuest:'☁️ Stored in the cloud, but you’re a guest: if you delete the app you can’t get back into this account. Link Google in Settings.', newLocalHint:'Only on this phone. Can’t be shared; deleting the app erases it.', newCloudHint:'Stored in the cloud. You can invite friends and it survives a new phone.',
     movedToCloud:n=>`Moved ${n} local map${n > 1 ? 's' : ''} to the cloud`,
     fromMe:d=>`<b>${d}</b> from you`, straightFrom:'Straight-line distance from:', originMe:'My location', originHome:'Home', originCenter:'Map center', useMyLoc:'Use my location', drive:(d,t)=>`Drive <b>${d}</b> · ${t}`, driveCalc:'Getting driving distance…', mins:m=>`${m} min`, hrs:(h,m)=>`${h} h${m ? ` ${m} min` : ''}`, straightTag:'straight',
-    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', synced:'Synced', updReady:'New version available', updNow:'Update', updDone:'Updated to the new version', verLatest:'Up to date', verChecking:'Checking…', verUpdate:'Update', verNone:'You have the latest version', verDate:d=>`Published ${d}`, updating:'Updating…', loadingMaps:'Loading your maps…', loadingSub:'Just a moment, they’re in the cloud', loadingWait:'Still loading — try again in a moment', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export all maps', exportAllDesc:'Save every map to one file, just in case.', importedMaps:n=>`Imported ${n} maps`, backup:'Backup',
+    searchShort:'Search', undo:'Undo', deletedToast:'Deleted', trash:'Recently deleted', trashDesc:'Deleted places are kept for 30 days and can be restored.', restore:'Restore', restored:'Restored', trashEmpty:'Nothing deleted recently', deletedInfo:(n,d)=>`${n ? n + ' · ' : ''}gone for good in ${d} days`, offline:'Offline: changes will sync when you’re back online', syncing:'Syncing…', synced:'Synced', updReady:'New version available', updNow:'Update', updDone:'Updated to the new version', verLatest:'Up to date', verChecking:'Checking…', verUpdate:'Update', verNone:'You have the latest version', verDate:d=>`Published ${d}`, updating:'Updating…', loadingMaps:'Loading your maps…', loadingSub:'Just a moment, they’re in the cloud', loadingWait:'Still loading — try again in a moment', storageFull:'Your phone is out of storage — data may not be saved!', leaveTransfer:n=>`Leave (hand over to ${n})`, transferConfirm:n=>`After you leave, “${n}” will manage this map and all places stay. Leave?`, deleteSharedConfirm:n=>`${n} friend(s) still use this map! Deleting it erases everyone’s places permanently. Delete?`, exportAll:'Export backup', exportAllDesc:'Places and photos in one file. You choose where to keep it', backup:'Backup',
     gImport:'Import from Google Maps', gImportSub:'Bring in your Google Maps lists and starred places',
     gImportSteps:'<ol style="padding-left:18px;margin:0;line-height:1.7"><li>Open <b>takeout.google.com</b>, tap “Deselect all”, then tick only <b>Saved</b> and <b>Maps (your places)</b> → Create export.</li><li>When the email arrives, download the zip and tap it in the Files app to unzip.</li><li>Come back and tap “Choose files” below: lists are in <b>Takeout › Saved</b> (pick several .csv at once); starred places are <b>Maps (your places) › Saved Places.json</b>.</li></ol>',
     chooseFiles:'Choose files', csvTitle:'Import Google Maps lists', csvDesc:'Google’s list export has no coordinates, so the app looks places up by name. Found locations are marked “Check” — please review them.',
@@ -840,7 +855,7 @@ const L10N = {
     csvProgress:(i,n)=>`Finding places ${i} / ${n}`, csvNone:'The selected lists are empty', csvDone:(n,c,s)=>`Imported ${n} places${c ? `, ${c} need a location check` : ''}${s ? ` (${s} already there, skipped)` : ''}`,
     needsCheck:'This location was looked up by name and may be off. Please check it.', checkOk:'Location is right', checkFix:'Adjust', onlyCheck:n=>`Only to check (${n})`, badgeCheck:'Check', seeCheck:'Review places to check',
     gImportMyMaps:'<div class="store" style="margin:14px 0 0"><b>Want exact locations? (recommended)</b> Google’s list export has <b>no coordinates</b>, so lookups by name can land in the wrong place. Google My Maps can fill them in (easiest on a computer):<ol style="padding-left:18px;margin:6px 0 0;line-height:1.7"><li>Open <b>mymaps.google.com</b> → Create a new map → <b>Import</b> → upload the list’s .csv</li><li>For “columns to position your placemarks” tick <b>Title</b>; for the title column pick <b>Title</b> → Finish</li><li>⋮ next to the map name → <b>Export to KML/KMZ</b> → tick “Export as KML” → Download</li><li>Come back and pick that <b>.kml</b>: imported places marked “Check” are moved to their exact spots</li></ol></div>', kmlDone:(u,a)=>`Updated ${u} places to their exact location${a ? `, added ${a}` : ''}`, kmlNone:'No places in that KML file', recheck:'Look up again nearby only', recheckDone:n=>`Done — ${n} places moved. Please still check them`,
-    shareCopy:'Share a copy', shareCopyDesc:'Create a link: friends who open it get their own copy of this map (it won’t sync). To edit together in real time, use “Invite friends to edit”.', importAny:'Import places', importAnySub:'Google Maps lists, starred places, or a backup from this app', importBackupHint:'You can also pick a file from “Export all maps” to restore it.',
+    shareCopy:'Share a copy', shareCopyDesc:'Create a link: friends who open it get their own copy of this map (it won’t sync). To edit together in real time, use “Invite friends to edit”.', importAny:'Import places', importAnySub:'Google Maps lists, starred places, My Maps',
     spots:'Frequent places', spotsDesc:'Up to 3 places you’re often at (home, work…). On a place you can pick where you start from and compare how long it takes from each. Synced with your account; only you can see them.', addSpot:'Add a frequent place', spotDef1:'Home', spotDef2:'Work', spotDef3:'Often', spotNamePh:'Name, e.g. Home, Work, Parents', changeLoc:'Change location', pickLoc:'Pick a location', spotsCount:n=>`${n} / 3`, fromLbl:'From', compare:'Compare', fastest:'Closest', mode:'Getting around', modeCar:'Car', modeTransit:'Public transport', transitOpen:'See public transport in Google Maps', setSpots:'Add your frequent places to see travel times', delSpotConfirm:'Delete this frequent place?',
     spotIcon:'Icon', spotNameLbl:'Name', spotLoc:'Location', nextLoc:'Next: set the location', setLocFor:n=>`Where is “${n}”?`, back:'Back', spotAdded:n=>`Added “${n}”`, spotUpdated:'Updated', spotNameReq:'Please enter a name first', spotNoLoc:'No location yet',
     skipRest:'Skip the rest', keepOpen:'Keep the app open while importing — switching apps pauses it. Places found so far are saved as it goes.', importStopped:'Stopped — the rest were placed nearby and marked “Check”',
@@ -1453,8 +1468,8 @@ const phDay = (at, long) => new Date(at).toLocaleDateString(lang, long ? {year: 
 const PHSEEN = (() => { try { return JSON.parse(localStorage.getItem('mapnote.phseen')) || {}; } catch (e) { return {}; } })();
 function phSeen(k, at) { PHSEEN[k] = at; const ks = Object.keys(PHSEEN); if (ks.length > 600) ks.slice(0, ks.length - 500).forEach(x => delete PHSEEN[x]);
   try { localStorage.setItem('mapnote.phseen', JSON.stringify(PHSEEN)); } catch (e) {} }
-async function phLoad(m, p) {
-  if (phCached(p)) { PH[p.id].used = Date.now(); return PH[p.id].list; }
+// a place's photos, newest first, straight from where they are kept
+async function phFetch(m, p) {
   const at = p.phAt || 0, key = phKey(m, p.id); let list;
   if (m.meta.cloud) { const ref = photosRef(m.meta.id).where('pid', '==', p.id);
     // nothing changed since we last fetched them: the phone's copy is enough (about 1 MB less per place with 6 photos)
@@ -1466,9 +1481,13 @@ async function phLoad(m, p) {
       if (!q.metadata.fromCache) phSeen(key, at); }
     if (q.metadata.fromCache && q.size < (p.ph || 0)) throw new Error('offline');
     list = q.docs.map(d => { const x = d.data();
-    return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, url: phUrl(new Blob([x.data.toUint8Array()], {type: 'image/jpeg'}))}; }); }
-  else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []).map(x => ({...x, url: phUrl(x.blob)}));
-  list.sort((a, b) => b.at - a.at);
+    return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, w: x.w, h: x.h, blob: new Blob([x.data.toUint8Array()], {type: 'image/jpeg'})}; }); }
+  else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []);
+  return list.sort((a, b) => b.at - a.at);
+}
+async function phLoad(m, p) {
+  if (phCached(p)) { PH[p.id].used = Date.now(); return PH[p.id].list; }
+  const at = p.phAt || 0, list = (await phFetch(m, p)).map(x => ({...x, url: phUrl(x.blob)}));
   PH[p.id]?.list.forEach(x => URL.revokeObjectURL(x.url));
   PH[p.id] = {at, list, used: Date.now()}; phTrim(); return list;
 }
@@ -1548,7 +1567,7 @@ function phView(pid, i = 0) {
   const list = PH[pid]?.list; if (!list?.length) return;
   phClose(); PV = {pid, i: Math.min(i, list.length - 1)};
   const el = document.createElement('div'); el.id = 'pv';
-  el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></div>
+  el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><span class="pvr"><button class="pvb" id="pvs1" onclick="phSaveCur()" aria-label="${t('phSaveB')}">${ic('dl')}</button><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></span></div>
     <div class="pvs" id="pvs">${list.map((x, k) => `<div class="pvi"><img src="${x.url}" alt="" draggable="false" decoding="async"${Math.abs(k - PV.i) > 1 ? ' loading="lazy"' : ''}></div>`).join('')}</div>
     <button class="pvnav l" id="pvl" onclick="phStep(-1)" aria-label="‹">‹</button><button class="pvnav r" id="pvr" onclick="phStep(1)" aria-label="›">›</button>
     <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><div class="dots" id="pvdots"></div></div>`;
@@ -1685,8 +1704,8 @@ function removePlace(id) {
 }
 function restorePlace(id, m = M()) { patchPlace(id, {deleted: false}, m); toast(t('restored')); }
 let tagTimer, tagFlush = null;
-function saveTags() {
-  const m = M(); render(); if (notReady(m)) return;
+function saveTags(m = M()) {
+  render(); if (notReady(m)) return;
   if (m.meta.cloud) {
     clearTimeout(tagTimer); const id = m.meta.id, tags = clean(m.tags);
     tagFlush = () => { tagFlush = null; return mapRef(id).update({tags}).catch(e => toast(e.message)); };
@@ -1733,9 +1752,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '103';
+const APP_VERSION = '104';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-26T01:46Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-26T04:55Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -3244,8 +3263,12 @@ function showSettings() {
     </div>
     <div class="sec">${t('backup')}</div>
     <div class="menu">
-      <button onclick="showGImport()"><span class="mi">${ic('ul')}</span><span class="lbl">${t('importAny')}<small>${t('importAnySub')}</small></span><span class="chev">${ic('chev')}</span></button>
-      <button onclick="exportAll()"><span class="mi">${ic('dl')}</span><span class="lbl">${t('exportAll')}<small>${t('exportAllDesc')}</small></span></button>
+      <button onclick="exportAll()"><span class="mi">${ic('dl')}</span><span class="lbl">${t('exportAll')}<small>${t('exportAllDesc')}</small></span><span class="chev">${ic('chev')}</span></button>
+      <button onclick="showRestore()"><span class="mi">${ic('ul')}</span><span class="lbl">${t('bkImport')}<small>${t('bkImportS')}</small></span><span class="chev">${ic('chev')}</span></button>
+    </div>
+    <div class="sec">${t('importAny')}</div>
+    <div class="menu">
+      <button onclick="showGImport()"><span class="mi">${ic('map')}</span><span class="lbl">${t('gImportB')}<small>${t('importAnySub')}</small></span><span class="chev">${ic('chev')}</span></button>
     </div>
     <div class="sec">${t('general')}</div>
     <div class="menu">
@@ -3633,13 +3656,212 @@ function showTrash() {
         <button class="btn soft" style="width:auto;min-height:38px;padding:0 14px" onclick="restorePlace('${p.id}');showTrash()">${t('restore')}</button></div>`; }).join('')
     : `<div class="empty"><div class="big">🗑️</div>${t('trashEmpty')}</div>`}`, () => showTrash());
 }
-function exportAll() {
-  const data = {app: 'map-notes', version: 1, exported: new Date().toISOString(),
-    maps: Object.values(DB.maps).map(m => ({name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: live(m)}))};
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
-  a.download = `map-notes-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+/* ================= backup: maps + photos in one ZIP =================
+   backup.json (what the app reads back) + photos/<map>/<place>/<date>_<n>.jpg (what a person can open).
+   Stored, not compressed: JPEGs don't get smaller, and the phone does less work. */
+const crc32 = u8 => { const T = crc32.t ||= Uint32Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+  let c = -1; for (let i = 0; i < u8.length; i++) c = T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+async function zipMake(files) {   // [{name, blob}] → Blob
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+  const d = new Date(), time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+  for (const {name, blob} of files) {
+    const n = enc.encode(name), crc = crc32(new Uint8Array(await blob.arrayBuffer())), size = blob.size;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true);
+    const same = (v, at) => [[20, 2], [0x0800, 2], [0, 2], [time, 2], [date, 2], [crc, 4], [size, 4], [size, 4], [n.length, 2], [0, 2]].forEach(([x, w]) => { w === 2 ? v.setUint16(at, x, true) : v.setUint32(at, x, true); at += w; });
+    same(h, 4); parts.push(h.buffer, n, blob);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); same(c, 6); c.setUint32(42, off, true); dir.push(c.buffer, n);
+    off += 30 + n.length + size;
+  }
+  const len = dir.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, len, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...dir, e.buffer], {type: 'application/zip'});
 }
+// reads ZIPs made here, and ones unpacked and zipped again on a computer (compressed, inside a folder)
+const zipName = s => s.replace(/\\/g, '/').normalize('NFC');
+async function zipOpen(file) {   // → Map name → {size, get(): Blob}
+  const view = async (a, b) => new DataView(await file.slice(a, b).arrayBuffer());
+  const from = Math.max(0, file.size - 65557), tail = await view(from, file.size); let at = tail.byteLength - 22;
+  while (at >= 0 && tail.getUint32(at, true) !== 0x06054b50) at--;
+  if (at < 0) throw new Error('zip');
+  const count = tail.getUint16(at + 10, true), dOff = tail.getUint32(at + 16, true), dir = await view(dOff, dOff + tail.getUint32(at + 12, true)), out = new Map();
+  for (let i = 0, p = 0; i < count; i++) {
+    if (dir.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const how = dir.getUint16(p + 10, true), crc = dir.getUint32(p + 16, true), csize = dir.getUint32(p + 20, true), size = dir.getUint32(p + 24, true), nl = dir.getUint16(p + 28, true), off = dir.getUint32(p + 42, true);
+    const name = zipName(new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nl)));
+    if (!name.endsWith('/') && !name.startsWith('__MACOSX/')) out.set(name, {size, get: async () => {
+      const h = await view(off, off + 30), s = off + 30 + h.getUint16(26, true) + h.getUint16(28, true); let b = file.slice(s, s + csize);
+      if (how === 8) b = await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); else if (how) throw new Error('zip');
+      const u = new Uint8Array(await b.arrayBuffer()); if (u.length !== size || crc32(u) !== crc) throw new Error('damaged');
+      return new Blob([u]); }});
+    p += 46 + nl + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
+  }
+  return out;
+}
+// "save it where you like": the phone's share menu (Files, Drive, AirDrop…); a computer asks for the folder, or downloads
+const onPhone = () => matchMedia('(pointer: coarse)').matches;
+const canShareFile = f => { try { return onPhone() && !!navigator.canShare?.({files: [f]}); } catch (e) { return false; } };
+async function saveFile(file) {
+  if (canShareFile(file)) { try { await navigator.share({files: [file]}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  else if (!onPhone() && window.showSaveFilePicker) {
+    try { const w = await (await showSaveFilePicker({suggestedName: file.name})).createWritable(); await w.write(file); await w.close(); toast(t('bkSaved')); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+}
+let BK = null;   // the export or import that is running, or has just finished
+const bkBusy = () => !!BK && !BK.done;
+const bareP = ({ph, thumb, phAt, purging, ...p}) => p;   // photo count and tiny picture belong to the photos, not to the place
+const bkMB = n => n < 1e6 ? Math.max(1, Math.round(n / 1000)) + ' KB' : (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB';
+const phCount = m => live(m).reduce((a, p) => a + (p.ph || 0), 0);
+async function bkAwake(on) { try { if (on) BK.lock = await navigator.wakeLock?.request('screen'); else BK.lock?.release(); } catch (e) {} }
+function bkStart(o) { BK = {n: 0, total: 0, stop: false, ...o}; BK.stopped = new Promise(r => BK.halt = () => { BK.stop = true; r('stop'); }); bkAwake(true); bkShow(); }
+function bkTick() { const el = $('#bkn'); if (!el) return; el.textContent = BK.n; $('#bkbar').style.width = (BK.total ? BK.n / BK.total * 100 : 100) + '%'; $('#bknet').textContent = t(navigator.onLine ? 'bkKeep' : 'bkNet'); }
+function bkEnd(done) { const seen = !!$('#bkn'); BK.done = done; bkAwake(false);
+  if (seen) bkShow(); else toast(t(BK.kind === 'out' ? 'bkReady' : done.stopped ? 'bkStopped' : 'bkInDone'), {label: t('bkOpen'), fn: bkShow}); }
+const bkRow = (e, a, b = '', c = '') => `<div><span class="mi">${e}</span><span class="lbl">${a}${b ? `<small>${b}</small>` : ''}</span>${c}</div>`;
+const bkFile = (name, sub) => `<div class="bkf"><i>${/\.zip$/i.test(name) ? 'ZIP' : 'JSON'}</i><div><b>${esc(name)}</b><small>${sub}</small></div></div>`;
+const bkList = (title, l) => l.length ? `<div class="hint gq"><b>${title}</b><br>${l.slice(0, 12).map(esc).join('、')}${l.length > 12 ? '…' : ''}</div>` : '';
+function bkShow() {
+  if (!BK) return; const out = BK.kind === 'out', d = BK.done;
+  if (!d) return sheet(t(out ? 'bkPacking' : 'bkImporting'), `<div class="bkp"><b id="bkn">${BK.n}</b> / ${t('bkPhotos', BK.total)}</div><div class="bkb"><i id="bkbar" style="width:${BK.total ? BK.n / BK.total * 100 : 0}%"></i></div>
+    <p class="hint" id="bknet" style="text-align:center">${t(navigator.onLine ? 'bkKeep' : 'bkNet')}</p><button class="btn" onclick="BK.halt()">${t(out ? 'cancel' : 'bkStop')}</button>`, bkShow);
+  if (out) return sheet(t('bkReady'), `<div class="bkok">✓</div>${bkFile(d.file.name, `${t('places', d.places)}${d.photos ? ' · ' + t('bkPhotos', d.photos) : ''} · ${bkMB(d.file.size)}`)}${bkList(t('bkMissed'), d.missed)}
+    <button class="btn primary" onclick="saveFile(BK.done.file)">${ic(canShareFile(d.file) ? 'share' : 'dl')}${t(canShareFile(d.file) ? 'bkWhere' : 'bkSaveFile')}</button>
+    ${canShareFile(d.file) ? `<p class="hint" style="text-align:center">${t('bkWhereHint')}</p>` : ''}`, bkShow);
+  sheet(t(d.stopped ? 'bkStopped' : 'bkInDone'), `<div class="bkok${d.stopped ? ' off' : ''}">${d.stopped ? '!' : '✓'}</div>${d.why ? `<p class="hint" style="text-align:center">${esc(d.why)}</p>` : ''}
+    <div class="menu">${bkRow('🗺️', d.maps.map(esc).join('、'))}${bkRow('📍', t('bkAddedP', d.places), d.had ? t('bkHadP', d.had) : '')}${BK.total || d.hadPh ? bkRow('📷', t('bkAddedPh', d.photos), d.hadPh ? t('bkHadPh', d.hadPh) : '') : ''}</div>
+    ${bkList(t('bkOver', PH_MAX), d.over)}${bkList(t('bkBad'), d.bad)}
+    <div class="row2" style="margin-top:14px">${d.stopped ? `<button class="btn" onclick="bkIn()">${t('bkGoOn')}</button>` : ''}<button class="btn primary" onclick="switchMap(DB.maps[BK.done.first]?BK.done.first:DB.cur)">${t('bkOpenMap')}</button></div>`, bkShow);
+}
+/* ---- export ---- */
+let BKO = null;   // what is picked on the export page
+function exportAll() { if (bkBusy()) return bkShow(); BKO = {photos: true, off: new Set()}; showExport(); }
+function showExport() {
+  BKO ||= {photos: true, off: new Set()};
+  const ms = Object.values(DB.maps), on = ms.filter(m => !BKO.off.has(m.meta.id)), n = on.reduce((a, m) => a + phCount(m), 0);
+  sheet(t('exportAll'), `<div class="sec" style="margin-top:0">${t('bkWhat')}</div><div class="radio bkr">
+      <button class="${BKO.photos ? 'on' : ''}" onclick="BKO.photos=true;showExport()"><span>${t('bkBoth')}<small>${n ? t('bkSize', n, bkMB(n * PH_BYTES)) : t('bkNoPh')}</small></span></button>
+      <button class="${BKO.photos ? '' : 'on'}" onclick="BKO.photos=false;showExport()"><span>${t('bkOnlyP')}<small>${t('bkOnlyPD')}</small></span></button></div>
+    <div class="sec">${t('bkMaps')}</div><div class="menu">${ms.map(m => `<button class="${BKO.off.has(m.meta.id) ? 'off' : ''}" aria-pressed="${!BKO.off.has(m.meta.id)}" onclick="BKO.off.has('${m.meta.id}')?BKO.off.delete('${m.meta.id}'):BKO.off.add('${m.meta.id}');showExport()"><span class="mi">${esc(m.meta.emoji)}</span><span class="lbl">${esc(mapName(m))}<small>${t('places', live(m).length)}${phCount(m) ? ' · ' + t('bkPhotos', phCount(m)) : ''}</small></span><span class="ck">✓</span></button>`).join('')}</div>
+    <button class="btn primary" style="margin-top:18px" ${on.length ? '' : 'disabled'} onclick="bkOut()">${ic('dl')}${t('bkGo')}</button>`, showExport);
+}
+const bkSafe = s => [...String(s).normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, 50).join('').replace(/^[. ]+|[. ]+$/g, '') || '_';
+const ymd = at => { const d = new Date(at); return isNaN(d) ? '0000-00-00' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+async function bkOut() {
+  if (bkBusy()) return bkShow();
+  const ms = Object.values(DB.maps).filter(m => !BKO.off.has(m.meta.id)), withPh = BKO.photos;
+  if (ms.some(m => placesWaiting(m) || (withPh && phCount(m) && m.meta.cloud && !(CL.db && CL.user)))) return toast(t('loadingWait'));
+  bkStart({kind: 'out', total: withPh ? ms.reduce((a, m) => a + phCount(m), 0) : 0});
+  const files = [], missed = [], used = new Set(), maps = []; let places = 0, photos = 0;
+  const only = s => { let k = s, i = 2; while (used.has(k.toLowerCase())) k = `${s} (${i++})`; used.add(k.toLowerCase()); return k; };
+  try {
+    for (const m of ms) {
+      const ps = live(m), x = {id: m.meta.id, name: m.meta.name, emoji: m.meta.emoji, tags: m.tags, places: ps.map(bareP), photos: []}, dir = 'photos/' + only(bkSafe(mapName(m)));
+      maps.push(x); places += ps.length; const todo = withPh ? ps.filter(p => p.ph) : [];
+      for (let i = 0; i < todo.length; i += 4) {   // four places at a time
+        const got = await Promise.race([BK.stopped, Promise.all(todo.slice(i, i + 4).map(p => phFetch(m, p).then(l => { BK.n = Math.min(BK.total, BK.n + l.length); bkTick(); return [p, l]; }).catch(() => [p, null])))]);
+        if (BK.stop) { bkAwake(false); BK = null; return showExport(); }
+        for (const [p, l] of got) {
+          if (!l || l.length < p.ph) missed.push(p.name); if (!l?.length) continue;
+          const d = only(dir + '/' + bkSafe(p.name));
+          l.forEach((y, k) => { const name = `${d}/${ymd(y.at)}_${k + 1}.jpg`; files.push({name, blob: y.blob}); photos++;
+            x.photos.push({id: y.id, pid: p.id, file: name, cap: y.cap || '', at: y.at, byName: y.byName || '', w: y.w || 0, h: y.h || 0, th: y.th}); });
+        }
+      }
+    }
+    const json = new Blob([JSON.stringify({app: 'map-notes', version: 2, exported: new Date().toISOString(), maps}, null, 1)], {type: 'application/json'});
+    const zip = photos > 0, blob = zip ? await zipMake([{name: 'backup.json', blob: json}, ...files]) : json;
+    if (BK.stop) { bkAwake(false); BK = null; return showExport(); }
+    bkEnd({file: new File([blob], `map-notes-backup-${ymd(Date.now())}.${zip ? 'zip' : 'json'}`, {type: blob.type}), places, photos, missed});
+  } catch (e) { console.warn(e); bkAwake(false); BK = null; toast(t('bkFail')); showExport(); }
+}
+/* ---- import ---- */
+let BKI = null;   // the backup that was picked: {name, maps, mode, to}
+function showRestore() {
+  if (bkBusy()) return bkShow();
+  sheet(t('bkImport'), `<p class="hint" style="margin-top:0">${t('bkImportD')}</p><button class="btn primary" onclick="$('#bfi').click()">${ic('ul')}${t('chooseFiles')}</button>
+    <input type="file" id="bfi" accept=".zip,.json,application/zip,application/x-zip-compressed,application/octet-stream,application/json" hidden onchange="importFiles(this.files)">`, showRestore);
+}
+async function bkOpen(name, d, zip, root = '') {
+  if (bkBusy()) return bkShow();
+  const maps = d.maps.filter(x => x && Array.isArray(x.places)).map(x => {
+    const places = x.places.filter(Boolean).map(p => normP(bareP(p))).filter(p => isFinite(p.lat) && isFinite(p.lng)), ids = new Set(places.map(p => p.id));
+    const photos = (zip && Array.isArray(x.photos) ? x.photos : []).map(y => ({pid: safeId(y?.pid), src: zip.get(zipName(root + y?.file)), cap: String(y?.cap || '').slice(0, 80), at: +y?.at || 0,
+      byName: String(y?.byName || '').slice(0, 30), w: +y?.w || 0, h: +y?.h || 0, th: String(y?.th || '')})).filter(y => ids.has(y.pid));
+    return {id: safeId(x.id), name: String(x.name || '').slice(0, 80), emoji: safeEmoji(x.emoji) || '🗺️', tags: (Array.isArray(x.tags) ? x.tags : defaultTags()).map(normTag), places, photos}; });
+  if (!maps.length) throw new Error('empty');
+  // the map each one came from: the same map, else one with the same name (the one sharing most places)
+  const to = maps.map(x => { if (DB.maps[x.id]) return x.id; const ids = new Set(x.places.map(p => p.id)), n = m => live(m).filter(p => ids.has(p.id)).length;
+    return Object.values(DB.maps).filter(m => mapName(m) === (x.name || t('myMap'))).sort((a, b) => n(b) - n(a))[0]?.meta.id || ''; });
+  BKI = {name, maps, to, mode: 'new'}; showBkIn();
+}
+function showBkIn() {
+  if (!BKI) return showRestore();
+  const {maps, mode, to} = BKI, np = maps.reduce((a, x) => a + x.places.length, 0), nh = maps.reduce((a, x) => a + x.photos.length, 0), nm = x => esc(x.name || t('myMap'));
+  sheet(t('bkCheck'), `${bkFile(BKI.name, maps.map(nm).join('、'))}<div class="menu">${bkRow('📍', t('places', np))}${bkRow('📷', t('bkPhotos', nh), nh ? t('bkBackTo') : t('bkNoneIn'))}</div>
+    <div class="sec">${t('bkPut')}</div><div class="radio bkr"><button class="${mode === 'new' ? 'on' : ''}" onclick="BKI.mode='new';showBkIn()"><span>${t('bkNew')}<small>${t('bkNewD')}</small></span></button>
+      <button class="${mode === 'merge' ? 'on' : ''}" onclick="BKI.mode='merge';showBkIn()"><span>${t('bkMerge')}<small>${t('bkMergeD')}</small></span></button></div>
+    ${mode === 'merge' ? `<div class="menu" style="margin-top:10px">${maps.map((x, i) => `<div><span class="mi">${esc(x.emoji)}</span><span class="lbl">${nm(x)}<small>→</small></span><select class="bks" aria-label="${t('bkPut')}" onchange="BKI.to[${i}]=this.value">${[['', '＋ ' + t('bkNewMap')], ...Object.values(DB.maps).map(m => [m.meta.id, mapName(m)])].map(([v, l]) => `<option value="${v}"${v === to[i] ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}
+    <button class="btn primary" style="margin-top:14px" onclick="bkIn()">${t('bkInGo')}</button>`, showBkIn);
+}
+// one photo out of the ZIP, checked; a picture someone changed on a computer is made small enough again
+async function bkPhoto(y) {
+  if (!y.src || y.src.size > 4e7) throw new Error('missing');
+  const b = await y.src.get(), h = new Uint8Array(await b.slice(0, 3).arrayBuffer());
+  if (b.size <= 300000 && h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff && y.th.length <= 12000 && /^data:image\/jpeg;base64,[\w+/=]+$/.test(y.th)) return {blob: new Blob([b], {type: 'image/jpeg'}), th: y.th, w: y.w, h: y.h};
+  return phShrink(b);
+}
+async function bkIn() {
+  if (bkBusy()) return bkShow(); if (!BKI) return showRestore();
+  const {maps, mode} = BKI, to = BKI.to.slice();
+  if (CL.on && expectUser() && !(CL.db && CL.user)) return toast(t('loadingWait'));
+  if (CL.user && !navigator.onLine) return toast(t('bkNet'));
+  bkStart({kind: 'in', total: maps.reduce((a, x) => a + x.photos.length, 0)});
+  const r = {maps: [], places: 0, had: 0, photos: 0, hadPh: 0, over: [], bad: [], first: '', stopped: false, why: ''};
+  const wait = p => Promise.race([BK.stopped, p]).then(v => { if (BK.stop) throw new Error('stop'); return v; });
+  try {
+    for (const [i, x] of maps.entries()) {
+      let m = mode === 'merge' ? DB.maps[to[i]] : null, was = new Set(); const pid = {};
+      if (m) {
+        const have = new Map(m.places.filter(p => !p.deleted).map(p => [p.id, p])), tag = {}; let tags = false;
+        for (const g of x.tags) { const same = m.tags.find(k => k.id === g.id) || m.tags.find(k => g.name && tagName(k) === tagName(g)); if (!same) { m.tags.push(g); tags = true; } tag[g.id] = (same || g).id; }
+        if (tags) saveTags(m);
+        const add = [];
+        for (const p of x.places) {
+          const same = have.get(p.id) || [...have.values()].find(q => nameKey(q.name) && nameKey(q.name) === nameKey(p.name) && dist(p, q) < 60);
+          if (same) { pid[p.id] = same.id; was.add(same.id); r.had++; } else { pid[p.id] = p.id; if (m.places.some(q => q.id === p.id)) was.add(p.id);   // in the trash: its photos may still be there
+            add.push({...p, tags: p.tags.map(k => tag[k] || k)}); }
+        }
+        if (add.length) await wait(putPlaces(add, m)); r.places += add.length;
+      } else {
+        const done = createMap(x.name, x.emoji, !!CL.user, x.tags, x.places); m = M(); x.places.forEach(p => pid[p.id] = p.id); r.places += x.places.length;
+        BKI.to[i] = m.meta.id;   // stopped half way: going on fills this same map
+        await wait(done);
+      }
+      r.maps.push(mapName(m)); r.first ||= m.meta.id;
+      const by = {}; for (const y of x.photos) (by[pid[y.pid]] ||= []).push(y);
+      for (const [id, l] of Object.entries(by)) {
+        const place = () => m.places.find(p => p.id === id), name = place()?.name || '';
+        const old = was.has(id) ? await wait(phFetch(m, place())) : [], news = l.filter(y => !old.some(o => o.at === y.at)).sort((a, b) => b.at - a.at), room = Math.max(0, PH_MAX - old.length);
+        r.hadPh += l.length - news.length; BK.n += l.length - news.length; bkTick();
+        if (news.length > room) { r.over.push(`${name} (${news.length - room})`); BK.n += news.length - room; bkTick(); }
+        const saved = []; let no = null;
+        await Promise.race([BK.stopped, Promise.all(news.slice(0, room).map(async y => {
+          let img; try { img = await bkPhoto(y); } catch (e) { r.bad.push(name); BK.n++; return bkTick(); }
+          const z = {id: uid(), pid: id, cap: y.cap, at: y.at || Date.now(), by: CL.user?.uid, byName: y.byName || (CL.user ? me().name : ''), ...img};
+          try { await phSave(m, z); saved.push(z); r.photos++; } catch (e) { no = e; }
+          BK.n++; bkTick(); }))]);
+        const all = [...old, ...saved].sort((a, b) => b.at - a.at);
+        if (all.length && (saved.length || place()?.ph !== all.length)) { patchPlace(id, {ph: all.length, thumb: all[0].th, phAt: Date.now()}, m); }
+        if (no) throw no; if (BK.stop) throw new Error('stop');
+      }
+    }
+  } catch (e) { r.stopped = true; BKI.mode = 'merge'; r.why = e.message === 'stop' ? '' : phWhy(e); if (e.message !== 'stop') console.warn(e); }
+  if (!r.stopped) BKI = null;
+  r.bad = [...new Set(r.bad)]; bkEnd(r);
+}
+// one picture from the full-screen view: the phone's menu has "Save Image", a computer downloads it
+function phSaveCur() { const x = PH[PV.pid]?.list[PV.i], p = M().places.find(q => q.id === PV.pid); if (x?.blob) saveFile(new File([x.blob], `${bkSafe(p?.name || 'photo')} ${ymd(x.at)}.jpg`, {type: 'image/jpeg'})); }
 
 /* ================= snapshot share / import / export ================= */
 async function pack(obj) {
@@ -3665,10 +3887,9 @@ async function shareLink() {
 }
 /* ---- Google Maps lists (Takeout › Saved › *.csv) ---- */
 function showGImport() {
-  sheet(t('importAny'), `<div class="sec" style="margin-top:0">Google Maps</div><div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
+  sheet(t('gImportB'), `<div class="sec" style="margin-top:0">Google Maps</div><div class="hint" style="margin-top:0">${t('gImportSteps')}</div>
     <div class="row2"><button class="btn primary" onclick="$('#fi').click()">${ic('ul')}${t('chooseFiles')}</button></div>
-    <input type="file" id="fi" accept=".json,.geojson,.csv,.kml,.xml,application/json,text/csv,application/vnd.google-earth.kml+xml,text/xml,application/xml" multiple hidden onchange="importFiles(this.files)">
-    <p class="hint">${t('importBackupHint')}</p>
+    <input type="file" id="fi" accept=".zip,.json,.geojson,.csv,.kml,.xml,application/json,text/csv,application/vnd.google-earth.kml+xml,text/xml,application/xml" multiple hidden onchange="importFiles(this.files)">
     <div class="hint">${t('gImportMyMaps')}</div>`);
 }
 function parseCSV(text) {
@@ -3881,12 +4102,13 @@ async function runCsvImport(lists, mode) {
 async function importFile(f) {
   if (!f) return;
   try {
+    if (await f.slice(0, 2).text() === 'PK') {   // a backup with photos
+      const z = await zipOpen(f), k = [...z.keys()].filter(n => /(^|\/)backup\.json$/.test(n)).sort((a, b) => a.length - b.length)[0]; if (!k || z.get(k).size > 1e8) throw new Error('zip');
+      const d = JSON.parse(await (await z.get(k).get()).text()); return await bkOpen(f.name, d, z, k.slice(0, -11));
+    }
     const d = JSON.parse(await f.text());
     const m = M(), first = m.tags[0]?.id;
-    if (Array.isArray(d.maps)) {   // full backup → each map comes back as its own map
-      for (const x of d.maps) await createMap(x.name || '', x.emoji, !!CL.user, x.tags, x.places);
-      toast(t('importedMaps', d.maps.length)); closeSheet(); fitMap(); return;
-    }
+    if (Array.isArray(d.maps)) return await bkOpen(f.name, d, null);   // a backup without photos
     if (d.type === 'FeatureCollection') {  // Google Takeout "Saved Places"
       let skip = 0;
       const places = d.features.map(ft => {
@@ -4045,7 +4267,7 @@ render(); checkHash(); initCloud(); locateOnLaunch();
    every 30 min. Applied right away when you've just opened / come back (and aren't in the middle of something),
    otherwise a small "New version · Update" bar, and quietly when the app goes to the background. ---- */
 // never reload over an unsaved form, while typing, or during an import
-const safeToReload = () => !draft && !BULK && !$('#cprog') && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
+const safeToReload = () => !draft && !BULK && !bkBusy() && !$('#sheet.open .bkf, #sheet.open .bkok') && !$('#cprog') && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName));
 function applyUpdate() {
   if (reloadedForSW) return; reloadedForSW = true; flushTags();
   try { sessionStorage.setItem('mapnote.updated', '1'); } catch (e) {}

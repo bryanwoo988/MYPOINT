@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const issues=[];const add=(ctx,what,x)=>{const k=ctx+' | '+what+' | '+JSON.stringify(x).slice(0,300);if(!issues.includes(k))issues.push(k);};
 const VIEWS=['showList()','showFilter()','showMaps()','showNewMap()','showMapSettings()','showInvite()','showStyles()','showSettings()','showHome()','showSpots()','showSpotForm()',
- 'showTags()','showTrash()','showShare()','showGImport()','showCsvImport()','showAdd()',"showAdd('ramen')","showPlace('a')","showPlace('b')","editPlace('a')",
+ 'showTags()','showTrash()','showShare()','showGImport()','exportAll()','showRestore()',"bkOpen('a.zip',{maps:[{name:'M',places:[{id:'zz',name:'Z',lat:3.1,lng:101.6}],tags:[]}]},null).then(()=>{BKI.mode='merge';showBkIn()})",'showCsvImport()','showAdd()',"showAdd('ramen')","showPlace('a')","showPlace('b')","editPlace('a')",
  "showNearby({name:'SS2',lat:3.118,lng:101.62})",...(process.env.CLOUD?["showMyName()","showNameChoice()"]:[]),"showSignInPrompt()","showSpotPicker()","showDelTag('food')","showBulkTags()",
  "showGPreview({gid:'g9',name:'Test G',addr:'1 Jalan Test',lat:3.12,lng:101.63,hours:[],rating:4.3,count:120,phone:'+60 3-1234 5678',web:'https://example.com'})"];
 (async()=>{const b=await chromium.launch();

@@ -90,12 +90,12 @@ let fails=0;const RUN=Date.now().toString(36);const ok=(name,cond,extra='')=>{co
  ok('local map moved to cloud, local copy removed after confirm',cs.maps.join()==='本机☁'&&!cs.local.L,cs);
 
  // ---------- backup export / import ----------
- const [dl]=await Promise.all([A.waitForEvent('download').catch(()=>null),B.evaluate(()=>exportAll())]).catch(()=>[null]);
- const [d2]=await Promise.all([B.waitForEvent('download'),B.evaluate(()=>exportAll())]);
+ const [dl]=await Promise.all([A.waitForEvent('download').catch(()=>null),B.evaluate(()=>{exportAll();BKO.photos=false;window.showSaveFilePicker=null;return bkOut().then(()=>saveFile(BK.done.file))})]).catch(()=>[null]);
+ const [d2]=await Promise.all([B.waitForEvent('download'),B.evaluate(()=>{exportAll();BKO.photos=false;window.showSaveFilePicker=null;return bkOut().then(()=>saveFile(BK.done.file))})]);
  const path=await d2.path();const backup=JSON.parse(require('fs').readFileSync(path,'utf8'));
  ok('export all contains maps+places',backup.maps.some(m=>m.places.length>=2),{maps:backup.maps.length});
  const D=await open();await google(D,'Dan','dan');await sleep(2500);
- await D.evaluate(async t=>{const f=new File([t],'b.json');await importFile(f)},JSON.stringify(backup));await sleep(2500);
+ await D.evaluate(async t=>{const f=new File([t],'b.json');await importFile(f);await bkIn()},JSON.stringify(backup));await sleep(2500);
  ok('import backup restores as cloud maps',await D.evaluate(()=>Object.values(DB.maps).filter(m=>m.meta.cloud&&live(m).length>=2).length>=1));
 
  // ---------- UI bits ----------
