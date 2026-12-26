@@ -329,9 +329,21 @@ a.cv2{color:#1a73e8!important}
 .act.wz{background:color-mix(in srgb,#33ccff 14%,var(--surface-2))}
 .act:active{transform:scale(.97)}
 .phl{font-size:12px;font-weight:700;color:var(--ink-3,var(--ink-2));margin:14px 0 8px;letter-spacing:.02em}
-.phs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.phs{display:flex;gap:10px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px 2px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .phs::-webkit-scrollbar{display:none}
-.phs .pt{flex:0 0 auto;width:92px;height:92px;border-radius:14px;overflow:hidden;position:relative;background:var(--surface-2);border:0;padding:0;cursor:pointer;font:inherit}
+.phs .ptw{flex:0 0 auto;position:relative;width:150px;height:188px}
+.phs .ptn{position:absolute;left:0;bottom:0;border:0;background:none;padding:14px 10px 8px 8px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#222}
+.phs .ptn{display:flex;align-items:flex-end;min-height:48px}.phs .ptn span{background:rgba(255,255,255,.93);border-radius:10px;padding:5px 10px;line-height:1.35;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.phs .nm{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);box-sizing:border-box;padding:5px 10px;border-radius:10px;background:rgba(20,20,20,.7);color:#fff;font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dishr{display:flex;gap:14px;align-items:center;margin-bottom:14px}.dishr img{width:92px;height:112px;object-fit:cover;border-radius:16px;flex:none}
+.dishr input{flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:17px;font-weight:600;padding:13px 14px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);color:var(--ink);outline:0}
+.dishm{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--surface-2);color:var(--ink);border-radius:16px;padding:13px 16px;margin-bottom:14px;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.dishm small{display:block;font-weight:500;font-size:12.5px;color:var(--ink-3)}
+.dishm i{margin-left:auto;flex:none;width:48px;height:28px;border-radius:14px;background:color-mix(in srgb,var(--ink-3) 45%,var(--surface));position:relative;transition:background .15s}
+.dishm i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.dishm[aria-checked=true] i{background:var(--good)}.dishm[aria-checked=true] i::after{transform:translateX(20px)}
+#pvmenu{border:0;margin-top:12px;min-height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}#pvmenu.on{background:#fff;color:#222}#pvmenu[hidden],#pv.ed #pvmenu{display:none}
+.phs .pt{flex:0 0 auto;width:150px;height:188px;border-radius:18px;overflow:hidden;position:relative;background:var(--surface-2);border:0;padding:0;cursor:pointer;font:inherit}
 .phs .pt img{width:100%;height:100%;object-fit:cover;display:block}
 .phs .pt .d{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;font-size:10.5px;font-weight:600;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .phs .pt.ld img{filter:blur(6px);transform:scale(1.15)}
@@ -342,7 +354,7 @@ a.cv2{color:#1a73e8!important}
 .phs .pt.wait i{width:22px;height:22px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--c) 25%,transparent);border-top-color:var(--c);animation:phspin .8s linear infinite}
 @keyframes phspin{to{transform:rotate(360deg)}}
 /* computer: no sideways scrolling with a mouse, so the photos sit in rows of four */
-@media(min-width:760px){.phs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.phs .pt{width:auto;height:auto;aspect-ratio:1}}
+@media(min-width:760px){.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0 0 14px;padding:0 0 2px}.phs .pt,.phs .ptw{width:auto;height:auto;aspect-ratio:4/5;min-width:0}.phs .ptw .pt{width:100%;height:100%;display:block}}
 #phw.over .phs{outline:2px dashed var(--c);outline-offset:6px;border-radius:14px}
 #pv .pvnav{display:none;position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;align-items:center;justify-content:center;cursor:pointer;padding:0 0 4px}
 #pv .pvnav:hover,#pv .pvb:hover{background:rgba(255,255,255,.28)}
@@ -690,7 +702,7 @@ const L10N = {
   'zh-TW': {
     gImportB:'從 Google 地圖匯入', bkImport:'匯入備份', bkImportS:'把地點和照片放回來', bkImportD:'選一個之前匯出的備份（.zip 或 .json），可以在手機、iCloud、Google Drive… 任何地方。', bkWhat:'要匯出什麼', bkBoth:'地點 + 照片', bkOnlyP:'只要地點', bkOnlyPD:'很小，很快', bkNoPh:'還沒有照片', bkMaps:'哪些地圖', bkGo:'開始打包', bkPacking:'正在打包…', bkImporting:'正在匯入…', bkKeep:'請先不要關掉 App', bkNet:'沒有網路，連上後會繼續', bkStop:'停止', bkReady:'備份好了', bkWhere:'選擇要存在哪裡', bkWhereHint:'「檔案」、Google Drive、AirDrop、LINE…看你手機裡有什麼', bkSaveFile:'儲存檔案', bkSaved:'已儲存', bkMissed:'這些地點的照片沒有全部拿到（請連上網路再試）：', bkFail:'備份沒有做好，請再試一次', bkCheck:'檢查內容', bkBackTo:'會回到各自地點的相簿', bkNoneIn:'這個檔案裡沒有照片', bkPut:'要放在哪裡', bkNew:'還原成新地圖', bkNewD:'最安全，現在的地圖不會動', bkMerge:'合併到現有地圖', bkMergeD:'只補上缺少的，不覆蓋你現在的資料', bkNewMap:'新地圖', bkInGo:'開始匯入', bkInDone:'匯入完成', bkStopped:'還沒匯入完', bkGoOn:'繼續', bkOpen:'打開', bkOpenMap:'打開地圖', bkBad:'這些地點有照片讀不到：', phSaveB:'儲存照片',
     bkPhotos:n=>`${n} 張照片`, bkSize:(n,s)=>`${n} 張照片，最多約 ${s}`, bkAddedP:n=>`加了 ${n} 個地點`, bkHadP:n=>`${n} 個本來就有`, bkAddedPh:n=>`加了 ${n} 張照片`, bkHadPh:n=>`${n} 張本來就有`, bkOver:n=>`一個地點最多 ${n} 張，這些放不下：`,
-    noteMore:'展開', noteLess:'收起', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
+    noteMore:'展開', noteLess:'收起', phDish:'菜名', phMenu:'菜單', phDishQ:'這道菜叫什麼？', phDishPh:'例如：餛飩油麵', phThisMenu:'這是菜單', phFirst:'會排在第一張', phToMenu:'標成菜單', phIsMenu:'菜單（排第一張）', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫菜名…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
@@ -753,7 +765,7 @@ const L10N = {
   'zh-CN': {
     gImportB:'从 Google 地图导入', bkImport:'导入备份', bkImportS:'把地点和照片放回来', bkImportD:'选一个之前导出的备份（.zip 或 .json），可以在手机、iCloud、Google Drive… 任何地方。', bkWhat:'要导出什么', bkBoth:'地点 + 照片', bkOnlyP:'只要地点', bkOnlyPD:'很小，很快', bkNoPh:'还没有照片', bkMaps:'哪些地图', bkGo:'开始打包', bkPacking:'正在打包…', bkImporting:'正在导入…', bkKeep:'请先不要关掉 App', bkNet:'没有网络，连上后会继续', bkStop:'停止', bkReady:'备份好了', bkWhere:'选择要存在哪里', bkWhereHint:'「文件」、Google Drive、AirDrop、WhatsApp…看你手机里有什么', bkSaveFile:'保存文件', bkSaved:'已保存', bkMissed:'这些地点的照片没有全部拿到（请联网再试）：', bkFail:'备份没有做好，请再试一次', bkCheck:'检查内容', bkBackTo:'会回到各自地点的相册', bkNoneIn:'这个文件里没有照片', bkPut:'要放在哪里', bkNew:'还原成新地图', bkNewD:'最安全，现在的地图不会动', bkMerge:'合并到现有地图', bkMergeD:'只补上缺少的，不覆盖你现在的资料', bkNewMap:'新地图', bkInGo:'开始导入', bkInDone:'导入完成', bkStopped:'还没导入完', bkGoOn:'继续', bkOpen:'打开', bkOpenMap:'打开地图', bkBad:'这些地点有照片读不到：', phSaveB:'保存照片',
     bkPhotos:n=>`${n} 张照片`, bkSize:(n,s)=>`${n} 张照片，最多约 ${s}`, bkAddedP:n=>`加了 ${n} 个地点`, bkHadP:n=>`${n} 个本来就有`, bkAddedPh:n=>`加了 ${n} 张照片`, bkHadPh:n=>`${n} 张本来就有`, bkOver:n=>`一个地点最多 ${n} 张，这些放不下：`,
-    noteMore:'展开', noteLess:'收起', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
+    noteMore:'展开', noteLess:'收起', phDish:'菜名', phMenu:'菜单', phDishQ:'这道菜叫什么？', phDishPh:'例如：牛肉面', phThisMenu:'这是菜单', phFirst:'会排在第一张', phToMenu:'标成菜单', phIsMenu:'菜单（排第一张）', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写菜名…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
@@ -816,7 +828,7 @@ const L10N = {
   en: {
     gImportB:'Import from Google Maps', bkImport:'Import backup', bkImportS:'Bring places and photos back', bkImportD:'Pick a backup you exported before (.zip or .json), from your phone, iCloud, Google Drive… anywhere.', bkWhat:'What to export', bkBoth:'Places + photos', bkOnlyP:'Places only', bkOnlyPD:'Small and quick', bkNoPh:'No photos yet', bkMaps:'Which maps', bkGo:'Make backup', bkPacking:'Packing…', bkImporting:'Importing…', bkKeep:'Please keep the app open', bkNet:'No connection. It goes on once you’re online', bkStop:'Stop', bkReady:'Backup ready', bkWhere:'Choose where to save', bkWhereHint:'Files, Google Drive, AirDrop, WhatsApp… whatever is on your phone', bkSaveFile:'Save file', bkSaved:'Saved', bkMissed:'Some photos of these places couldn’t be fetched (go online and try again):', bkFail:'The backup didn’t work. Please try again', bkCheck:'Check contents', bkBackTo:'Each goes back to its own place', bkNoneIn:'No photos in this file', bkPut:'Where to put it', bkNew:'Restore as new maps', bkNewD:'Safest: your maps stay as they are', bkMerge:'Merge into my maps', bkMergeD:'Adds what’s missing, overwrites nothing', bkNewMap:'New map', bkInGo:'Import', bkInDone:'Import done', bkStopped:'Not finished yet', bkGoOn:'Continue', bkOpen:'Open', bkOpenMap:'Open map', bkBad:'Some photos of these places couldn’t be read:', phSaveB:'Save photo',
     bkPhotos:n=>`${n} photo${n===1?'':'s'}`, bkSize:(n,s)=>`${n} photo${n===1?'':'s'}, up to about ${s}`, bkAddedP:n=>`${n} place${n===1?'':'s'} added`, bkHadP:n=>`${n} already there`, bkAddedPh:n=>`${n} photo${n===1?'':'s'} added`, bkHadPh:n=>`${n} already there`, bkOver:n=>`Up to ${n} photos per place; these didn’t fit:`,
-    noteMore:'More', noteLess:'Less', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
+    noteMore:'More', noteLess:'Less', phDish:'Dish name', phMenu:'Menu', phDishQ:'What’s this dish?', phDishPh:'e.g. Beef noodles', phThisMenu:'This is the menu', phFirst:'Shown first', phToMenu:'Mark as menu', phIsMenu:'Menu (shown first)', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Dish name…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
@@ -1464,6 +1476,13 @@ let PV = null;   // the photo open full screen: {pid, i}
 const photosRef = id => mapRef(id).collection('photos');
 const phCached = p => PH[p.id] && PH[p.id].at === (p.phAt || 0);
 const phKey = (m, pid) => m.meta.id + '|' + pid;
+// What is on a photo: its words are the dish's name. A menu is marked in the words themselves ("📖 …"), so shared maps
+// and backups carry it with nothing new to store. The menu comes first; the list's tiny picture is still the food.
+const phIsMenu = x => /^📖/u.test(x.cap || ''), phName = x => (x.cap || '').replace(/^📖\s*/u, '');
+const phLabel = x => phIsMenu(x) ? '📖 ' + (phName(x) || t('phMenu')) : phName(x);
+const phCapOf = (name, menu) => (menu ? '📖 ' : '') + name.trim();
+const phSort = l => l.sort((a, b) => phIsMenu(b) - phIsMenu(a) || b.at - a.at);
+const phTh = l => (l.find(x => !phIsMenu(x)) || l[0])?.th || '';
 const phUrl = blob => URL.createObjectURL(blob);
 let phDb;
 const phIDB = () => phDb ||= new Promise((res, rej) => { const r = indexedDB.open('mapnote-photos', 1);
@@ -1491,7 +1510,7 @@ async function phFetch(m, p) {
     list = q.docs.map(d => { const x = d.data();
     return {id: d.id, pid: x.pid, cap: x.cap || '', at: x.at, by: x.by, byName: x.byName, th: x.th, w: x.w, h: x.h, blob: new Blob([x.data.toUint8Array()], {type: 'image/jpeg'})}; }); }
   else list = ((await phTx('readonly', s => s.index('k').getAll(phKey(m, p.id)))) || []);
-  return list.sort((a, b) => b.at - a.at);
+  return phSort(list);
 }
 async function phLoad(m, p) {
   if (phCached(p)) { PH[p.id].used = Date.now(); return PH[p.id].list; }
@@ -1510,12 +1529,13 @@ function phForget(pid) { PH[pid]?.list.forEach(x => URL.revokeObjectURL(x.url));
 function phSum(m, pid) {
   const list = PH[pid]?.list || [], at = Date.now();
   if (PH[pid]) PH[pid].at = at;
-  patchPlace(pid, {ph: list.length, thumb: list[0]?.th || '', phAt: at}, m);
+  patchPlace(pid, {ph: list.length, thumb: phTh(list), phAt: at}, m);
 }
 function phStrip(p) {
   const ok = phCached(p), n = ok ? PH[p.id].list.length : p.ph || 0;
   const wait = Array.from({length: PHW[p.id] || 0}, () => `<span class="pt wait"><i></i>${t('phWait')}</span>`).join('');
-  const tiles = ok ? PH[p.id].list.map((x, i) => `<button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(x.cap)}"><span class="d">${esc(phDay(x.at))}</span></button>`)
+  const tiles = ok ? PH[p.id].list.map((x, i) => { const l = phLabel(x), mine = phMine(M(), x);
+      return `<div class="ptw"><button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(l)}">${l ? `<span class="nm">${esc(l)}</span>` : mine ? '' : `<span class="d">${esc(phDay(x.at))}</span>`}</button>${!l && mine ? `<button class="ptn" onclick="phAsk('${p.id}','${x.id}')"><span>＋ ${t('phDish')}</span></button>` : ''}</div>`; })
     : Array.from({length: n}, (_, i) => `<span class="pt ld">${i === 0 && p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : ''}</span>`);
   return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}</div><div class="phs${wait ? ' busy' : ''}" id="phs">${wait}${tiles.join('')}${n + (PHW[p.id] || 0) < PH_MAX ? `<button class="pt add" onclick="phPick('${p.id}')"><b>＋</b>${t('phAdd')}</button>` : ''}</div></div>`;
 }
@@ -1562,7 +1582,7 @@ async function phAddFiles(pid, files) {
   for (const f of files) {
     let img; try { img = await phShrink(f); if (m.meta.cloud) img.bytes = new Uint8Array(await img.blob.arrayBuffer()); } catch (e) { toast(t('phBad')); wait(--left); continue; }
     const x = {id: uid(), pid, cap: '', at: Date.now() + added, ...img, url: phUrl(img.blob), ...(m.meta.cloud ? {by: CL.user.uid, byName: me().name} : {})};
-    list.unshift(x); added++; left--; left > 0 ? PHW[pid] = left : delete PHW[pid];
+    list.unshift(x); phSort(list); added++; left--; left > 0 ? PHW[pid] = left : delete PHW[pid];
     // shown right away; if it can't be stored (e.g. not allowed), it's taken back and you're told
     // (the bytes are ready, so the photo is sent before the place's new count: friends never see the count first)
     phSave(m, x).catch(e => { const i = list.indexOf(x); if (i >= 0) { list.splice(i, 1); phSum(m, pid); phRedraw(pid); } toast(phWhy(e)); });
@@ -1578,7 +1598,7 @@ function phView(pid, i = 0) {
   el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><span class="pvr"><button class="pvb" id="pvs1" onclick="phSaveCur()" aria-label="${t('phSaveB')}">${ic('dl')}</button><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></span></div>
     <div class="pvs" id="pvs">${list.map((x, k) => `<div class="pvi"><img src="${x.url}" alt="" draggable="false" decoding="async"${Math.abs(k - PV.i) > 1 ? ' loading="lazy"' : ''}></div>`).join('')}</div>
     <button class="pvnav l" id="pvl" onclick="phStep(-1)" aria-label="‹">‹</button><button class="pvnav r" id="pvr" onclick="phStep(1)" aria-label="›">›</button>
-    <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><div class="dots" id="pvdots"></div></div>`;
+    <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><button id="pvmenu" onclick="phMenuCur()"></button><div class="dots" id="pvdots"></div></div>`;
   document.body.append(el);
   const s = $('#pvs'), cap = $('#pvcap');
   s.scrollLeft = PV.i * s.firstElementChild.offsetWidth;
@@ -1591,7 +1611,8 @@ function phView(pid, i = 0) {
 function phMeta() {
   const m = M(), list = PH[PV.pid].list, x = list[PV.i], mine = phMine(m, x);
   $('#pvn').textContent = list.length > 1 ? `${PV.i + 1} / ${list.length}` : '';
-  $('#pvcap').hidden = !mine; $('#pvcap').value = x.cap || ''; $('#pvtxt').hidden = mine || !x.cap; $('#pvtxt').textContent = x.cap || '';
+  $('#pvcap').hidden = !mine; $('#pvcap').value = phName(x); $('#pvtxt').hidden = mine || !x.cap; $('#pvtxt').textContent = phLabel(x);
+  const mb = $('#pvmenu'); mb.hidden = !mine; mb.classList.toggle('on', phIsMenu(x)); mb.setAttribute('aria-pressed', phIsMenu(x)); mb.textContent = '📖 ' + t(phIsMenu(x) ? 'phIsMenu' : 'phToMenu');
   $('#pvm').textContent = phDay(x.at, true) + (m.meta.cloud && x.byName ? ' · ' + t('phBy', x.byName) : '');
   $('#pvd').hidden = !(mine || m.meta.owner === CL.user?.uid);
   $('#pvl').hidden = PV.i === 0; $('#pvr').hidden = PV.i >= list.length - 1;
@@ -1599,14 +1620,33 @@ function phMeta() {
 }
 function phStep(d) { const s = $('#pvs'), w = s.firstElementChild.offsetWidth; s.scrollTo({left: (PV.i + d) * w, behavior: 'smooth'}); }
 function phCapSave() {
-  const m = M(), x = PV && PH[PV.pid]?.list[PV.i], v = ($('#pvcap')?.value || '').trim(); if (!x || !phMine(m, x) || v === (x.cap || '')) return;
-  x.cap = v;
-  if (m.meta.cloud) { const at = Date.now(); PH[PV.pid].at = at; patchPlace(PV.pid, {phAt: at}, m); }
+  const m = M(), x = PV && PH[PV.pid]?.list[PV.i], c = $('#pvcap'); if (!x || !c || !phMine(m, x)) return;
+  phSetCap(m, PV.pid, x, phCapOf(c.value, phIsMenu(x)));
+}
+function phSetCap(m, pid, x, v) {
+  if (v === (x.cap || '')) return;
+  x.cap = v; const p = m.places.find(q => q.id === pid), th = phTh([...PH[pid].list].sort((a, b) => b.at - a.at));
+  if (m.meta.cloud) { const at = Date.now(); PH[pid].at = at; patchPlace(pid, {phAt: at, thumb: th}, m); } else if (p && p.thumb !== th) patchPlace(pid, {thumb: th}, m);
   (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).update({cap: v})
     : phTx('readwrite', s => { const g = s.get(x.id); g.onsuccess = () => g.result && s.put({...g.result, cap: v}); })).catch(e => toast(phWhy(e)));
-  phRedraw(PV.pid);
+  phRedraw(pid);
 }
-function phClose() { if ($('#pv')) { phCapSave(); $('#pv').remove(); } PV = null; }
+function phMenuCur() { const x = PH[PV.pid].list[PV.i]; phSetCap(M(), PV.pid, x, phCapOf($('#pvcap').value, !phIsMenu(x))); phMeta(); }
+// "+ dish": a small page over the place, then back to the same spot of its card
+function phAsk(pid, xid) {
+  const m = M(), x = PH[pid]?.list.find(y => y.id === xid); if (!x) return;
+  const at = {y: $('#sheet').scrollTop, x: $('#phs')?.scrollLeft || 0}; let menu = phIsMenu(x);
+  const back = first => { showPlace(pid, false); setHalf(false); $('#sheet').scrollTop = at.y; if ($('#phs')) $('#phs').scrollLeft = first ? 0 : at.x; };
+  sheet(t('phDishQ'), `<form id="dish"><div class="dishr"><img src="${x.url}" alt=""><input id="dishn" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phDishPh'))}" value="${esc(phName(x))}"></div>
+    <button type="button" class="dishm" role="switch" aria-checked="${menu}"><span>📖 ${t('phThisMenu')}<small>${t('phFirst')}</small></span><i></i></button>
+    <button class="btn primary">${t('save')}</button></form>`);
+  $('#sheet .x').onclick = () => back();
+  $('#sheet .dishm').onclick = e => { menu = !menu; e.currentTarget.setAttribute('aria-checked', menu); };
+  $('#dish').onsubmit = e => { e.preventDefault(); const v = phCapOf($('#dishn').value, menu); document.activeElement?.blur();
+    const y = PH[pid]?.list.find(q => q.id === xid) || x; if (PH[pid]) { phSetCap(m, pid, y, v); phSort(PH[pid].list); } back(menu); };
+  $('#dishn').focus();
+}
+function phClose() { if ($('#pv')) { phCapSave(); $('#pv').remove(); const pid = PV.pid; if (PH[pid]) { phSort(PH[pid].list); PV = null; phRedraw(pid); } } PV = null; }
 function phDelCur() {
   const m = M(), pid = PV.pid, list = PH[pid].list, x = list[PV.i]; if (!x || !confirm(t('phDelConfirm'))) return;
   const i = PV.i; list.splice(i, 1); URL.revokeObjectURL(x.url);
@@ -1646,7 +1686,8 @@ async function phDropMap(m) {
 async function phThumbs() {
   const want = Object.values(DB.maps).filter(m => !m.meta.cloud && m.places.some(p => p.ph && !p.thumb)); if (!want.length) return;
   const all = (await phTx('readonly', s => s.getAll())) || [], newest = {};
-  for (const x of all) if (!newest[x.k] || x.at > newest[x.k].at) newest[x.k] = x;
+  const better = (a, b) => !b || (phIsMenu(a) !== phIsMenu(b) ? !phIsMenu(a) : a.at > b.at);
+  for (const x of all) if (better(x, newest[x.k])) newest[x.k] = x;
   let any = false;
   for (const m of want) for (const p of m.places) { const x = p.ph && !p.thumb && newest[phKey(m, p.id)]; if (x) { p.thumb = x.th; any = true; } }
   if (any) { render(); if ($('#ls')) refreshSheet(); }
@@ -1657,7 +1698,7 @@ async function phToCloud(from, to) {
   for (const x of all) await phSave(to, {...x, cap: x.cap || '', by: CL.user.uid, byName: me().name});
   // the moved places carry their count and tiny picture (they may have left before it was back from the phone)
   const by = {}; for (const x of all) (by[x.pid] ||= []).push(x);
-  for (const [pid, l] of Object.entries(by)) if (to.places.some(p => p.id === pid)) { l.sort((a, b) => b.at - a.at); patchPlace(pid, {ph: l.length, thumb: l[0].th, phAt: Date.now()}, to); }
+  for (const [pid, l] of Object.entries(by)) if (to.places.some(p => p.id === pid)) { patchPlace(pid, {ph: l.length, thumb: phTh(phSort(l)), phAt: Date.now()}, to); }
   await phDropMap(from);
 }
 
@@ -1760,9 +1801,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '105';
+const APP_VERSION = '106';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-26T05:41Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-26T06:07Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2416,7 +2457,7 @@ function showPlace(id, pan = true) {
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   selId = id; if (pvMk) { pvMk.remove(); pvMk = null; litId = null; }
-  const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id && $('#sheet').classList.contains('open'), full = same && !$('#sheet').classList.contains('half'), was = $('#sheet').classList.contains('open');
+  const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id && $('#sheet').classList.contains('open'), full = same && !$('#sheet').classList.contains('half'), was = $('#sheet').classList.contains('open'), px = same && $('#phs')?.scrollLeft;
   sheet('', `<div style="--c:${c.color}">
     <div class="pbar">${NEAR?.back ? backBtn('renderNearby()', t('nearBack', NEAR.c.name)) : PBACK ? backBtn('goBack()', PBACK.label) : ''}<span class="pn" aria-hidden="true">${esc(p.name)}</span>
       <button class="x pedit" onclick="editPlace('${p.id}')" aria-label="${t('edit')}">${ic('edit')}</button>
@@ -2452,6 +2493,7 @@ function showPlace(id, pan = true) {
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
       <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
+  if (px) $('#phs').scrollLeft = px;
   if (!same && $('#sheet').scrollTop) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
   if (full) { barStuck(); noteFit(); } else setHalf(true, was && !same);   // a new card opens half way
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
@@ -3802,7 +3844,7 @@ async function bkOpen(name, d, zip, root = '') {
   if (bkBusy()) return bkShow();
   const maps = d.maps.filter(x => x && Array.isArray(x.places)).map(x => {
     const places = x.places.filter(Boolean).map(p => normP(bareP(p))).filter(p => isFinite(p.lat) && isFinite(p.lng)), ids = new Set(places.map(p => p.id));
-    const photos = (zip && Array.isArray(x.photos) ? x.photos : []).map(y => ({pid: safeId(y?.pid), src: zip.get(zipName(root + y?.file)), cap: String(y?.cap || '').slice(0, 80), at: +y?.at || 0,
+    const photos = (zip && Array.isArray(x.photos) ? x.photos : []).map(y => ({pid: safeId(y?.pid), src: zip.get(zipName(root + y?.file)), cap: String(y?.cap || '').slice(0, 90), at: +y?.at || 0,
       byName: String(y?.byName || '').slice(0, 30), w: +y?.w || 0, h: +y?.h || 0, th: String(y?.th || '')})).filter(y => ids.has(y.pid));
     return {id: safeId(x.id), name: String(x.name || '').slice(0, 80), emoji: safeEmoji(x.emoji) || '🗺️', tags: (Array.isArray(x.tags) ? x.tags : defaultTags()).map(normTag), places, photos}; });
   if (!maps.length) throw new Error('empty');
@@ -3867,8 +3909,8 @@ async function bkIn() {
           const z = {id: uid(), pid: id, cap: y.cap, at: y.at || Date.now(), by: CL.user?.uid, byName: y.byName || (CL.user ? me().name : ''), ...img};
           try { await phSave(m, z); saved.push(z); r.photos++; } catch (e) { no = e; }
           BK.n++; bkTick(); }))]);
-        const all = [...old, ...saved].sort((a, b) => b.at - a.at);
-        if (all.length && (saved.length || place()?.ph !== all.length)) { patchPlace(id, {ph: all.length, thumb: all[0].th, phAt: Date.now()}, m); }
+        const all = phSort([...old, ...saved]);
+        if (all.length && (saved.length || place()?.ph !== all.length)) { patchPlace(id, {ph: all.length, thumb: phTh(all), phAt: Date.now()}, m); }
         if (no) throw no; if (BK.stop) throw new Error('stop');
       }
     }

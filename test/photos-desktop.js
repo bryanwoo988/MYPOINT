@@ -26,7 +26,7 @@ let p=await open('window.FIREBASE_CONFIG=null',8766);
 await p.evaluate(()=>{const w=$('#welcome');if(w&&!w.hidden)hideWelcome();setLang('zh-TW');
   putPlaces([normP({id:'mc',name:'McDonalds',lat:3.1073,lng:101.4567,status:'been'}),normP({id:'x2',name:'Other',lat:3.11,lng:101.46})]);showPlace('mc');});await sleep(700);
 await pick(p,[1,2,3,4,5].map(i=>jpg('f'+i)));await until(p,5);
-let g=await p.evaluate(()=>{const s=$('#phs'),r=[...s.children].map(x=>x.getBoundingClientRect());return {fits:s.scrollWidth<=s.clientWidth+1,rows:new Set(r.map(x=>Math.round(x.top))).size,sq:Math.abs(r[0].width-r[0].height)<1.5,in:r.every(x=>x.right<=s.getBoundingClientRect().right+1)};});
+let g=await p.evaluate(()=>{const s=$('#phs'),r=[...s.children].map(x=>x.getBoundingClientRect());return {fits:s.scrollWidth<=s.clientWidth+1,rows:new Set(r.map(x=>Math.round(x.top))).size,sq:Math.abs(r[0].width/r[0].height-.8)<.02,in:r.every(x=>x.right<=s.getBoundingClientRect().right+1)};});
 ok('computer: 5 photos + the add tile sit in two rows, nothing hidden off to the side',g.fits&&g.rows===2&&g.sq&&g.in,g);
 // full screen with a mouse
 await p.click('#phs .pt:not(.add)');await sleep(400);

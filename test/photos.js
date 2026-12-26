@@ -30,7 +30,7 @@ let st=await p.evaluate(async()=>{const pl=M().places.find(x=>x.id==='mc'),x=PH.
   return {ph:pl.ph,thumb:(pl.thumb||'').slice(0,23),thLen:(pl.thumb||'').length,size:x.blob.size,w:im.naturalWidth,h:im.naturalHeight,type:x.blob.type};});
 ok('one photo on the card; the place knows (count + tiny picture)',st.ph===1&&st.thumb==='data:image/jpeg;base64,'&&st.thLen<6000,st);
 ok('shrunk: long side 1200 px, under 280 KB, JPEG (3000x2000 came in at '+Math.round(big.length/1024)+' KB)',st.w===1200&&st.h===800&&st.size<=280000&&st.type==='image/jpeg',st);
-ok('the tile shows its date',/月/.test(await p.evaluate(()=>$('#phs .pt .d').textContent)));
+ok('the tile asks for the dish\'s name',/菜名/.test(await p.evaluate(()=>$('#phs .ptn').textContent)));
 // full screen + a few words
 await p.click('#phs .pt:not(.add)');await sleep(300);
 ok('tap: opens full screen',await p.evaluate(()=>!!$('#pv')&&$('#pv img').naturalWidth===1200));
@@ -50,7 +50,7 @@ await pick(p,[1,2,3,4,5,6,7].map(i=>jpg('f'+i)));
 await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.wait)').length===6&&!document.querySelector('#phs .pt.wait'),null,{timeout:30000}).catch(()=>{});await sleep(300);
 ok('7 more picked: stops at 6, says so, and the add tile is gone',await tiles(p)===6&&await p.evaluate(()=>!$('#phs .pt.add')&&M().places.find(x=>x.id==='mc').ph===6));
 // swipe to the next, delete it
-if(process.env.SHOT){await p.evaluate(()=>{const s=$('#sheet');s.scrollTop=s.scrollHeight;});await sleep(300);await p.screenshot({path:process.env.SHOT+'/r-card.png'});}await p.click('#phs .pt:nth-child(2)');await sleep(300);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/r-view.png'});
+if(process.env.SHOT){await p.evaluate(()=>{const s=$('#sheet');s.scrollTop=s.scrollHeight;});await sleep(300);await p.screenshot({path:process.env.SHOT+'/r-card.png'});}await p.click('#phs .ptw:nth-child(2) .pt');await sleep(300);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/r-view.png'});
 ok('opens on the one tapped (2 / 6)',await p.evaluate(()=>$('#pvn').textContent)==='2 / 6');
 await p.click('#pvd');await sleep(500);
 ok('delete: 5 left, still looking at photos',await p.evaluate(()=>PH.mc.list.length===5&&!!$('#pv')&&M().places.find(x=>x.id==='mc').ph===5));
