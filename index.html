@@ -369,7 +369,11 @@ a.cv2{color:#1a73e8!important}
 /* typing the words: they move to the top, where the keyboard never reaches */
 #pv.ed .pvc{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);background:rgba(0,0,0,.82);padding-bottom:14px}
 #pv.ed .pvm,#pv.ed .dots{display:none}
-.note{white-space:pre-wrap;line-height:1.6;font-size:15px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border-left:4px solid var(--c);margin-bottom:6px}
+.nbox{padding:10px 14px;border-radius:14px;background:var(--surface-2);border-left:4px solid var(--c);margin:0 0 12px}
+.nbox .nl{display:block;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:2px;-webkit-user-select:none;user-select:none}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
+.nbox:not(.all) .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nmore{border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;min-height:36px;padding:0 16px 0 0;margin-bottom:-6px}
 .foot{display:flex;gap:6px;align-items:center;margin-top:8px}
 .by{flex:1;font-size:12px;color:var(--ink-3)}
 .ghost{display:flex;align-items:center;gap:6px;border:0;background:none;padding:10px 12px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink-2)}
@@ -682,7 +686,7 @@ const L10N = {
   'zh-TW': {
     gImportB:'從 Google 地圖匯入', bkImport:'匯入備份', bkImportS:'把地點和照片放回來', bkImportD:'選一個之前匯出的備份（.zip 或 .json），可以在手機、iCloud、Google Drive… 任何地方。', bkWhat:'要匯出什麼', bkBoth:'地點 + 照片', bkOnlyP:'只要地點', bkOnlyPD:'很小，很快', bkNoPh:'還沒有照片', bkMaps:'哪些地圖', bkGo:'開始打包', bkPacking:'正在打包…', bkImporting:'正在匯入…', bkKeep:'請先不要關掉 App', bkNet:'沒有網路，連上後會繼續', bkStop:'停止', bkReady:'備份好了', bkWhere:'選擇要存在哪裡', bkWhereHint:'「檔案」、Google Drive、AirDrop、LINE…看你手機裡有什麼', bkSaveFile:'儲存檔案', bkSaved:'已儲存', bkMissed:'這些地點的照片沒有全部拿到（請連上網路再試）：', bkFail:'備份沒有做好，請再試一次', bkCheck:'檢查內容', bkBackTo:'會回到各自地點的相簿', bkNoneIn:'這個檔案裡沒有照片', bkPut:'要放在哪裡', bkNew:'還原成新地圖', bkNewD:'最安全，現在的地圖不會動', bkMerge:'合併到現有地圖', bkMergeD:'只補上缺少的，不覆蓋你現在的資料', bkNewMap:'新地圖', bkInGo:'開始匯入', bkInDone:'匯入完成', bkStopped:'還沒匯入完', bkGoOn:'繼續', bkOpen:'打開', bkOpenMap:'打開地圖', bkBad:'這些地點有照片讀不到：', phSaveB:'儲存照片',
     bkPhotos:n=>`${n} 張照片`, bkSize:(n,s)=>`${n} 張照片，最多約 ${s}`, bkAddedP:n=>`加了 ${n} 個地點`, bkHadP:n=>`${n} 個本來就有`, bkAddedPh:n=>`加了 ${n} 張照片`, bkHadPh:n=>`${n} 張本來就有`, bkOver:n=>`一個地點最多 ${n} 張，這些放不下：`,
-    phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
+    noteMore:'展開全部', noteLess:'收起', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫一句話…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
@@ -745,7 +749,7 @@ const L10N = {
   'zh-CN': {
     gImportB:'从 Google 地图导入', bkImport:'导入备份', bkImportS:'把地点和照片放回来', bkImportD:'选一个之前导出的备份（.zip 或 .json），可以在手机、iCloud、Google Drive… 任何地方。', bkWhat:'要导出什么', bkBoth:'地点 + 照片', bkOnlyP:'只要地点', bkOnlyPD:'很小，很快', bkNoPh:'还没有照片', bkMaps:'哪些地图', bkGo:'开始打包', bkPacking:'正在打包…', bkImporting:'正在导入…', bkKeep:'请先不要关掉 App', bkNet:'没有网络，连上后会继续', bkStop:'停止', bkReady:'备份好了', bkWhere:'选择要存在哪里', bkWhereHint:'「文件」、Google Drive、AirDrop、WhatsApp…看你手机里有什么', bkSaveFile:'保存文件', bkSaved:'已保存', bkMissed:'这些地点的照片没有全部拿到（请联网再试）：', bkFail:'备份没有做好，请再试一次', bkCheck:'检查内容', bkBackTo:'会回到各自地点的相册', bkNoneIn:'这个文件里没有照片', bkPut:'要放在哪里', bkNew:'还原成新地图', bkNewD:'最安全，现在的地图不会动', bkMerge:'合并到现有地图', bkMergeD:'只补上缺少的，不覆盖你现在的资料', bkNewMap:'新地图', bkInGo:'开始导入', bkInDone:'导入完成', bkStopped:'还没导入完', bkGoOn:'继续', bkOpen:'打开', bkOpenMap:'打开地图', bkBad:'这些地点有照片读不到：', phSaveB:'保存照片',
     bkPhotos:n=>`${n} 张照片`, bkSize:(n,s)=>`${n} 张照片，最多约 ${s}`, bkAddedP:n=>`加了 ${n} 个地点`, bkHadP:n=>`${n} 个本来就有`, bkAddedPh:n=>`加了 ${n} 张照片`, bkHadPh:n=>`${n} 张本来就有`, bkOver:n=>`一个地点最多 ${n} 张，这些放不下：`,
-    phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
+    noteMore:'展开全部', noteLess:'收起', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写一句话…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
@@ -808,7 +812,7 @@ const L10N = {
   en: {
     gImportB:'Import from Google Maps', bkImport:'Import backup', bkImportS:'Bring places and photos back', bkImportD:'Pick a backup you exported before (.zip or .json), from your phone, iCloud, Google Drive… anywhere.', bkWhat:'What to export', bkBoth:'Places + photos', bkOnlyP:'Places only', bkOnlyPD:'Small and quick', bkNoPh:'No photos yet', bkMaps:'Which maps', bkGo:'Make backup', bkPacking:'Packing…', bkImporting:'Importing…', bkKeep:'Please keep the app open', bkNet:'No connection. It goes on once you’re online', bkStop:'Stop', bkReady:'Backup ready', bkWhere:'Choose where to save', bkWhereHint:'Files, Google Drive, AirDrop, WhatsApp… whatever is on your phone', bkSaveFile:'Save file', bkSaved:'Saved', bkMissed:'Some photos of these places couldn’t be fetched (go online and try again):', bkFail:'The backup didn’t work. Please try again', bkCheck:'Check contents', bkBackTo:'Each goes back to its own place', bkNoneIn:'No photos in this file', bkPut:'Where to put it', bkNew:'Restore as new maps', bkNewD:'Safest: your maps stay as they are', bkMerge:'Merge into my maps', bkMergeD:'Adds what’s missing, overwrites nothing', bkNewMap:'New map', bkInGo:'Import', bkInDone:'Import done', bkStopped:'Not finished yet', bkGoOn:'Continue', bkOpen:'Open', bkOpenMap:'Open map', bkBad:'Some photos of these places couldn’t be read:', phSaveB:'Save photo',
     bkPhotos:n=>`${n} photo${n===1?'':'s'}`, bkSize:(n,s)=>`${n} photo${n===1?'':'s'}, up to about ${s}`, bkAddedP:n=>`${n} place${n===1?'':'s'} added`, bkHadP:n=>`${n} already there`, bkAddedPh:n=>`${n} photo${n===1?'':'s'} added`, bkHadPh:n=>`${n} already there`, bkOver:n=>`Up to ${n} photos per place; these didn’t fit:`,
-    phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
+    noteMore:'Show all', noteLess:'Show less', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Add a few words…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
@@ -1752,9 +1756,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '104';
+const APP_VERSION = '105';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-26T04:55Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-26T05:32Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2396,7 +2400,13 @@ function refreshSheet() {
 })();
 
 /* ================= place detail ================= */
+// your note sits right under the name, two lines of it; a longer one opens with a tap
+let NOTEALL = '';
+function noteFit() { const b = $('#sheet .nbox'); if (!b) return; const n = b.querySelector('.note'), m = b.querySelector('.nmore'), all = b.classList.contains('all');
+  m.hidden = !all && n.scrollHeight <= n.clientHeight + 2; m.textContent = t(all ? 'noteLess' : 'noteMore'); }
+function noteAll(id) { NOTEALL = NOTEALL === id ? '' : id; $('#sheet .nbox').classList.toggle('all', !!NOTEALL); noteFit(); if (NOTEALL && $('#sheet').classList.contains('half')) setHalf(false, true); }
 function showPlace(id, pan = true) {
+  if (NOTEALL !== id) NOTEALL = '';
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
   selId = id; if (pvMk) { pvMk.remove(); pvMk = null; litId = null; }
@@ -2410,6 +2420,7 @@ function showPlace(id, pan = true) {
     <div class="ph full"><div class="ph-ic">${c.emoji}</div><div style="min-width:0">
       <h2>${esc(p.name)}</h2>${p.addr ? `<div class="addr">${esc(p.addr)}</div>` : ''}</div></div>
     ${tags.length ? `<div class="tagrow">${tags.map(x => `<span class="tg" style="--c:${x.color}"><span class="e">${x.emoji}</span>${esc(tagName(x))}</span>`).join('')}</div>` : ''}
+    ${p.note ? `<div class="nbox${NOTEALL === id ? ' all' : ''}"><span class="nl">${t('note')}</span><div class="note">${esc(p.note)}</div><button class="nmore" onclick="noteAll('${p.id}')" hidden></button></div>` : ''}
     <div class="qrow">
       <div class="seg sm"><button class="want ${p.status === 'want' ? 'on' : ''}" onclick="quick('${p.id}','status','want')">♡ ${t('want')}</button><button class="been ${p.status === 'been' ? 'on' : ''}" onclick="quick('${p.id}','status','been')">✓ ${t('been')}</button></div>
       <div class="stars">${[1,2,3,4,5].map(i => `<button class="${i <= p.rating ? 'on' : ''}" onclick="quick('${p.id}','rating',${i === p.rating ? 0 : i})" aria-label="${i}">★</button>`).join('')}</div>
@@ -2432,10 +2443,10 @@ function showPlace(id, pan = true) {
       ${GKEY() ? `<div class="row2"><button class="btn primary" onclick="gFixOne('${p.id}',this)">🔎 ${t('gFix')}</button></div>` : ''}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
     ${phStrip(p)}
-    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
       <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
+  noteFit();
   if (!same && $('#sheet').scrollTop) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
   if (full) barStuck(); else setHalf(true, was && !same);   // a new card opens half way
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
