@@ -939,6 +939,7 @@ const normP = (p, fallbackTag) => ({...p, id: safeId(p.id) || uid(), name: Strin
   tags: (Array.isArray(p.tags) ? p.tags : p.catId ? [p.catId] : fallbackTag ? [fallbackTag] : []).map(safeId),
   status: p.status === 'been' ? 'been' : 'want', rating: Math.min(5, Math.max(0, Math.round(+p.rating || 0))),
   note: String(p.note || ''), gurl: safeUrl(p.gurl), addr: String(p.addr || ''), created: +p.created || Date.now(), by: String(p.by || ''), byUid: safeId(p.byUid) || '', deleted: !!p.deleted, needsCheck: !!p.needsCheck, gid: safeGid(p.gid)});
+const sameP = (a, b) => { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[k] !== b[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k])) return false; return true; };
 const TRASH_DAYS = 30;
 const live = m => m.places.filter(p => !p.deleted && isFinite(p.lat) && isFinite(p.lng));
 
@@ -1090,10 +1091,12 @@ async function initCloud() {
   });
   cloudReady(); render();
 }
+// everything about the maps (not their places) that shows somewhere
+const mapsSig = () => JSON.stringify([DB.cur, CL.gotMaps, CL.fresh, Object.entries(DB.maps).map(([k, m]) => [k, m.meta, m.tags])]);
 function startSync() {
   stopSync(); loadCloudCache(CL.user.uid);
   CL.mapsUnsub = CL.db.collection('maps').where('members', 'array-contains', CL.user.uid).onSnapshot({includeMetadataChanges: true}, snap => {
-    const seen = new Set();
+    const seen = new Set(), was = mapsSig();
     snap.forEach(doc => {
       const d = doc.data(); seen.add(doc.id);
       const m = DB.maps[doc.id] || (DB.maps[doc.id] = {places: []});
@@ -1118,13 +1121,14 @@ function startSync() {
     if (!snap.metadata.fromCache) migrateLocal();   // only once we know the server's list of maps
     if (CL.migrated && Object.values(DB.maps).some(m => m.meta.cloud))   // drop leftover empty local placeholders
       for (const [id, m] of Object.entries(DB.maps)) if (!m.meta.cloud && !m.places.length && !m.meta.uploading) { delete DB.maps[id]; if (DB.cur === id) DB.cur = Object.keys(DB.maps)[0]; persist(); }
-    render(); refreshSheet(); syncStatus(); saveCloudCache();
+    syncStatus(); if (mapsSig() === was) return;   // the same maps as shown
+    render(); refreshSheet(); saveCloudCache();
   }, e => toast(e.message));
   // personal prefs follow the account: newest copy wins
   CL.prefUnsub = CL.db.collection('users').doc(CL.user.uid).onSnapshot(doc => {
     if (doc.metadata.hasPendingWrites) return;
     const remote = doc.exists ? normPrefs(doc.data()) : null;
-    if (remote && remote.updated >= PREFS.updated) { PREFS = remote; themeFromPrefs(); try { localStorage.setItem(PKEY, JSON.stringify(PREFS)); } catch (e) {} render(); refreshSheet(); }
+    if (remote && remote.updated >= PREFS.updated) { if (sameP(remote, normPrefs(PREFS))) return; PREFS = remote; themeFromPrefs(); try { localStorage.setItem(PKEY, JSON.stringify(PREFS)); } catch (e) {} render(); refreshSheet(); }
     else if (PREFS.updated || PREFS.spots.length) CL.db.collection('users').doc(CL.user.uid).set(clean(PREFS)).catch(() => {});
   }, e => console.warn(e));
   handleJoin();
@@ -1134,8 +1138,23 @@ function listenPlaces(id) {
     const m = DB.maps[id]; if (!m) return;
     // a first answer from an empty phone cache isn't "no places": wait for the server
     if (ps.metadata.fromCache && ps.empty && !CL.gotPlaces[id]) return;
-    m.places = ps.docs.map(x => normP({...x.data(), id: x.id})); CL.gotPlaces[id] = true;
-    CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus(); saveCloudCache();
+    // The server answers every edit two or three times (sent, saved, confirmed). Only places that really differ from
+    // what is shown are read again, and nothing is redrawn when none does.
+    const first = !CL.gotPlaces[id]; let changed = first;
+    if (first) m.places = ps.docs.map(x => normP({...x.data(), id: x.id}));
+    else {
+      const ch = ps.docChanges(), at = ch.length ? new Map(m.places.map((p, i) => [p.id, i])) : null, gone = new Set();
+      for (const {type, doc} of ch) {
+        if (type === 'removed') { if (at.has(doc.id)) gone.add(doc.id); continue; }
+        const p = normP({...doc.data(), id: doc.id}), i = at.get(p.id);
+        if (i === undefined) { at.set(p.id, m.places.push(p) - 1); changed = true; }
+        else if (!sameP(m.places[i], p)) { m.places[i] = p; changed = true; }
+      }
+      if (gone.size) { m.places = m.places.filter(p => !gone.has(p.id)); changed = true; }
+    }
+    CL.gotPlaces[id] = true; CL.pend[id] = ps.metadata.hasPendingWrites; syncStatus();
+    if (first || ps.docChanges().length) saveCloudCache();
+    if (!changed) return;
     // trash older than 30 days is removed for good
     const cutoff = Date.now() - TRASH_DAYS * 864e5;
     m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; phDrop(m, p.id).catch(() => {}).then(() => placesRef(id).doc(p.id).delete().catch(() => {})); });
@@ -1714,9 +1733,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '102';
+const APP_VERSION = '103';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2026-12-25T21:59Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2026-12-26T01:46Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2285,8 +2304,8 @@ function sheet(title, body, view = null, opts = {}) {
 function focusOn(ll, zoom = map.getZoom()) {
   const sh = $('#sheet'), wide = innerWidth >= 760;
   const half = sh.classList.contains('half') && parseFloat(sh.style.getPropertyValue('--half'));   // where it is going, not where it is on the way
-  const h = sh.classList.contains('open') && !wide ? Math.min(sh.scrollHeight, half || sh.offsetHeight) : 0;
-  const top = wide ? 120 : Math.max(120, $('#chips').getBoundingClientRect().bottom), targetY = top + Math.max(60, innerHeight - h - top) / 2;
+  const h = sh.classList.contains('open') && !wide ? half || Math.min(sh.scrollHeight, sh.offsetHeight) : 0;
+  const top = wide ? 120 : half ? halfH.top : Math.max(120, $('#chips').getBoundingClientRect().bottom), targetY = top + Math.max(60, innerHeight - h - top) / 2;
   // beside the map (phone on its side, small tablet) the panel can reach past the middle: then the middle of what is left
   const left = sh.offsetLeft, dx = wide && sh.classList.contains('open') && innerWidth / 2 > left - 130 ? innerWidth / 2 - left / 2 : 0;
   const pt = map.project(L.latLng(ll), zoom).add([dx, innerHeight / 2 - targetY]);
@@ -2295,13 +2314,14 @@ function focusOn(ll, zoom = map.getZoom()) {
 // Phones: a place's card opens as far as its map buttons; 0: no half way (computers, very low screens, short cards)
 function halfH() {
   const sh = $('#sheet'), a = sh.querySelector('.acts'); if (!a || !openView?.pid || innerWidth >= 760 || innerHeight < 500) return 0;
-  const h = Math.max(innerHeight * .4, Math.min(innerHeight * .62, innerHeight - Math.max(120, $('#chips').getBoundingClientRect().bottom) - 128, a.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + sh.scrollTop + 16));
+  halfH.top = Math.max(120, $('#chips').getBoundingClientRect().bottom);
+  const h = Math.max(innerHeight * .4, Math.min(innerHeight * .62, innerHeight - halfH.top - 128, a.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + sh.scrollTop + 16));
   return sh.scrollHeight > h + 24 ? Math.round(h) : 0;
 }
 function setHalf(on, anim) {
   const sh = $('#sheet'), h = on ? halfH() : 0;
   if (anim) { if (!sh.classList.contains('half')) sh.style.setProperty('--half', sh.offsetHeight + 'px'); sh.classList.add('anim'); }
-  if (h) { sh.scrollTop = 0; sh.style.setProperty('--half', h + 'px'); }
+  if (h) { if (sh.scrollTop) sh.scrollTop = 0; sh.style.setProperty('--half', h + 'px'); }
   sh.classList.toggle('half', !!h); $('#scrim').classList.toggle('on', !h); barStuck();
 }
 // The card is gone: bring its place to the middle of the map, unless you moved the map yourself meanwhile
@@ -2360,7 +2380,7 @@ function refreshSheet() {
 function showPlace(id, pan = true) {
   const p = live(M()).find(x => x.id === id); if (!p) return closeSheet();
   const c = mainTag(p);
-  if (selId !== id) { selId = id; render(); }
+  selId = id; if (pvMk) { pvMk.remove(); pvMk = null; litId = null; }
   const tags = (p.tags || []).map(tagOf).filter(Boolean), same = openView?.pid === id && $('#sheet').classList.contains('open'), full = same && !$('#sheet').classList.contains('half'), was = $('#sheet').classList.contains('open');
   sheet('', `<div style="--c:${c.color}">
     <div class="pbar">${NEAR?.back ? backBtn('renderNearby()', t('nearBack', NEAR.c.name)) : PBACK ? backBtn('goBack()', PBACK.label) : ''}<span class="pn" aria-hidden="true">${esc(p.name)}</span>
@@ -2397,10 +2417,11 @@ function showPlace(id, pan = true) {
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t('addedBy', byName(p))) : ''}</span>
       <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
-  if (!same) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
+  if (!same && $('#sheet').scrollTop) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
   if (full) barStuck(); else setHalf(true, was && !same);   // a new card opens half way
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => { if (openView?.pid === id && $('#phw')) $('#phw').outerHTML = phStrip(p); }).catch(() => {});
-  if (pan) focusOn([p.lat, p.lng]);
+  if (pan) focusOn([p.lat, p.lng]);   // a jump draws the pins itself, for the new part of the map
+  if (litId !== id) drawPins();
   if (GKEY() && !p.needsCheck) gCard(p);
   const o = origin();
   if (o.kind !== 'center' && PREFS.mode === 'car' && $('#drv')) {
@@ -2477,7 +2498,7 @@ const backBtn = (fn, label) => `<button class="pill back" onclick="${fn}" aria-l
 function barStuck() {
   const f = $('#sheet .fbar'); if (f) return f.classList.toggle('stuck', $('#sheet').scrollTop > 14);
   const b = $('#sheet .pbar'), h = b && $('#sheet .ph h2'); if (!h) return;
-  b.classList.toggle('stuck', $('#sheet').scrollTop > 0 && h.getBoundingClientRect().bottom < b.getBoundingClientRect().bottom + 6);
+  b.classList.toggle('stuck', !$('#sheet').classList.contains('half') && $('#sheet').scrollTop > 0 && h.getBoundingClientRect().bottom < b.getBoundingClientRect().bottom + 6);
 }
 function goBack() { const b = PBACK; PBACK = null; b?.fn(); }
 function fromList(id) {
