@@ -13,7 +13,7 @@ async function run(when){
   const p=await ctx.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
   await p.goto('http://localhost:8766/');
   // wait for the moment, then draw the welcome page again (what the sign-in answer does)
-  await p.waitForFunction(w=>{const sp=$('#splash');return w==='before'?!!sp:w==='glide'?(sp?.classList.contains('out')&&sp.style.background==='transparent'):w==='fade'?sp?.classList.contains('out'):!sp;},when,{timeout:8000});
+  await p.waitForFunction(w=>{const sp=$('#splash');return w==='before'?!!sp:w==='glide'?(sp?.classList.contains('out')&&sp.style.backgroundColor==='transparent'):w==='fade'?sp?.classList.contains('out'):!sp;},when,{timeout:8000});
   await p.evaluate(()=>showWelcome());
   await p.waitForFunction(()=>!$('#splash'),null,{timeout:8000});await sleep(800);
   const r=await p.evaluate(()=>{const c=$('#welcome .wcard')?.getBoundingClientRect(),h=$('#welcome .hero');
