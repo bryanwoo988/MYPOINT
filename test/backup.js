@@ -40,11 +40,11 @@ for(const cloud of process.env.ONLY?[process.env.ONLY==='cloud']:[true,false]){c
  // the same file again, merged: nothing twice
  await pick(B,zip);await B.evaluate(()=>{BKI.mode='merge';BKI.to=[M().meta.id];showBkIn();});r=await run(B);ok(w+'merged into the same map again: nothing added twice',r.photos===0&&r.places===0&&r.had===4&&r.hadPh===6,r);
  // changed since: my own words stay, the missing place and photo come back
- await B.evaluate(async()=>{const m=M(),p=m.places.find(x=>x.name==='金和饭店');patchPlace(p.id,{note:'我改的'});removePlace(m.places.find(x=>x.name==='没照片').id);const l=await phLoad(m,p),x=l[0];if(m.meta.cloud)await photosRef(m.meta.id).doc(x.id).delete();else await phTx('readwrite',s=>s.delete(x.id));l.splice(0,1);phSum(m,p.id);await new Promise(r=>setTimeout(r,900));});
+ await B.evaluate(async()=>{const m=M(),p=m.places.find(x=>x.name==='金和饭店');patchPlace(p.id,{note:'我改的'});removePlace(m.places.find(x=>x.name==='没照片').id);const l=await phLoad(m,p),x=l[0];if(m.meta.cloud)await photosRef(m.meta.id).doc(x.id).delete();else await phTx('readwrite',s=>s.delete(x.id));l.splice(0,1);phSum(m,p.id,[x.id]);await new Promise(r=>setTimeout(r,900));});
  await pick(B,zip);await B.evaluate(()=>{BKI.mode='merge';BKI.to=[M().meta.id];showBkIn();});r=await run(B);
  ok(w+'merge puts back what was missing and keeps my changes',r.photos===1&&r.places===1&&await B.evaluate(()=>M().places.find(x=>x.name==='金和饭店').note==='我改的'&&live(M()).length===4&&M().places.find(x=>x.name==='金和饭店').ph===3),r);
  // no more than six
- await B.evaluate(async()=>{const p=M().places.find(x=>x.name==='金和饭店'),l=await phLoad(M(),p);for(const x of l.splice(0)){if(M().meta.cloud)await photosRef(M().meta.id).doc(x.id).delete();else await phTx('readwrite',s=>s.delete(x.id));}phSum(M(),p.id);await phAddFiles(p.id,await Promise.all([1,2,3,4,5].map(i=>pic(i*50,'n'+i))));await new Promise(r=>setTimeout(r,1200));});
+ await B.evaluate(async()=>{const p=M().places.find(x=>x.name==='金和饭店'),l=await phLoad(M(),p);const gone=l.splice(0);for(const x of gone){if(M().meta.cloud)await photosRef(M().meta.id).doc(x.id).delete();else await phTx('readwrite',s=>s.delete(x.id));}phSum(M(),p.id,gone.map(x=>x.id));await phAddFiles(p.id,await Promise.all([1,2,3,4,5].map(i=>pic(i*50,'n'+i))));await new Promise(r=>setTimeout(r,1200));});
  await pick(B,zip);await B.evaluate(()=>{BKI.mode='merge';BKI.to=[M().meta.id];showBkIn();});r=await run(B);
  ok(w+'a place with 5 photos takes one more, and it says 2 did not fit',r.photos===1&&r.over.length===1&&/金和饭店 \(2\)/.test(r.over[0])&&await B.evaluate(()=>M().places.find(x=>x.name==='金和饭店').ph===6),r);
  // stopped half way, then on

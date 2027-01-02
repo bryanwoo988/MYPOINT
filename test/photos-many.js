@@ -14,7 +14,7 @@ const st=p=>p.evaluate(()=>({n:PH.r?.list.length,have:PH.r?.list.filter(x=>!x.la
 const id=await A.evaluate(()=>M().meta.id),us=await Promise.all([B,D].map(p=>p.evaluate(()=>CL.user.uid)));
 await A.evaluate(async us=>{await putPlaces([normP({id:'r',name:'巷口麵店',lat:24.95,lng:121.2,tags:[M().tags[0].id]})]);await mapRef(M().meta.id).update({members:firebase.firestore.FieldValue.arrayUnion(...us)});},us);
 const add=(p,a,n)=>p.evaluate(async([a,n])=>{await phAddFiles('r',await Promise.all(Array.from({length:n},(_,i)=>pic(a+i))));},[a,n]);
-await A.evaluate(()=>showPlace('r'));await add(A,1,6);await sleep(300);let s=await st(A);ok('six: as before, no list, no "see all"',s.n===6&&s.phx===0&&!(await A.$('.phall')),s);
+await A.evaluate(()=>showPlace('r'));await add(A,1,6);await sleep(300);let s=await st(A);ok('six: no "see all"',s.n===6&&s.phx===6&&!(await A.$('.phall')),s);
 await add(A,7,12);await A.waitForFunction(()=>M().places.find(x=>x.id==='r').ph===18,null,{timeout:8000}).catch(()=>{});s=await st(A);ok('18 photos on one place',s.n===18&&s.ph===18&&s.phx===18&&s.order,s);
 await A.evaluate(()=>{const l=PH.r.list;phSetCap(M(),'r',l[17],'📖 ');phSetCap(M(),'r',l[10],'📖 饮料');phSetCap(M(),'r',l[3],'牛肉面');phSort(l);phRedraw('r');});await sleep(1200);
 for(const p of [B,D]){await p.waitForFunction(id=>DB.maps[id]&&CL.gotPlaces[id]&&live(DB.maps[id])[0]?.ph===18,id,{timeout:15000});}

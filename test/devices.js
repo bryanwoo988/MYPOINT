@@ -134,7 +134,7 @@ async function welcome(b,[name,w,h,touch]){
   if(went){await sleep(1200);if(await p.evaluate(()=>{const w=document.querySelector('#welcome');return w&&!w.hidden;})){await check('name step');if(process.env.SHOT&&lang==='zh-CN')await p.screenshot({path:process.env.SHOT+'/'+name.split(' ')[0]+'-0welcome2.png'});}}
   await ctx.close();}
 }
-(async()=>{const b=await chromium.launch();const list=DEVICES.filter(d=>!ONLY||d[0].includes(ONLY));
+(async()=>{const b=await chromium.launch();const list=DEVICES.filter(d=>!ONLY||ONLY.split('|').some(o=>d[0].includes(o)));if(!list.length){console.log('no such device');process.exit(1);}
 for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(d=>run(b,d).catch(e=>add(d[0],'TEST CRASHED',String(e).slice(0,200)))));
 for(let i=0;i<list.length;i+=5)await Promise.all(list.slice(i,i+5).map(d=>welcome(b,d).catch(e=>add(d[0],'WELCOME TEST CRASHED',String(e).slice(0,200)))));
 await b.close();
