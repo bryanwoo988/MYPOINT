@@ -5,7 +5,7 @@
 const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CFG=`window.FIREBASE_CONFIG={apiKey:"demo-key",authDomain:"demo-mapnote.firebaseapp.com",projectId:"demo-mapnote",appId:"1:1:web:1",emulatorHost:"127.0.0.1"};`;
 let fails=0;const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch({args:['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests']});
 const mk=await b.newPage();
 const B64=await mk.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');
   for(let i=0;i<600;i++){x.fillStyle=`hsl(${(i*37)%360},70%,${30+(i*13)%50}%)`;x.fillRect((i*271)%1600,(i*173)%1200,160,120);}return c.toDataURL('image/jpeg',.9).split(',')[1];});
@@ -17,6 +17,7 @@ const until=(p,k)=>p.waitForFunction(k=>document.querySelectorAll('#phs .pt:not(
 const toastTxt=p=>p.evaluate(()=>$('#toast').classList.contains('on')?$('#toast').textContent:'');
 const e=[];
 const open=async(cfg,port)=>{const c=await b.newContext({viewport:{width:1280,height:800},locale:'zh-TW',serviceWorkers:'block'});
+ await c.route(u=>u.pathname==='/',async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('PH_MAX = 30','PH_MAX = 6')});});   // a full place, with few pictures (30: photos-many.js)
   await c.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:cfg}));
   const q=await c.newPage();q.on('pageerror',x=>e.push(x.message));q.on('dialog',d=>d.accept());
   await q.goto('http://localhost:'+port+'/');await sleep(2500);return q;};

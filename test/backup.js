@@ -4,8 +4,10 @@
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CFG=`window.FIREBASE_CONFIG={apiKey:"demo-key",authDomain:"demo-mapnote.firebaseapp.com",projectId:"demo-mapnote",appId:"1:1:web:1",emulatorHost:"127.0.0.1"};`;
 let fails=0;const ok=(n,c,x='')=>{console.log((c?'ok   ':'FAIL ')+n+(x!==''?'  '+JSON.stringify(x):''));if(!c)fails++;};
-(async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bk-'));const b=await chromium.launch();const e=[];
+(async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bk-'));const b=await chromium.launch({args:['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests']});const e=[];
 const open=async(cloud,phone=true)=>{const c=await b.newContext({viewport:phone?{width:390,height:844}:{width:1280,height:800},isMobile:phone,hasTouch:phone,locale:'zh-CN',serviceWorkers:'block'});
+ await c.route(u=>u.pathname==='/',async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('PH_MAX = 30','PH_MAX = 6')});});   // a full place, with few pictures (30: photos-many.js)
+
  await c.route('**/config.js',r=>r.fulfill({contentType:'application/javascript',body:cloud?CFG:'window.FIREBASE_CONFIG=null'}));await c.route(/^https:\/\/(?!localhost)/,r=>r.fulfill({status:404,body:''}));
  const p=await c.newPage();p.on('pageerror',x=>e.push(x.message));p.on('dialog',d=>d.accept());await p.goto(`http://localhost:${cloud?8765:8766}/`);await sleep(1500);
  if(cloud){await p.waitForFunction(()=>CL.on,null,{timeout:15000});await p.evaluate(()=>CL.auth.signInAnonymously());await p.waitForFunction(()=>CL.user&&M().meta.cloud&&CL.gotMaps,null,{timeout:15000});await sleep(1000);}
