@@ -22,7 +22,7 @@ window.GOOGLE_KEY = "AIzaSyBXhRlDXnPm1eK0OOYRtWHCmaAzF2nM9uQ";
 // ── 手机通知 / Phone notifications ─────────────
 // 发通知的小服务（worker/ 资料夹，放在 Cloudflare）的网址。留空 = 没有手机通知，留言和动态照常。
 // Address of the small sender in worker/ (Cloudflare). Empty = no phone notifications; comments still work.
-window.PUSH_URL = "";
+window.PUSH_URL = "https://mapnotes-push.hockhynnwoo.workers.dev";
 
 /* 例 / Example:
 window.FIREBASE_CONFIG = {
