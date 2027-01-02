@@ -1,4 +1,4 @@
-const V = 'mapnote-v109';
+const V = 'mapnote-v110';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js',
   // sign-in and sync: kept too, so the first launch after an update works offline (your account, shared maps)
@@ -30,24 +30,22 @@ self.addEventListener('fetch', e => {
         if (++puts % 100 === 0) trimTiles(); }
       return r; };
     e.respondWith(caches.open('tiles').then(c => c.match(e.request)).then(hit => {
-      const net = fetch(e.request).then(save);
-      if (!hit) return net;
-      if (Date.now() - (+hit.headers.get('x-saved') || 0) > 14 * 864e5) e.waitUntil(net.catch(() => {}));
+      if (!hit) return fetch(e.request).then(save);
+      if (Date.now() - (+hit.headers.get('x-saved') || 0) > 14 * 864e5) e.waitUntil(fetch(e.request).then(save).catch(() => {}));
       return hit;
     }).catch(() => fetch(e.request)));
   } else if (e.request.mode === 'navigate' && u.origin === location.origin) {
-    // Opening the app: the newest page from the server if it answers within 1.5 s (so one launch is enough
-    // to get a new version), else the saved copy at once — slow network or offline never means a white screen.
+    // Opening the app: the newest page from the server if it answers quickly (so one launch is enough to
+    // get a new version), else the saved copy at once: a slow network never keeps you waiting. A new version is then found by
+    // the page itself, a moment later.
     const req = new Request(new URL('./', location).href);
     const net = fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => r.ok ? keep(V, req)(r) : Promise.reject(r));
     e.waitUntil(net.catch(() => {}));
-    const late = new Promise((_, no) => setTimeout(no, 1500));
+    const late = new Promise((_, no) => setTimeout(no, 300));
     e.respondWith(Promise.race([net, late]).catch(() => caches.match(req, {ignoreSearch: true}).then(hit => hit || net)));
   } else if (u.origin === location.origin && !u.pathname.startsWith('/__/')) {
-    // App files: answer instantly from the cache and refresh the cache in the background.
+    // App files: this version's own copies, fetched new when it was installed. Nothing to ask the server again.
     const req = e.request;
-    const fresh = fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(keep(V, req));
-    e.waitUntil(fresh.catch(() => {}));
-    e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fresh));
+    e.respondWith(caches.open(V).then(c => c.match(req, {ignoreSearch: true})).then(hit => hit || fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(keep(V, req))));
   }
 });
