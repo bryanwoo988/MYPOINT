@@ -11,7 +11,7 @@ const B64=await mk.evaluate(()=>{const c=document.createElement('canvas');c.widt
   for(let i=0;i<600;i++){x.fillStyle=`hsl(${(i*37)%360},70%,${30+(i*13)%50}%)`;x.fillRect((i*271)%1600,(i*173)%1200,160,120);}return c.toDataURL('image/jpeg',.9).split(',')[1];});
 await mk.close();const big=Buffer.from(B64,'base64');
 const jpg=n=>({name:n+'.jpg',mimeType:'image/jpeg',buffer:big});
-const pick=async(p,files)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#phs .pt.add')]);await fc.setFiles(files);};
+const pick=async(p,files)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#phs .pt.add, #phw .phadd')]);await fc.setFiles(files);};
 const n=p=>p.evaluate(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld):not(.wait)').length);
 const until=(p,k)=>p.waitForFunction(k=>document.querySelectorAll('#phs .pt:not(.add):not(.ld):not(.wait)').length===k&&!document.querySelector('#phs .pt.wait'),k,{timeout:30000}).catch(()=>{});
 const toastTxt=p=>p.evaluate(()=>$('#toast').classList.contains('on')?$('#toast').textContent:'');
@@ -53,7 +53,7 @@ const drop=(sel,type,name)=>p.evaluate(async([sel,b64,type,name])=>{const bin=Ui
   const d=new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt});el.dispatchEvent(d);return {marked,stopped:o.defaultPrevented&&d.defaultPrevented};},[sel,B64,type,name]);
 let d=await drop('#sheet','image/jpeg','drop.jpg');await until(p,6);
 ok('drag a picture onto the place: marked while over it, added when dropped (6)',d.marked&&d.stopped&&await n(p)===6,d);
-ok('full (6): the add tile is gone',await p.evaluate(()=>!$('#phs .pt.add')));
+ok('full (6): the add tile is gone',await p.evaluate(()=>!$('#phw .add,#phw .phadd')));
 d=await drop('#map','image/jpeg','x.jpg');await sleep(600);
 ok('dropped on the map instead: nothing added, and the browser does not open the file',d.stopped&&!d.marked&&await n(p)===6,d);
 // delete one, then paste a picture
@@ -75,7 +75,7 @@ g=await p.evaluate(()=>{const it=[...document.querySelectorAll('#ls .item')].fin
 ok('list: small square picture inside its row',g.w===44&&g.h===44&&g.inside,g);
 // trash: photos stay while the place can be restored, go when it is erased for good
 const idb=()=>p.evaluate(()=>phTx('readonly',s=>s.count()));
-await p.evaluate(()=>{showPlace('mc');delPlace('mc');});await sleep(500);
+await p.evaluate(()=>{showPlace('mc');delPlace('mc');});await p.click('#asky');await sleep(500);
 ok('deleted place (in the trash): its photos are kept for a restore',await idb()===6);
 await p.evaluate(()=>{const pl=M().places.find(x=>x.id==='mc');pl.deletedAt=Date.now()-40*864e5;persist();});
 await p.reload();await sleep(3000);

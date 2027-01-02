@@ -356,6 +356,11 @@ a.cv2{color:#1a73e8!important}
 /* computer: no sideways scrolling with a mouse, so the photos sit in rows of four */
 @media(min-width:760px){.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0 0 14px;padding:0 0 2px}.phs .pt,.phs .ptw{width:auto;height:auto;aspect-ratio:4/5;min-width:0}.phs .ptw .pt{width:100%;height:100%;display:block}}
 .phl{display:flex;align-items:center}.phall{margin:-10px 0 -10px auto;padding:10px 0 10px 16px;min-height:40px;border:0;background:none;font:inherit;font-size:14px;letter-spacing:0;color:var(--accent);cursor:pointer}
+.phl.has{margin:20px 0 10px}.phl .phall{margin-right:0}.phadd{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:14px;font-weight:700;letter-spacing:0;white-space:nowrap;flex:none;cursor:pointer}.phadd:disabled{opacity:.5}.phl .phadd{margin-left:auto}.phl .phall+.phadd{margin-left:14px}.sh-h h3{min-width:0}
+#ask{position:fixed;inset:0;z-index:1150;background:rgba(10,8,20,.45);display:grid;place-items:center;padding:24px}
+.askb{width:100%;max-width:340px;max-height:100%;overflow:auto;box-sizing:border-box;padding:24px 20px 20px;border-radius:26px;background:var(--surface);color:var(--ink);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.askb h3{margin:0 0 8px;font-size:19px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.askb p{margin:0 0 20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.askb div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.askb .btn{margin:0}.askb #asky{background:#d9363b;color:#fff}
 .sh-h h3 .pgn{display:block;margin-top:2px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phs.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;margin:0 0 20px;padding:0}.phs.pg .ptw,.phs.pg .pt{width:auto;height:auto;aspect-ratio:4/5;min-width:0;border-radius:14px}.phs.pg .ptw .pt{width:100%;height:100%;display:block}
 .phs.pg .nm{left:6px;bottom:6px;max-width:calc(100% - 12px);padding:4px 8px;border-radius:8px;font-size:12.5px}.phs.pg .ptn{padding:14px 6px 6px;font-size:12.5px;max-width:100%}.phs.pg .ptn span{padding:4px 8px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -708,7 +713,7 @@ const L10N = {
   'zh-TW': {
     gImportB:'從 Google 地圖匯入', bkImport:'匯入備份', bkImportS:'把地點和照片放回來', bkImportD:'選一個之前匯出的備份（.zip 或 .json），可以在手機、iCloud、Google Drive… 任何地方。', bkWhat:'要匯出什麼', bkBoth:'地點 + 照片', bkOnlyP:'只要地點', bkOnlyPD:'很小，很快', bkNoPh:'還沒有照片', bkMaps:'哪些地圖', bkGo:'開始打包', bkPacking:'正在打包…', bkImporting:'正在匯入…', bkKeep:'請先不要關掉 App', bkNet:'沒有網路，連上後會繼續', bkStop:'停止', bkReady:'備份好了', bkWhere:'選擇要存在哪裡', bkWhereHint:'「檔案」、Google Drive、AirDrop、LINE…看你手機裡有什麼', bkSaveFile:'儲存檔案', bkSaved:'已儲存', bkMissed:'這些地點的照片沒有全部拿到（請連上網路再試）：', bkFail:'備份沒有做好，請再試一次', bkCheck:'檢查內容', bkBackTo:'會回到各自地點的相簿', bkNoneIn:'這個檔案裡沒有照片', bkPut:'要放在哪裡', bkNew:'還原成新地圖', bkNewD:'最安全，現在的地圖不會動', bkMerge:'合併到現有地圖', bkMergeD:'只補上缺少的，不覆蓋你現在的資料', bkNewMap:'新地圖', bkInGo:'開始匯入', bkInDone:'匯入完成', bkStopped:'還沒匯入完', bkGoOn:'繼續', bkOpen:'打開', bkOpenMap:'打開地圖', bkBad:'這些地點有照片讀不到：', phSaveB:'儲存照片',
     bkPhotos:n=>`${n} 張照片`, bkSize:(n,s)=>`${n} 張照片，最多約 ${s}`, bkAddedP:n=>`加了 ${n} 個地點`, bkHadP:n=>`${n} 個本來就有`, bkAddedPh:n=>`加了 ${n} 張照片`, bkHadPh:n=>`${n} 張本來就有`, bkOver:n=>`一個地點最多 ${n} 張，這些放不下：`,
-    phAll:'看全部', phFood:'菜色', phSpace:'照片空間', phSpaceS:'照片存在雲端。同一張地圖，大家看到的數字都一樣。', phN:n=>`照片 ${n} 張`, phNone:'還沒有照片', mbLess:'不到 1 MB', mbAbout:n=>`約 ${n} MB`, noteMore:'展開', noteLess:'收起', phDish:'菜名', phMenu:'菜單', phDishQ:'這道菜叫什麼？', phDishPh:'例如：餛飩油麵', phThisMenu:'這是菜單', phFirst:'會排在第一張', phToMenu:'標成菜單', phIsMenu:'菜單（排第一張）', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫菜名…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
+    delQ:n=>`刪除「${n}」？`, delPh:n=>`裡面有 ${n} 張照片。`, delBack:d=>`${d} 天內可以在「最近刪除」還原。`, phAll:'看全部', phFood:'菜色', phSpace:'照片空間', phSpaceS:'照片存在雲端。同一張地圖，大家看到的數字都一樣。', phN:n=>`照片 ${n} 張`, phNone:'還沒有照片', mbLess:'不到 1 MB', mbAbout:n=>`約 ${n} MB`, noteMore:'展開', noteLess:'收起', phDish:'菜名', phMenu:'菜單', phDishQ:'這道菜叫什麼？', phDishPh:'例如：餛飩油麵', phThisMenu:'這是菜單', phFirst:'會排在第一張', phToMenu:'標成菜單', phIsMenu:'菜單（排第一張）', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫菜名…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
     notePh:'推薦菜色、心得、適合誰…', paste:'貼上', pasted:'已貼上', pasteEmpty:'剪貼簿是空的，先在 Google 地圖按「分享」→「複製連結」', pasteManual:'請長按輸入框，選「貼上」', gurl:'Google 地圖連結（選填）', gurlHint:'貼上後「評價·營業」會開到正確的店家',
@@ -771,7 +776,7 @@ const L10N = {
   'zh-CN': {
     gImportB:'从 Google 地图导入', bkImport:'导入备份', bkImportS:'把地点和照片放回来', bkImportD:'选一个之前导出的备份（.zip 或 .json），可以在手机、iCloud、Google Drive… 任何地方。', bkWhat:'要导出什么', bkBoth:'地点 + 照片', bkOnlyP:'只要地点', bkOnlyPD:'很小，很快', bkNoPh:'还没有照片', bkMaps:'哪些地图', bkGo:'开始打包', bkPacking:'正在打包…', bkImporting:'正在导入…', bkKeep:'请先不要关掉 App', bkNet:'没有网络，连上后会继续', bkStop:'停止', bkReady:'备份好了', bkWhere:'选择要存在哪里', bkWhereHint:'「文件」、Google Drive、AirDrop、WhatsApp…看你手机里有什么', bkSaveFile:'保存文件', bkSaved:'已保存', bkMissed:'这些地点的照片没有全部拿到（请联网再试）：', bkFail:'备份没有做好，请再试一次', bkCheck:'检查内容', bkBackTo:'会回到各自地点的相册', bkNoneIn:'这个文件里没有照片', bkPut:'要放在哪里', bkNew:'还原成新地图', bkNewD:'最安全，现在的地图不会动', bkMerge:'合并到现有地图', bkMergeD:'只补上缺少的，不覆盖你现在的资料', bkNewMap:'新地图', bkInGo:'开始导入', bkInDone:'导入完成', bkStopped:'还没导入完', bkGoOn:'继续', bkOpen:'打开', bkOpenMap:'打开地图', bkBad:'这些地点有照片读不到：', phSaveB:'保存照片',
     bkPhotos:n=>`${n} 张照片`, bkSize:(n,s)=>`${n} 张照片，最多约 ${s}`, bkAddedP:n=>`加了 ${n} 个地点`, bkHadP:n=>`${n} 个本来就有`, bkAddedPh:n=>`加了 ${n} 张照片`, bkHadPh:n=>`${n} 张本来就有`, bkOver:n=>`一个地点最多 ${n} 张，这些放不下：`,
-    phAll:'看全部', phFood:'菜色', phSpace:'照片空间', phSpaceS:'照片存在云端。同一张地图，大家看到的数字都一样。', phN:n=>`照片 ${n} 张`, phNone:'还没有照片', mbLess:'不到 1 MB', mbAbout:n=>`约 ${n} MB`, noteMore:'展开', noteLess:'收起', phDish:'菜名', phMenu:'菜单', phDishQ:'这道菜叫什么？', phDishPh:'例如：牛肉面', phThisMenu:'这是菜单', phFirst:'会排在第一张', phToMenu:'标成菜单', phIsMenu:'菜单（排第一张）', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写菜名…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
+    delQ:n=>`删除「${n}」？`, delPh:n=>`里面有 ${n} 张照片。`, delBack:d=>`${d} 天内可以在「最近删除」恢复。`, phAll:'看全部', phFood:'菜色', phSpace:'照片空间', phSpaceS:'照片存在云端。同一张地图，大家看到的数字都一样。', phN:n=>`照片 ${n} 张`, phNone:'还没有照片', mbLess:'不到 1 MB', mbAbout:n=>`约 ${n} MB`, noteMore:'展开', noteLess:'收起', phDish:'菜名', phMenu:'菜单', phDishQ:'这道菜叫什么？', phDishPh:'例如：牛肉面', phThisMenu:'这是菜单', phFirst:'会排在第一张', phToMenu:'标成菜单', phIsMenu:'菜单（排第一张）', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写菜名…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
     notePh:'推荐菜、心得、适合谁…', paste:'粘贴', pasted:'已粘贴', pasteEmpty:'剪贴板是空的，先在 Google 地图按「分享」→「复制链接」', pasteManual:'请长按输入框，选「粘贴」', gurl:'Google 地图链接（可选）', gurlHint:'粘贴后「评价·营业」会打开正确的店家',
@@ -834,7 +839,7 @@ const L10N = {
   en: {
     gImportB:'Import from Google Maps', bkImport:'Import backup', bkImportS:'Bring places and photos back', bkImportD:'Pick a backup you exported before (.zip or .json), from your phone, iCloud, Google Drive… anywhere.', bkWhat:'What to export', bkBoth:'Places + photos', bkOnlyP:'Places only', bkOnlyPD:'Small and quick', bkNoPh:'No photos yet', bkMaps:'Which maps', bkGo:'Make backup', bkPacking:'Packing…', bkImporting:'Importing…', bkKeep:'Please keep the app open', bkNet:'No connection. It goes on once you’re online', bkStop:'Stop', bkReady:'Backup ready', bkWhere:'Choose where to save', bkWhereHint:'Files, Google Drive, AirDrop, WhatsApp… whatever is on your phone', bkSaveFile:'Save file', bkSaved:'Saved', bkMissed:'Some photos of these places couldn’t be fetched (go online and try again):', bkFail:'The backup didn’t work. Please try again', bkCheck:'Check contents', bkBackTo:'Each goes back to its own place', bkNoneIn:'No photos in this file', bkPut:'Where to put it', bkNew:'Restore as new maps', bkNewD:'Safest: your maps stay as they are', bkMerge:'Merge into my maps', bkMergeD:'Adds what’s missing, overwrites nothing', bkNewMap:'New map', bkInGo:'Import', bkInDone:'Import done', bkStopped:'Not finished yet', bkGoOn:'Continue', bkOpen:'Open', bkOpenMap:'Open map', bkBad:'Some photos of these places couldn’t be read:', phSaveB:'Save photo',
     bkPhotos:n=>`${n} photo${n===1?'':'s'}`, bkSize:(n,s)=>`${n} photo${n===1?'':'s'}, up to about ${s}`, bkAddedP:n=>`${n} place${n===1?'':'s'} added`, bkHadP:n=>`${n} already there`, bkAddedPh:n=>`${n} photo${n===1?'':'s'} added`, bkHadPh:n=>`${n} already there`, bkOver:n=>`Up to ${n} photos per place; these didn’t fit:`,
-    phAll:'See all', phFood:'Dishes', phSpace:'Photo space', phSpaceS:'Photos are kept in the cloud. Everyone in a map sees the same number.', phN:n=>`${n} photo${n > 1 ? 's' : ''}`, phNone:'No photos yet', mbLess:'Under 1 MB', mbAbout:n=>`About ${n} MB`, noteMore:'More', noteLess:'Less', phDish:'Dish name', phMenu:'Menu', phDishQ:'What’s this dish?', phDishPh:'e.g. Beef noodles', phThisMenu:'This is the menu', phFirst:'Shown first', phToMenu:'Mark as menu', phIsMenu:'Menu (shown first)', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Dish name…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
+    delQ:n=>`Delete “${n}”?`, delPh:n=>`It has ${n} photo${n > 1 ? 's' : ''}. `, delBack:d=>`You can restore it from “Recently deleted” within ${d} days.`, phAll:'See all', phFood:'Dishes', phSpace:'Photo space', phSpaceS:'Photos are kept in the cloud. Everyone in a map sees the same number.', phN:n=>`${n} photo${n > 1 ? 's' : ''}`, phNone:'No photos yet', mbLess:'Under 1 MB', mbAbout:n=>`About ${n} MB`, noteMore:'More', noteLess:'Less', phDish:'Dish name', phMenu:'Menu', phDishQ:'What’s this dish?', phDishPh:'e.g. Beef noodles', phThisMenu:'This is the menu', phFirst:'Shown first', phToMenu:'Mark as menu', phIsMenu:'Menu (shown first)', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Dish name…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
     notePh:'What to order, tips, who it’s good for…', paste:'Paste', pasted:'Pasted', pasteEmpty:'Clipboard is empty — in Google Maps tap Share → Copy link first', pasteManual:'Long-press the box and choose Paste', gurl:'Google Maps link (optional)', gurlHint:'Makes “Reviews & hours” open the exact place',
@@ -1603,7 +1608,9 @@ const phTile = (p, x, i) => { if (x.later) return `<span class="pt ld" data-k="$
   const l = phLabel(x), mine = phMine(M(), x);
   return `<div class="ptw"><button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(l)}">${l ? `<span class="nm">${esc(l)}</span>` : mine ? '' : `<span class="d">${esc(phDay(x.at))}</span>`}</button>${!l && mine ? `<button class="ptn" onclick="phAsk('${p.id}','${x.id}')"><span>＋ ${t('phDish')}</span></button>` : ''}</div>`; };
 const phWaits = pid => Array.from({length: PHW[pid] || 0}, () => `<span class="pt wait"><i></i>${t('phWait')}</span>`).join('');
-const phAddB = (pid, n) => n + (PHW[pid] || 0) < PH_MAX ? `<button class="pt add" onclick="phPick('${pid}')"><b>＋</b>${t('phAdd')}</button>` : '';
+// no photos yet: a big tile. After that the button stays beside the title, so nobody has to swipe past every photo to add one.
+const phAddB = (pid, n) => n ? '' : `<button class="pt add" onclick="phPick('${pid}')"><b>＋</b>${t('phAdd')}</button>`;
+const phAddT = (pid, n) => n && n + (PHW[pid] || 0) < PH_MAX ? `<button class="phadd" onclick="phPick('${pid}')"${PHW[pid] ? ' disabled' : ''}>＋ ${t('phAdd')}</button>` : '';
 // every photo of a place: the menus, then the rest, newest first. ✕ goes back to the place.
 function phAll(pid) {
   const p = M().places.find(x => x.id === pid); if (!p || p.deleted) return closeSheet();
@@ -1611,6 +1618,7 @@ function phAll(pid) {
   const grid = (body, c = '') => `<div class="phs pg${c}">${body}</div>`, tiles = (a, b) => list.slice(a, b).map((x, i) => phTile(p, x, a + i)).join('');
   sheet(`${t('photos')}${n ? ' · ' + n : ''}<small class="pgn">${esc(p.name)}</small>`, `<div id="phg" style="--c:${mainTag(p).color}">${k ? `<div class="phl">📖 ${t('phMenu')} · ${k}</div>${grid(tiles(0, k))}<div class="phl">${t('phFood')}${n > k ? ' · ' + (n - k) : ''}</div>` : ''}
     ${grid(phAddB(pid, n) + phWaits(pid) + (ok ? tiles(k) : Array.from({length: n}, () => '<span class="pt ld"></span>').join('')), busy)}</div>`, Object.assign(() => phAll(pid), {pid, all: true}));
+  $('#sheet .x').insertAdjacentHTML('beforebegin', phAddT(pid, n));
   $('#sheet .x').onclick = () => { showPlace(pid, false); setHalf(false); $('#phw')?.scrollIntoView({block: 'center'}); };
   if (!same) $('#sheet').scrollTop = 0;
   if (!ok && p.ph) phLoad(M(), p).then(() => { if (openView?.all && openView.pid === pid) phAll(pid); }).catch(() => {}); else phSee();
@@ -1621,7 +1629,7 @@ function phStrip(p) {
   const ok = phCached(p), n = ok ? PH[p.id].list.length : p.ph || 0;
   const tiles = ok ? PH[p.id].list.map((x, i) => phTile(p, x, i))
     : Array.from({length: n}, (_, i) => `<span class="pt ld">${i === 0 && p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : ''}</span>`);
-  return `<div id="phw"><div class="phl">${t('photos')}${n ? ' · ' + n : ''}${n > PH_FEW ? `<button class="phall" onclick="phAll('${p.id}')">${t('phAll')} ›</button>` : ''}</div><div class="phs few${PHW[p.id] ? ' busy' : ''}" id="phs" onscroll="phSee()">${phWaits(p.id)}${tiles.join('')}${phAddB(p.id, n)}</div></div>`;
+  return `<div id="phw"><div class="phl${n ? ' has' : ''}">${t('photos')}${n ? ' · ' + n : ''}${n > PH_FEW ? `<button class="phall" onclick="phAll('${p.id}')">${t('phAll')} ›</button>` : ''}${phAddT(p.id, n)}</div><div class="phs few${PHW[p.id] ? ' busy' : ''}" id="phs" onscroll="phSee()">${phWaits(p.id)}${tiles.join('')}${phAddB(p.id, n)}</div></div>`;
 }
 const phPaint = p => { if (openView?.pid !== p.id) return; if (openView.all) phAll(p.id); else if ($('#phw')) { const x = $('#phs').scrollLeft; $('#phw').outerHTML = phStrip(p); $('#phs').scrollLeft = x; phSee(); } };
 const phRedraw = pid => { if (openView?.pid === pid) refreshSheet(); else if ($('#ls')) refreshSheet(); };
@@ -1895,9 +1903,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '108';
+const APP_VERSION = '109';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2027-01-02T00:20Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2027-01-02T03:42Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2685,7 +2693,25 @@ function fromSearch(mapId, id) {
   PBACK = {label: t('backSearch'), fn: () => showAdd(q)}; showPlace(id, false);
 }
 function quick(id, k, v) { patchPlace(id, {[k]: v}); showPlace(id, false); }
-function delPlace(id) { selId = null; removePlace(id); closeSheet(); }
+// one tap too many must not delete a place: it says which one, and where it can be got back
+async function delPlace(id) {
+  const m = M(), p = m.places.find(x => x.id === id); if (!p || notReady(m)) return;
+  if (!await ask(t('delQ', p.name), (p.ph ? t('delPh', p.ph) : '') + t('delBack', TRASH_DAYS), t('del')) || M() !== m) return;
+  selId = null; removePlace(id); closeSheet();
+}
+// a question in the middle of the screen: true only for the red button. Beside it, Cancel and Esc all mean no.
+function ask(title, text, yes) {
+  $('#ask')?.done(false);
+  return new Promise(res => {
+    const el = document.createElement('div'), was = document.activeElement; el.id = 'ask';
+    el.innerHTML = `<div class="askb" role="alertdialog" aria-modal="true" aria-labelledby="askt" aria-describedby="askp"><h3 id="askt">${esc(title)}</h3><p id="askp">${esc(text)}</p><div><button class="btn" id="askn">${t('cancel')}</button><button class="btn" id="asky">${esc(yes)}</button></div></div>`;
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); el.done(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); $(document.activeElement === $('#askn') ? '#asky' : '#askn').focus(); } };
+    el.done = v => { document.removeEventListener('keydown', key, true); el.remove(); was?.focus?.({preventScroll: true}); res(v); };
+    el.onclick = e => { if (e.target === el || e.target.id === 'askn') el.done(false); else if (e.target.id === 'asky') el.done(true); };
+    document.addEventListener('keydown', key, true); document.body.append(el); $('#askn').focus({preventScroll: true});
+  });
+}
 // paste the Google Maps link straight from the clipboard: no keyboard needed
 async function pasteGurl(e) {
   e.preventDefault(); const inp = $('#f-gurl');

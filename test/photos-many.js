@@ -51,8 +51,8 @@ await B.evaluate(()=>{phForget('r');showPlace('r');});await sleep(1500);s=await 
 // a made-up id can't get into the page
 await A.evaluate(async()=>{await placesRef(M().meta.id).doc('r').update({phAt:Date.now(),[`phx`]:{...M().places.find(x=>x.id==='r').phx,"x');alert(1)//":5}});});await sleep(700);await B.evaluate(()=>{phForget('r');showPlace('r');});await sleep(900);ok('odd ids are ignored',await B.evaluate(()=>PH.r.list.length===23&&!$('#sheet').innerHTML.includes('alert(1)')));
 // limit, delete
-await A.evaluate(()=>{phForget('r');showPlace('r');});await sleep(900);await add(A,60,9);await sleep(800);s=await st(A);ok('30 is the most',s.n===30&&!(await A.$('#phs .add')),s);
-await A.evaluate(()=>{window.confirm=()=>true;const i=PH.r.list.findIndex(x=>!phIsMenu(x));phView('r',i);phDelCur();phClose();});await sleep(800);s=await st(A);ok('deleted one: 29 and room again',s.n===29&&s.ph===29&&!!(await A.$('#phs .add')),s);
+await A.evaluate(()=>{phForget('r');showPlace('r');});await sleep(900);await add(A,60,9);await sleep(800);s=await st(A);ok('30 is the most',s.n===30&&!(await A.$('#phw .phadd')),s);
+await A.evaluate(()=>{window.confirm=()=>true;const i=PH.r.list.findIndex(x=>!phIsMenu(x));phView('r',i);phDelCur();phClose();});await sleep(800);s=await st(A);ok('deleted one: 29 and room again',s.n===29&&s.ph===29&&!!(await A.$('#phw .phadd')),s);
 // computer
 await D.evaluate(id=>{switchMap(id);showPlace('r');},id);await D.waitForFunction(()=>document.querySelectorAll('#phs img').length>=6,null,{timeout:9000});await sleep(500);r=await D.evaluate(()=>({seen:[...document.querySelectorAll('#phs .ptw,#phs .ld')].filter(x=>x.offsetWidth).length,have:PH.r.list.filter(x=>!x.later).length}));ok('computer: six, and "see all"',r.seen===6&&r.have===6&&!!(await D.$('.phall')),r);
 await D.evaluate(()=>$('#phw').scrollIntoView());await shot(D,'pc');await D.click('.phall');await sleep(900);await shot(D,'pcall');

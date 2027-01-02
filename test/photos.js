@@ -10,7 +10,7 @@ const mk=await b.newPage();
 const big=Buffer.from((await mk.evaluate(()=>{const c=document.createElement('canvas');c.width=3000;c.height=2000;const x=c.getContext('2d');
   for(let i=0;i<4000;i++){x.fillStyle=`hsl(${(i*37)%360},70%,${30+(i*13)%50}%)`;x.fillRect((i*271)%3000,(i*173)%2000,90,70);}return c.toDataURL('image/jpeg',.95);})).split(',')[1],'base64');
 await mk.close();
-const pick=async(p,files)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#phs .pt.add')]);await fc.setFiles(files);};
+const pick=async(p,files)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#phs .pt.add, #phw .phadd')]);await fc.setFiles(files);};
 const jpg=n=>({name:n+'.jpg',mimeType:'image/jpeg',buffer:big});
 const tiles=p=>p.evaluate(()=>document.querySelectorAll('#phs .pt:not(.add):not(.ld):not(.wait)').length);
 const toastTxt=p=>p.evaluate(()=>$('#toast').classList.contains('on')?$('#toast').textContent:'');
@@ -24,7 +24,7 @@ let p=await ctx.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));p.on
 await p.goto('http://localhost:8766/');await sleep(2500);
 await p.evaluate(()=>{const w=$('#welcome');if(w&&!w.hidden)hideWelcome();setLang('zh-CN');
   putPlaces([normP({id:'mc',name:'McDonalds',lat:3.1073,lng:101.4567,status:'been'}),normP({id:'x2',name:'Other',lat:3.11,lng:101.46})]);showPlace('mc');});await sleep(600);
-ok('card: a "加照片" tile, no photos yet',await p.evaluate(()=>!!$('#phs .pt.add')&&/加照片/.test($('#phs').textContent))&&await tiles(p)===0);
+ok('card: a "加照片" tile, no photos yet',await p.evaluate(()=>!!$('#phw .add,#phw .phadd')&&/加照片/.test($('#phs').textContent))&&await tiles(p)===0);
 await p.evaluate(()=>{window.SAW=0;new MutationObserver(()=>{if(document.querySelector('#phs .pt.wait'))SAW++;}).observe($('#sheet'),{childList:true,subtree:true});});
 await pick(p,[jpg('burger')]);await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.wait)').length===1,null,{timeout:15000});await sleep(300);
 ok('while the picture is being made ready: a turning "处理中…" tile, gone when it is done',await p.evaluate(()=>SAW>0&&!document.querySelector('#phs .pt.wait')),await p.evaluate(()=>SAW));
@@ -50,14 +50,14 @@ ok('list: the place with a photo shows a small picture, the other one none',awai
 await p.evaluate(()=>showPlace('mc'));await sleep(500);
 await pick(p,[1,2,3,4,5,6,7].map(i=>jpg('f'+i)));
 await p.waitForFunction(()=>document.querySelectorAll('#phs .pt:not(.add):not(.wait)').length===6&&!document.querySelector('#phs .pt.wait'),null,{timeout:30000}).catch(()=>{});await sleep(300);
-ok('7 more picked: stops at 6, says so, and the add tile is gone',await tiles(p)===6&&await p.evaluate(()=>!$('#phs .pt.add')&&M().places.find(x=>x.id==='mc').ph===6));
+ok('7 more picked: stops at 6, says so, and the add tile is gone',await tiles(p)===6&&await p.evaluate(()=>!$('#phw .add,#phw .phadd')&&M().places.find(x=>x.id==='mc').ph===6));
 // swipe to the next, delete it
 if(process.env.SHOT){await p.evaluate(()=>{const s=$('#sheet');s.scrollTop=s.scrollHeight;});await sleep(300);await p.screenshot({path:process.env.SHOT+'/r-card.png'});}await p.click('#phs .ptw:nth-child(2) .pt');await sleep(300);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/r-view.png'});
 ok('opens on the one tapped (2 / 6)',await p.evaluate(()=>$('#pvn').textContent)==='2 / 6');
 await p.click('#pvd');await sleep(500);
 ok('delete: 5 left, still looking at photos',await p.evaluate(()=>PH.mc.list.length===5&&!!$('#pv')&&M().places.find(x=>x.id==='mc').ph===5));
 await p.keyboard.press('Escape');await sleep(300);
-ok('Esc closes; the card shows 5 and the add tile is back',await p.evaluate(()=>!$('#pv'))&&await tiles(p)===5&&await p.evaluate(()=>!!$('#phs .pt.add')));
+ok('Esc closes; the card shows 5 and the add tile is back',await p.evaluate(()=>!$('#pv'))&&await tiles(p)===5&&await p.evaluate(()=>!!$('#phw .add,#phw .phadd')));
 // not a picture
 await pick(p,[{name:'notes.txt',mimeType:'text/plain',buffer:Buffer.from('hello')}]);await sleep(800);
 ok('a file that is not a picture: told so, nothing added',/不是可用的图片/.test(await toastTxt(p))&&await tiles(p)===5,await toastTxt(p));
