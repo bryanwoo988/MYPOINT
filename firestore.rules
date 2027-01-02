@@ -73,6 +73,34 @@ service cloud.firestore {
           && (resource.data.by == request.auth.uid || request.auth.uid == mapData().owner
               || !exists(placePath()) || get(placePath()).data.get('deleted', false) == true);
       }
+
+      // comments (c), reactions (r), and "added photos" (p) / "added a place" (n) for the activity page
+      match /talk/{talkId} {
+        function mapData() { return get(/databases/$(db)/documents/maps/$(mapId)).data; }
+        function member() { return signedIn() && request.auth.uid in mapData().members; }
+        function placePath() { return /databases/$(db)/documents/maps/$(mapId)/places/$(resource.data.pid); }
+        function good(d) { return d.keys().hasOnly(['k', 'pid', 'ph', 'c', 're', 'to', 't', 'e', 'n', 'by', 'byName', 'at'])
+          && d.by == request.auth.uid && d.k in ['c', 'r', 'p', 'n'] && d.at is number
+          && d.pid is string && d.pid.size() <= 128
+          && d.get('ph', '') is string && d.get('ph', '').size() <= 128
+          && d.get('c', '') is string && d.get('c', '').size() <= 128
+          && d.get('re', '') is string && d.get('re', '').size() <= 128
+          && d.get('to', '') is string && d.get('to', '').size() <= 128
+          && d.get('t', '') is string && d.get('t', '').size() <= 1000
+          && d.get('e', '') is string && d.get('e', '').size() <= 20
+          && d.get('n', 1) is number
+          && d.get('byName', '') is string && d.get('byName', '').size() <= 100; }
+        allow read: if member();
+        allow create: if member() && good(request.resource.data);
+        // a reaction can be changed to another one; comments stay as written
+        allow update: if member() && resource.data.by == request.auth.uid && resource.data.k == 'r'
+          && request.resource.data.k == 'r' && good(request.resource.data);
+        // removed by whoever wrote it or the map's owner; by anyone in the map once its place or photo is gone
+        allow delete: if member()
+          && (resource.data.by == request.auth.uid || request.auth.uid == mapData().owner
+              || !exists(placePath()) || get(placePath()).data.get('deleted', false) == true
+              || (resource.data.get('ph', '') != '' && !exists(/databases/$(db)/documents/maps/$(mapId)/photos/$(resource.data.ph))));
+      }
     }
   }
 }

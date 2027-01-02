@@ -579,6 +579,27 @@ html.dark .gpv{background:linear-gradient(90deg,transparent 21%,#4a5160 21% 23.5
 .homemk svg{width:18px;height:18px}
 .homemk.spot{background:var(--surface);font-size:19px;border-color:var(--ink)}
 .me{width:18px;height:18px;border-radius:50%;background:#2a7cff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,124,255,.2)}
+/* comments, reactions, activity */
+#bell{position:relative;overflow:visible}#bell[hidden]{display:none}#bell em{position:absolute;right:-3px;top:-3px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#e5342b;color:#fff;font:800 12px/20px inherit;font-family:inherit;text-align:center;font-style:normal}
+.cmbox{margin:4px 0 6px}.cmbox .phl{margin-bottom:10px}.cm{display:flex;gap:10px;margin:0 0 14px}.cm>.av{font-size:15px}.cm .cb{flex:1;min-width:0}
+.cm .bb{display:inline-block;max-width:100%;box-sizing:border-box;background:var(--surface-2);border-radius:6px 18px 18px 18px;padding:9px 14px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}.cm .bb b{display:block;font-size:13px;color:var(--accent);white-space:normal}
+.cm .cq{display:block;border-left:3px solid var(--ink-3);padding-left:8px;margin:3px 0 4px;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm .cf{display:flex;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink-3);padding-left:4px}.cm .cf button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink-2);min-height:36px;min-width:36px;padding:0 8px;cursor:pointer}.cm .cf .i{width:18px;height:18px;vertical-align:middle}
+.cm .cf .rx,.pvx .rx{background:var(--surface);border:1px solid var(--line);border-radius:14px;min-height:28px;padding:0 9px;margin:4px 6px 4px 0;font-size:13px;font-weight:700;color:var(--ink-2)}.cm .cf .rx.mine{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.cmore{display:block;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 0 8px;cursor:pointer}.cmnone{font-size:14px;color:var(--ink-3);margin:0 0 10px}
+.cmf{position:sticky;bottom:0;z-index:3;background:var(--surface);padding:8px 0;margin:0}.cmf .cr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:0 4px 6px}.cmf .cr[hidden]{display:none}.cmf .cr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmf .cr button{border:0;background:none;color:var(--ink-2);font-size:16px;min-width:40px;min-height:32px;cursor:pointer}
+.cmf .ci{display:flex;gap:10px;align-items:flex-end}.cmf textarea{flex:1;min-width:0;box-sizing:border-box;height:44px;min-height:44px;max-height:120px;resize:none;border:0;border-radius:22px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:16px;line-height:22px;padding:11px 16px;outline:0}.cmf .go{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer}.cmf .go:disabled{opacity:.4}.cmf .go .i{stroke-width:2.6}
+.phs .rr{position:absolute;right:7px;top:7px;z-index:2;display:flex;gap:4px;pointer-events:none}.phs .rr i{font-style:normal;background:rgba(255,255,255,.94);color:#222;border-radius:13px;padding:2px 8px;font-size:12.5px;font-weight:700;line-height:20px;box-shadow:0 1px 4px rgba(0,0,0,.18)}.phs.pg .rr{right:5px;top:5px}.phs.pg .rr i{padding:1px 6px;font-size:11.5px}
+.pvx{display:flex;gap:5px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.pvx::-webkit-scrollbar{display:none}.pvx button{flex:0 0 auto;min-width:40px;height:42px;padding:0 8px;border:0;border-radius:21px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}.pvx button small{font-size:14px;font-weight:700}.pvx button.mine{background:#fff;color:#222}.pvx .tk{margin-left:auto}.pvx .i{width:21px;height:21px}
+#pv.ed .pvx{display:none}@media(min-width:760px){#pv .pvx{justify-content:center}.pvx .tk{margin-left:0}}
+#pvp{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 8px)}#pvp[hidden]{display:none}#pvp .pph{display:flex;align-items:center;gap:10px;margin:0 0 10px}#pvp .pph b{flex:1;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pvp .who{font-size:14px;color:var(--ink-2);margin:0 0 12px;line-height:1.6}
+@media(min-width:760px){#pvp{left:50%;right:auto;width:560px;margin-left:-280px}}
+@media(pointer:coarse) and (max-width:759px){#pvp:focus-within{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;left:8px;right:8px;max-height:44vh;border-radius:24px;padding-bottom:4px}}
+#emp{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}#emp div{background:var(--surface);border-radius:26px;margin:0 12px calc(env(safe-area-inset-bottom) + 16px);padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%;max-width:380px;box-sizing:border-box}#emp button{border:0;background:none;font-size:28px;line-height:1;height:50px;border-radius:16px;cursor:pointer;padding:0}#emp button.mine{background:var(--accent-soft)}
+@media(min-width:760px){#emp{align-items:center}}
+.fdh{display:flex;justify-content:space-between;gap:10px}.fdh button{border:0;background:none;color:var(--accent);font:inherit;font-size:14.5px;font-weight:700;min-height:44px;padding:0;cursor:pointer}
+.fd{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 0;cursor:pointer}.fd .fa{position:relative;flex:none}.fd .av{width:44px;height:44px}.fd .fa i{position:absolute;right:-5px;bottom:-4px;font-style:normal;font-size:17px;line-height:1}.fd p{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.fd small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}.fd img.th{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}.fd.new:after{content:'';width:9px;height:9px;border-radius:50%;background:#e5342b;flex:none}
+.swt{width:48px;height:29px;border-radius:15px;background:var(--ink-3);position:relative;flex:none;transition:background .2s}.swt:after{content:'';position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true]>.swt{background:#34c759}[aria-checked=true]>.swt:after{transform:translateX(19px)}
 #splash{position:fixed;inset:0;z-index:5000;background:radial-gradient(120% 80% at 50% 38%,#ff7a52 0%,#ff5a36 55%,#f0472a 100%);color:#fff;overflow:hidden;transition:opacity .3s ease,visibility .3s}
 #splash.out{opacity:0;visibility:hidden}
 /* ---- welcome (sign in / guest): same look as the launch screen, a card below ---- */
@@ -692,6 +713,7 @@ var w=m.replace(/[^\x00-\xff]/g,'xx').length;a.className='tt'+(m?' map':'')+(w>3
     <div class="search">
       <button class="mapsw" onclick="showMaps()"><span class="mi2" id="mapEmoji"></span><span class="mt"><b id="mapName"></b><small id="mapSub"></small></span><span class="cv" data-icon="down"></span></button>
     </div>
+    <button class="round" id="bell" onclick="showFeed()" hidden></button>
     <button class="round" id="acct" onclick="showSettings()" aria-label="settings"></button>
   </div>
   <div id="chips"></div>
@@ -717,6 +739,7 @@ const L10N = {
   'zh-TW': {
     gImportB:'從 Google 地圖匯入', bkImport:'匯入備份', bkImportS:'把地點和照片放回來', bkImportD:'選一個之前匯出的備份（.zip 或 .json），可以在手機、iCloud、Google Drive… 任何地方。', bkWhat:'要匯出什麼', bkBoth:'地點 + 照片', bkOnlyP:'只要地點', bkOnlyPD:'很小，很快', bkNoPh:'還沒有照片', bkMaps:'哪些地圖', bkGo:'開始打包', bkPacking:'正在打包…', bkImporting:'正在匯入…', bkKeep:'請先不要關掉 App', bkNet:'沒有網路，連上後會繼續', bkStop:'停止', bkReady:'備份好了', bkWhere:'選擇要存在哪裡', bkWhereHint:'「檔案」、Google Drive、AirDrop、LINE…看你手機裡有什麼', bkSaveFile:'儲存檔案', bkSaved:'已儲存', bkMissed:'這些地點的照片沒有全部拿到（請連上網路再試）：', bkFail:'備份沒有做好，請再試一次', bkCheck:'檢查內容', bkBackTo:'會回到各自地點的相簿', bkNoneIn:'這個檔案裡沒有照片', bkPut:'要放在哪裡', bkNew:'還原成新地圖', bkNewD:'最安全，現在的地圖不會動', bkMerge:'合併到現有地圖', bkMergeD:'只補上缺少的，不覆蓋你現在的資料', bkNewMap:'新地圖', bkInGo:'開始匯入', bkInDone:'匯入完成', bkStopped:'還沒匯入完', bkGoOn:'繼續', bkOpen:'打開', bkOpenMap:'打開地圖', bkBad:'這些地點有照片讀不到：', phSaveB:'儲存照片',
     bkPhotos:n=>`${n} 張照片`, bkSize:(n,s)=>`${n} 張照片，最多約 ${s}`, bkAddedP:n=>`加了 ${n} 個地點`, bkHadP:n=>`${n} 個本來就有`, bkAddedPh:n=>`加了 ${n} 張照片`, bkHadPh:n=>`${n} 張本來就有`, bkOver:n=>`一個地點最多 ${n} 張，這些放不下：`,
+    talk:'留言', talkPh:'寫留言…', talkPhP:'對這張照片留言…', talkSend:'送出', talkRe:'回覆', talkReTo:n=>`回覆 ${n}`, talkDelQ:'刪除這則留言？', talkNone:'還沒有留言', talkOld:n=>`看更早的 ${n} 則`, react:'按表情', reactMore:'更多表情', feed:'動態', feedNone:'還沒有動態。朋友留言、對你的照片按表情、加照片或地點時，會出現在這裡。', feedRead:'全部標為已讀', feedC:(w,p,x)=>`${w} 在 ${p} 留言：${x}`, feedCP:(w,p,x)=>`${w} 對 ${p} 的照片留言：${x}`, feedRP:(w,e)=>`${w} 對你的照片按了 ${e}`, feedRC:(w,e)=>`${w} 對你的留言按了 ${e}`, feedP:(w,n,p)=>`${w} 加了 ${n} 張照片到 ${p}`, feedN:(w,p)=>`${w} 加了新地點 ${p}`, justNow:'剛剛', minAgo:n=>`${n} 分鐘前`, yest:'昨天', ntf:'通知', ntfSet:'通知設定', ntfSetS:'留言、表情、照片', ntfOn:'已開', ntfOff:'未開', ntfPhone:'手機通知', ntfPhoneS:'app 沒打開也會收到', ntfWhat:'通知我', ntfC:'有人留言', ntfR:'有人對我的照片或留言按表情', ntfP:'有人加照片', ntfN:'有人加新地點', ntfMaps:'哪張地圖', ntfBell:'關掉的不算進鈴鐺的紅色數字，動態裡還是看得到。', ntfHome:'iPhone 要先把 app 加到主畫面，再從主畫面打開，才能開手機通知：在 Safari 按分享 → 加入主畫面。', ntfNo:'這個瀏覽器不支援手機通知。', ntfDenied:'通知被封鎖了。請到手機設定 → 通知，允許「地圖筆記」，再回來打開。', ntfFail:'打不開通知，請檢查網路後再試一次', ntfDone:'通知已打開', 
     askType:'請輸入 ', delMapAll:n=>`${n} 個人都會看不到，`, delMapMe:'不能復原。', delMapYes:'永久刪除', delMapBk:'先匯出備份', losePl:'個地點', losePh:'張照片', loseWho:'個人', delQ:n=>`刪除「${n}」？`, delPh:n=>`裡面有 ${n} 張照片。`, delBack:d=>`${d} 天內可以在「最近刪除」還原。`, phBusy:'照片還在處理中，請等一下', phUpLater:'照片還沒有全部上傳，下次打開會繼續', phAll:'看全部', phFood:'菜色', phSpace:'照片空間', phSpaceS:'照片存在雲端。同一張地圖，大家看到的數字都一樣。', phN:n=>`照片 ${n} 張`, phNone:'還沒有照片', mbLess:'不到 1 MB', mbAbout:n=>`約 ${n} MB`, noteMore:'展開', noteLess:'收起', phDish:'菜名', phMenu:'菜單', phDishQ:'這道菜叫什麼？', phDishPh:'例如：餛飩油麵', phThisMenu:'這是菜單', phFirst:'會排在第一張', phToMenu:'標成菜單', phIsMenu:'菜單（排第一張）', phWait:'處理中…', photos:'照片', phAdd:'加照片', phCapPh:'寫菜名…', phFull:n=>`每個地點最多 ${n} 張照片`, phDelConfirm:'刪除這張照片？', phBad:'這個檔案不是可用的圖片', phOff:'照片功能還沒開通（資料庫規則尚未更新）', phFail:'照片沒有存好', phBy:n=>`${n} 加的`, phDel:'刪除照片', close:'關閉',
     app:'地圖筆記', searchPh:'搜尋店名、地區，或新增地點', searchTitle:'搜尋', secMine:'這張地圖', secOther:'其他地圖', secNew:'新增地點（網上搜尋）', list:'清單', all:'全部',
     addTitle:'新增地點', editTitle:'編輯地點', name:'名稱', namePh:'例如：阿宗麵線', tags:'標籤', note:'備註',
@@ -780,6 +803,7 @@ const L10N = {
   'zh-CN': {
     gImportB:'从 Google 地图导入', bkImport:'导入备份', bkImportS:'把地点和照片放回来', bkImportD:'选一个之前导出的备份（.zip 或 .json），可以在手机、iCloud、Google Drive… 任何地方。', bkWhat:'要导出什么', bkBoth:'地点 + 照片', bkOnlyP:'只要地点', bkOnlyPD:'很小，很快', bkNoPh:'还没有照片', bkMaps:'哪些地图', bkGo:'开始打包', bkPacking:'正在打包…', bkImporting:'正在导入…', bkKeep:'请先不要关掉 App', bkNet:'没有网络，连上后会继续', bkStop:'停止', bkReady:'备份好了', bkWhere:'选择要存在哪里', bkWhereHint:'「文件」、Google Drive、AirDrop、WhatsApp…看你手机里有什么', bkSaveFile:'保存文件', bkSaved:'已保存', bkMissed:'这些地点的照片没有全部拿到（请联网再试）：', bkFail:'备份没有做好，请再试一次', bkCheck:'检查内容', bkBackTo:'会回到各自地点的相册', bkNoneIn:'这个文件里没有照片', bkPut:'要放在哪里', bkNew:'还原成新地图', bkNewD:'最安全，现在的地图不会动', bkMerge:'合并到现有地图', bkMergeD:'只补上缺少的，不覆盖你现在的资料', bkNewMap:'新地图', bkInGo:'开始导入', bkInDone:'导入完成', bkStopped:'还没导入完', bkGoOn:'继续', bkOpen:'打开', bkOpenMap:'打开地图', bkBad:'这些地点有照片读不到：', phSaveB:'保存照片',
     bkPhotos:n=>`${n} 张照片`, bkSize:(n,s)=>`${n} 张照片，最多约 ${s}`, bkAddedP:n=>`加了 ${n} 个地点`, bkHadP:n=>`${n} 个本来就有`, bkAddedPh:n=>`加了 ${n} 张照片`, bkHadPh:n=>`${n} 张本来就有`, bkOver:n=>`一个地点最多 ${n} 张，这些放不下：`,
+    talk:'留言', talkPh:'写留言…', talkPhP:'对这张照片留言…', talkSend:'发送', talkRe:'回复', talkReTo:n=>`回复 ${n}`, talkDelQ:'删除这条留言？', talkNone:'还没有留言', talkOld:n=>`看更早的 ${n} 条`, react:'按表情', reactMore:'更多表情', feed:'动态', feedNone:'还没有动态。朋友留言、对你的照片按表情、加照片或地点时，会出现在这里。', feedRead:'全部标为已读', feedC:(w,p,x)=>`${w} 在 ${p} 留言：${x}`, feedCP:(w,p,x)=>`${w} 对 ${p} 的照片留言：${x}`, feedRP:(w,e)=>`${w} 对你的照片按了 ${e}`, feedRC:(w,e)=>`${w} 对你的留言按了 ${e}`, feedP:(w,n,p)=>`${w} 加了 ${n} 张照片到 ${p}`, feedN:(w,p)=>`${w} 加了新地点 ${p}`, justNow:'刚刚', minAgo:n=>`${n} 分钟前`, yest:'昨天', ntf:'通知', ntfSet:'通知设定', ntfSetS:'留言、表情、照片', ntfOn:'已开', ntfOff:'未开', ntfPhone:'手机通知', ntfPhoneS:'app 没打开也会收到', ntfWhat:'通知我', ntfC:'有人留言', ntfR:'有人对我的照片或留言按表情', ntfP:'有人加照片', ntfN:'有人加新地点', ntfMaps:'哪张地图', ntfBell:'关掉的不算进铃铛的红色数字，动态里还是看得到。', ntfHome:'iPhone 要先把 app 加到主画面，再从主画面打开，才能开手机通知：在 Safari 按分享 → 添加到主屏幕。', ntfNo:'这个浏览器不支持手机通知。', ntfDenied:'通知被封锁了。请到手机设置 → 通知，允许“地图笔记”，再回来打开。', ntfFail:'打不开通知，请检查网络后再试一次', ntfDone:'通知已打开', 
     askType:'请输入 ', delMapAll:n=>`${n} 个人都会看不到，`, delMapMe:'不能恢复。', delMapYes:'永久删除', delMapBk:'先导出备份', losePl:'个地点', losePh:'张照片', loseWho:'个人', delQ:n=>`删除「${n}」？`, delPh:n=>`里面有 ${n} 张照片。`, delBack:d=>`${d} 天内可以在「最近删除」恢复。`, phBusy:'照片还在处理中，请等一下', phUpLater:'照片还没有全部上传，下次打开会继续', phAll:'看全部', phFood:'菜色', phSpace:'照片空间', phSpaceS:'照片存在云端。同一张地图，大家看到的数字都一样。', phN:n=>`照片 ${n} 张`, phNone:'还没有照片', mbLess:'不到 1 MB', mbAbout:n=>`约 ${n} MB`, noteMore:'展开', noteLess:'收起', phDish:'菜名', phMenu:'菜单', phDishQ:'这道菜叫什么？', phDishPh:'例如：牛肉面', phThisMenu:'这是菜单', phFirst:'会排在第一张', phToMenu:'标成菜单', phIsMenu:'菜单（排第一张）', phWait:'处理中…', photos:'照片', phAdd:'加照片', phCapPh:'写菜名…', phFull:n=>`每个地点最多 ${n} 张照片`, phDelConfirm:'删除这张照片？', phBad:'这个文件不是可用的图片', phOff:'照片功能还没开通（数据库规则尚未更新）', phFail:'照片没有存好', phBy:n=>`${n} 加的`, phDel:'删除照片', close:'关闭',
     app:'地图笔记', searchPh:'搜索店名、地区，或添加新地点', searchTitle:'搜索', secMine:'这张地图', secOther:'其他地图', secNew:'添加地点（网上搜索）', list:'列表', all:'全部',
     addTitle:'添加地点', editTitle:'编辑地点', name:'名称', namePh:'例如：海底捞', tags:'标签', note:'备注',
@@ -843,6 +867,7 @@ const L10N = {
   en: {
     gImportB:'Import from Google Maps', bkImport:'Import backup', bkImportS:'Bring places and photos back', bkImportD:'Pick a backup you exported before (.zip or .json), from your phone, iCloud, Google Drive… anywhere.', bkWhat:'What to export', bkBoth:'Places + photos', bkOnlyP:'Places only', bkOnlyPD:'Small and quick', bkNoPh:'No photos yet', bkMaps:'Which maps', bkGo:'Make backup', bkPacking:'Packing…', bkImporting:'Importing…', bkKeep:'Please keep the app open', bkNet:'No connection. It goes on once you’re online', bkStop:'Stop', bkReady:'Backup ready', bkWhere:'Choose where to save', bkWhereHint:'Files, Google Drive, AirDrop, WhatsApp… whatever is on your phone', bkSaveFile:'Save file', bkSaved:'Saved', bkMissed:'Some photos of these places couldn’t be fetched (go online and try again):', bkFail:'The backup didn’t work. Please try again', bkCheck:'Check contents', bkBackTo:'Each goes back to its own place', bkNoneIn:'No photos in this file', bkPut:'Where to put it', bkNew:'Restore as new maps', bkNewD:'Safest: your maps stay as they are', bkMerge:'Merge into my maps', bkMergeD:'Adds what’s missing, overwrites nothing', bkNewMap:'New map', bkInGo:'Import', bkInDone:'Import done', bkStopped:'Not finished yet', bkGoOn:'Continue', bkOpen:'Open', bkOpenMap:'Open map', bkBad:'Some photos of these places couldn’t be read:', phSaveB:'Save photo',
     bkPhotos:n=>`${n} photo${n===1?'':'s'}`, bkSize:(n,s)=>`${n} photo${n===1?'':'s'}, up to about ${s}`, bkAddedP:n=>`${n} place${n===1?'':'s'} added`, bkHadP:n=>`${n} already there`, bkAddedPh:n=>`${n} photo${n===1?'':'s'} added`, bkHadPh:n=>`${n} already there`, bkOver:n=>`Up to ${n} photos per place; these didn’t fit:`,
+    talk:'Comments', talkPh:'Write a comment…', talkPhP:'Comment on this photo…', talkSend:'Send', talkRe:'Reply', talkReTo:n=>`Reply to ${n}`, talkDelQ:'Delete this comment?', talkNone:'No comments yet', talkOld:n=>`Show ${n} earlier`, react:'React', reactMore:'More', feed:'Activity', feedNone:'Nothing yet. Comments, reactions to your photos, and new photos or places from friends show up here.', feedRead:'Mark all as read', feedC:(w,p,x)=>`${w} commented on ${p}: ${x}`, feedCP:(w,p,x)=>`${w} commented on a photo of ${p}: ${x}`, feedRP:(w,e)=>`${w} reacted ${e} to your photo`, feedRC:(w,e)=>`${w} reacted ${e} to your comment`, feedP:(w,n,p)=>`${w} added ${n} photo${n>1?'s':''} to ${p}`, feedN:(w,p)=>`${w} added a new place, ${p}`, justNow:'Just now', minAgo:n=>`${n} min ago`, yest:'Yesterday', ntf:'Notifications', ntfSet:'Notification settings', ntfSetS:'Comments, reactions, photos', ntfOn:'On', ntfOff:'Off', ntfPhone:'Phone notifications', ntfPhoneS:'Even when the app is closed', ntfWhat:'Tell me when', ntfC:'Someone comments', ntfR:'Someone reacts to my photo or comment', ntfP:'Someone adds photos', ntfN:'Someone adds a place', ntfMaps:'Which maps', ntfBell:'What is off doesn’t count in the red number on the bell. You still see it in Activity.', ntfHome:'On iPhone, add the app to your Home Screen first and open it from there: in Safari tap Share → Add to Home Screen.', ntfNo:'This browser doesn’t support phone notifications.', ntfDenied:'Notifications are blocked. Allow them for Map Notes in your phone’s Settings → Notifications, then come back.', ntfFail:'Couldn’t turn notifications on. Check your connection and try again', ntfDone:'Notifications are on', 
     askType:'Type ', delMapAll:n=>`All ${n} people lose it. `, delMapMe:'It can’t be restored.', delMapYes:'Delete forever', delMapBk:'Export a backup first', losePl:'places', losePh:'photos', loseWho:'people', delQ:n=>`Delete “${n}”?`, delPh:n=>`It has ${n} photo${n > 1 ? 's' : ''}. `, delBack:d=>`You can restore it from “Recently deleted” within ${d} days.`, phBusy:'Still adding photos, one moment', phUpLater:'Some photos are not uploaded yet. It goes on next time you open the app', phAll:'See all', phFood:'Dishes', phSpace:'Photo space', phSpaceS:'Photos are kept in the cloud. Everyone in a map sees the same number.', phN:n=>`${n} photo${n > 1 ? 's' : ''}`, phNone:'No photos yet', mbLess:'Under 1 MB', mbAbout:n=>`About ${n} MB`, noteMore:'More', noteLess:'Less', phDish:'Dish name', phMenu:'Menu', phDishQ:'What’s this dish?', phDishPh:'e.g. Beef noodles', phThisMenu:'This is the menu', phFirst:'Shown first', phToMenu:'Mark as menu', phIsMenu:'Menu (shown first)', phWait:'Adding…', photos:'Photos', phAdd:'Add photo', phCapPh:'Dish name…', phFull:n=>`Up to ${n} photos per place`, phDelConfirm:'Delete this photo?', phBad:'That file isn\'t a usable picture', phOff:'Photos aren\'t switched on yet (database rules not updated)', phFail:'The photo wasn\'t saved', phBy:n=>`Added by ${n}`, phDel:'Delete photo', close:'Close',
     app:'Map Notes', searchPh:'Search places, areas, or add one', searchTitle:'Search', secMine:'This map', secOther:'Other maps', secNew:'Add a place (web search)', list:'List', all:'All',
     addTitle:'Add place', editTitle:'Edit place', name:'Name', namePh:'e.g. Joe’s Noodle Bar', tags:'Tags', note:'Notes',
@@ -918,6 +943,10 @@ const t = (k, ...a) => { const v = L10N[lang][k] ?? L10N.en[k] ?? k; return type
 
 /* ================= icons ================= */
 const ICONS = {
+  send:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  talk:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5a5 5 0 0 0 8 0M9 9.5v.01M15 9.5v.01"/>',
   cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/>',
   pin:'<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1138,7 +1167,7 @@ async function initCloud() {
     CL.user = u; CL.authKnown = true;
     try { u ? localStorage.setItem(UKEY, u.uid) : localStorage.removeItem(UKEY); } catch (e) {}
     if (!u) keepSplashName('');
-    u ? startSync() : stopSync(); render(); syncStatus();
+    u ? startSync() : stopSync(); render(); syncStatus(); paintBell(); if (u) pushKeep();
     if (u) { try { localStorage.setItem('mapnote.welcome', 'done'); } catch (e) {} /^(google|back)$/.test(W.busy || '') ? leaveWelcome() : hideWelcome(); }
     else if (welcomeWanted() || pendingJoin()) showWelcome();
   });
@@ -1189,7 +1218,7 @@ function startSync() {
   handleJoin();
 }
 function listenPlaces(id) {
-  CL.unsubs[id] = placesRef(id).onSnapshot({includeMetadataChanges: true}, ps => {
+  const talk = listenTalk(id), stop = placesRef(id).onSnapshot({includeMetadataChanges: true}, ps => {
     const m = DB.maps[id]; if (!m) return;
     // a first answer from an empty phone cache isn't "no places": wait for the server
     if (ps.metadata.fromCache && ps.empty && !CL.gotPlaces[id]) return;
@@ -1212,12 +1241,13 @@ function listenPlaces(id) {
     if (!changed) return;
     // trash older than 30 days is removed for good
     const cutoff = Date.now() - TRASH_DAYS * 864e5;
-    m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; phDrop(m, p.id).then(() => placesRef(id).doc(p.id).delete()).catch(() => {}); });
+    m.places.filter(p => p.deleted && (p.deletedAt || 0) < cutoff && !p.purging).forEach(p => { p.purging = true; phDrop(m, p.id).then(() => talkDrop(id, 'pid', p.id)).then(() => placesRef(id).doc(p.id).delete()).catch(() => {}); });
     render(); refreshSheet();
   }, e => {   // e.g. permission race right after joining: retry while still a member
-    console.warn(e); delete CL.unsubs[id]; delete CL.pend[id]; syncStatus();
+    console.warn(e); talk(); delete CL.unsubs[id]; delete CL.pend[id]; syncStatus();
     setTimeout(() => { if (CL.user && DB.maps[id] && !CL.unsubs[id]) listenPlaces(id); }, 3000);
   });
+  CL.unsubs[id] = () => { stop(); talk(); };
 }
 // Cloud by default: after sign-in, move local maps that have places to the cloud, drop empty ones,
 // and give a brand-new account its first cloud map.
@@ -1282,7 +1312,7 @@ async function signIn() {
 function signOut() {
   if (!confirm(t(CL.user?.isAnonymous ? 'guestSignOutWarn' : 'signOutAsk'))) return;
   try { localStorage.setItem('mapnote.welcome', 'show'); } catch (e) {}   // back to the welcome page
-  CL.auth.signOut(); closeSheet();
+  const u = CL.auth; NTF.on ? pushOff(true).finally(() => u.signOut()) : u.signOut(); closeSheet();   // this phone stops getting your notifications
 }
 async function linkGoogle() {
   const prov = new firebase.auth.GoogleAuthProvider();
@@ -1634,7 +1664,7 @@ function phSum(m, pid, gone) {
 }
 const phTile = (p, x, i) => { if (x.later) return `<span class="pt ld" data-k="${i}"></span>`;
   const l = phLabel(x), mine = phMine(M(), x);
-  return `<div class="ptw"><button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(l)}" loading="lazy" decoding="async">${l ? `<span class="nm">${esc(l)}</span>` : mine ? '' : `<span class="d">${esc(phDay(x.at))}</span>`}</button>${!l && mine ? `<button class="ptn" onclick="phAsk('${p.id}','${x.id}')"><span>＋ ${t('phDish')}</span></button>` : ''}</div>`; };
+  return `<div class="ptw" data-x="${x.id}"><span class="rr">${talkOn() ? talkMini(x.id) : ''}</span><button class="pt" onclick="phView('${p.id}',${i})"><img src="${x.url}" alt="${esc(l)}" loading="lazy" decoding="async">${l ? `<span class="nm">${esc(l)}</span>` : mine ? '' : `<span class="d">${esc(phDay(x.at))}</span>`}</button>${!l && mine ? `<button class="ptn" onclick="phAsk('${p.id}','${x.id}')"><span>＋ ${t('phDish')}</span></button>` : ''}</div>`; };
 const phWaits = pid => Array.from({length: PHW[pid] || 0}, () => `<span class="pt wait"><i></i>${t('phWait')}</span>`).join('');
 // no photos yet: a big tile. After that the button stays beside the title, so nobody has to swipe past every photo to add one.
 const phAddB = (pid, n) => n ? '' : `<button class="pt add" onclick="phPick('${pid}')"><b>＋</b>${t('phAdd')}</button>`;
@@ -1705,7 +1735,7 @@ async function phAddFiles(pid, files) {
   let list; try { list = await phLoad(m, p); } catch (e) { wait(0); return toast(phWhy(e)); }
   const room = PH_MAX - list.length; if (files.length > room) toast(t('phFull', PH_MAX));
   files = files.slice(0, Math.max(0, room));
-  let added = 0, left = files.length; wait(left);
+  let added = 0, left = files.length, first = ''; const sent = []; wait(left);
   for (const f of files) {
     if ((PH[pid]?.list || list).length >= PH_MAX) { toast(t('phFull', PH_MAX)); break; }   // a friend was adding too
     let img; try { img = await phShrink(f); if (m.meta.cloud) img.bytes = new Uint8Array(await img.blob.arrayBuffer()); } catch (e) { toast(t('phBad')); wait(--left); continue; }
@@ -1714,10 +1744,11 @@ async function phAddFiles(pid, files) {
     added++; left--; left > 0 ? PHW[pid] = left : delete PHW[pid];
     // shown right away; if it can't be stored (e.g. not allowed), it's taken back and you're told
     // (the bytes are ready, so the photo is sent before the place's new count: friends never see the count first)
-    phSave(m, x).catch(e => { const list = PH[pid]?.list || [], i = list.findIndex(y => y.id === x.id); if (i >= 0) { list.splice(i, 1); phSum(m, pid, [x.id]); phRedraw(pid); } toast(phWhy(e)); });
+    first ||= x.id; sent.push(phSave(m, x).then(() => 1, e => { const list = PH[pid]?.list || [], i = list.findIndex(y => y.id === x.id); if (i >= 0) { list.splice(i, 1); phSum(m, pid, [x.id]); phRedraw(pid); } toast(phWhy(e)); return 0; }));
     delete x.bytes; phSum(m, pid); phRedraw(pid);   // each one appears as soon as it is ready
   }
   wait(0);
+  Promise.all(sent).then(a => { const n = a.filter(Boolean).length; if (n) talkPut(m, {k: 'p', pid, ph: first, n}); });
 }
 // the photo on the screen, by its id: the list may change while it is open (more being added, a friend's)
 const phCur = () => PV && PH[PV.pid]?.list.find(x => x.id === PV.ids[PV.i]);
@@ -1730,7 +1761,7 @@ function phView(pid, i = 0) {
   el.innerHTML = `<div class="pvt"><button class="pvb" onclick="phClose()" aria-label="${t('close')}">✕</button><span id="pvn"></span><span class="pvr"><button class="pvb" id="pvs1" onclick="phSaveCur()" aria-label="${t('phSaveB')}">${ic('dl')}</button><button class="pvb" id="pvd" onclick="phDelCur()" aria-label="${t('phDel')}">${ic('trash')}</button></span></div>
     <div class="pvs" id="pvs">${list.map((x, k) => `<div class="pvi">${phBig(x, Math.abs(k - PV.i) > 1)}</div>`).join('')}</div>
     <button class="pvnav l" id="pvl" onclick="phStep(-1)" aria-label="‹">‹</button><button class="pvnav r" id="pvr" onclick="phStep(1)" aria-label="›">›</button>
-    <div class="pvc"><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><button id="pvmenu" onclick="phMenuCur()"></button><div class="dots" id="pvdots"></div></div>`;
+    <div class="pvc"><div id="pvx"></div><input id="pvcap" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="${esc(t('phCapPh'))}"><div id="pvtxt"></div><div class="pvm" id="pvm"></div><button id="pvmenu" onclick="phMenuCur()"></button><div class="dots" id="pvdots"></div></div><div id="pvp" hidden></div>`;
   document.body.append(el);
   const s = $('#pvs'), cap = $('#pvcap');
   s.scrollLeft = PV.i * s.firstElementChild.offsetWidth;
@@ -1750,8 +1781,10 @@ function phMeta() {
   $('#pvs1').hidden = !!x.later;
   $('#pvd').hidden = x.later || !(mine || m.meta.owner === CL.user?.uid);
   $('#pvl').hidden = PV.i === 0; $('#pvr').hidden = PV.i >= n - 1;
+  pvTalk();
   $('#pvdots').innerHTML = n > 1 && n < 13 ? PV.ids.map((_, k) => `<i${k === PV.i ? ' class="on"' : ''}></i>`).join('') : '';
 }
+/* viewer: reactions under the photo, its comments in a panel */
 function phStep(d) { const s = $('#pvs'), w = s.firstElementChild.offsetWidth; s.scrollTo({left: (PV.i + d) * w, behavior: 'smooth'}); }
 function phCapSave() {
   const m = M(), x = phCur(), c = $('#pvcap'); if (!x || x.later || !c || !phMine(m, x)) return;
@@ -1788,13 +1821,13 @@ function phClose() { if ($('#pv')) { phCapSave(); $('#pv').remove(); const pid =
 function phDelCur() {
   const m = M(), pid = PV.pid, list = PH[pid]?.list, x = phCur(); if (!x || !confirm(t('phDelConfirm'))) return;
   const next = PV.ids[PV.i + 1] || PV.ids[PV.i - 1]; list.splice(list.indexOf(x), 1); URL.revokeObjectURL(x.url);
-  (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).delete() : phTx('readwrite', s => s.delete(x.id))).catch(e => toast(phWhy(e)));
+  (m.meta.cloud ? photosRef(m.meta.id).doc(x.id).delete().then(() => talkDrop(m.meta.id, 'ph', x.id)) : phTx('readwrite', s => s.delete(x.id))).catch(e => toast(phWhy(e)));
   phSum(m, pid, [x.id]); phRedraw(pid);
   $('#pv').remove(); PV = null; if (list.length) phView(pid, Math.max(0, list.findIndex(y => y.id === next)));
 }
 document.addEventListener('keydown', e => { if (!PV) return;
-  if (e.key === 'Escape') { e.stopPropagation(); return document.activeElement === $('#pvcap') ? $('#pvcap').blur() : phClose(); }
-  if (document.activeElement === $('#pvcap')) return;
+  if (e.key === 'Escape') { e.stopPropagation(); return $('#emp') ? emClose() : document.activeElement === $('#pvcap') ? $('#pvcap').blur() : !$('#pvp').hidden ? pvPanel(false) : phClose(); }
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (d) { e.preventDefault(); phStep(d); }
 }, true);
@@ -1951,6 +1984,228 @@ function createMap(name, emoji, cloud, tags, places) {
   return done;
 }
 
+/* ================= comments, reactions, activity =================
+   Shared maps only. maps/{id}/talk holds everything people say or do, one small record each, and each is written only
+   by its own author: k 'c' comment (t, on a place or, with ph, on a photo; re = answers that comment), 'r' reaction
+   (e, to the photo ph or the comment c; one per person, so its id is made of the two), 'p' added n photos, 'n' added a
+   place. Until the security rules know about it (they are set by hand), the server refuses and none of this shows. */
+const talkRef = id => mapRef(id).collection('talk');
+const TALK = {}, TALK_MAX = 300, TALK_SHOW = 20;   // map id -> {ok, last: newest records, more: older ones of opened places, cm, rx, byId}
+const EMO = ['👍', '😍', '😋', '😂', '😮'], EMO2 = [...EMO, '❤️', '🔥', '👏', '🙌', '🤤', '🥰', '😎', '🤔', '😢', '😡', '🙏', '🎉', '💯', '👀', '🌶️', '🍜', '🍰', '🍺', '💸'];
+const talkOn = (m = M()) => !!(m.meta.cloud && CL.user && TALK[m.meta.id]?.ok);
+const talkAny = () => Object.values(DB.maps).some(m => talkOn(m));
+const normTalk = (id, d) => ({id, k: /^[crpn]$/.test(d.k) ? d.k : '', pid: safeId(d.pid) || '', ph: safeId(d.ph) || '', c: safeId(d.c) || '', re: safeId(d.re) || '', t: String(d.t || '').slice(0, 1000),
+  e: EMO2.includes(d.e) ? d.e : '', n: Math.max(1, Math.min(99, Math.round(+d.n) || 1)), to: String(d.to || ''), by: String(d.by || ''), byName: String(d.byName || ''), at: +d.at || 0});
+function talkIndex(T) {   // what belongs to which place, photo or comment
+  const all = new Map([...T.more.map(x => [x.id, x]), ...T.last.map(x => [x.id, x])]); T.byId = all; T.cm = new Map(); T.rx = new Map(); T.cn = new Map();
+  const put = (o, k, x) => o.has(k) ? o.get(k).push(x) : o.set(k, [x]);
+  for (const x of [...all.values()].sort((a, b) => a.at - b.at)) if (x.k === 'c' && x.t) put(T.cm, x.pid + '|' + x.ph, x); else if (x.k === 'r' && x.e) put(T.rx, x.ph || x.c, x);
+  for (const [k, l] of T.cm) { const ph = k.split('|')[1]; if (ph) T.cn.set(ph, l.length); }   // comments per photo
+}
+function listenTalk(id) {
+  let stop = () => {}, off = false, tries = 0;
+  const T = TALK[id] = {ok: false, last: [], more: [], asked: new Set(), full: false}; talkIndex(T);
+  const go = () => { if (off) return;
+    stop = talkRef(id).orderBy('at', 'desc').limit(TALK_MAX).onSnapshot({includeMetadataChanges: true}, q => {
+      if (q.metadata.fromCache && q.empty && !T.ok) return;   // nothing known yet: wait for the server
+      const was = T.ok; if (was && !q.docChanges().length) return;   // only "saved" or "from the server now"
+      T.ok = true; T.last = q.docs.map(d => normTalk(d.id, d.data())).filter(x => x.k); T.full = q.size >= TALK_MAX;
+      for (const c of q.docChanges()) if (c.type === 'removed') T.more = T.more.filter(x => x.id !== c.doc.id);
+      if (!(id in SEEN)) { SEEN[id] = Date.now(); seenSave(); }   // what was said before you came isn't news
+      talkIndex(T); talkPaint(id, !was);
+    }, () => { T.ok = false; if (++tries < 3) setTimeout(go, tries * 4000); });   // refused: just after joining, or the rules are older
+  }; go();
+  return () => { off = true; stop(); delete TALK[id]; };
+}
+// a long history: what is older than the newest records is read when its place is opened
+async function talkMore(pid) {
+  const id = M().meta.id, T = TALK[id]; if (!T?.ok || !T.full || T.asked.has(pid)) return; T.asked.add(pid);
+  try { const q = await talkRef(id).where('pid', '==', pid).get(); T.more.push(...q.docs.map(d => normTalk(d.id, d.data())).filter(x => x.k)); talkIndex(T); talkPaint(id); } catch (e) { T.asked.delete(pid); }
+}
+function talkPut(m, d, id = uid()) {
+  if (!talkOn(m)) return Promise.resolve(false);
+  const ref = talkRef(m.meta.id).doc(id);
+  return ref.set({...d, by: CL.user.uid, byName: me().name.slice(0, 60), at: Date.now()}).then(() => { pushTell(m.meta.id, id); return true; }, e => { toast(phWhy(e)); return false; });
+}
+const talkDrop = (id, f, v) => phDropAll(talkRef(id).where(f, '==', v)).catch(() => {});   // never in the way of what it belongs to
+const talkName = (m, x) => m.meta.memberInfo?.[x.by]?.name || x.byName || '?';
+const talkWho = (m, by, name) => avatar(m.meta.memberInfo?.[by] || {name});
+function ago(at) {
+  const s = (Date.now() - at) / 1000, d = new Date(at), today = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  if (s < 60) return t('justNow'); if (s < 3600) return t('minAgo', Math.floor(s / 60));
+  const k = Math.round((day(today) - day(d)) / 864e5), hm = d.toLocaleTimeString(lang, {hour: '2-digit', minute: '2-digit', hour12: false});
+  return k === 0 ? hm : k === 1 ? t('yest') + ' ' + hm : phDay(at, d.getFullYear() !== today.getFullYear());
+}
+// reactions to one thing, most used first: [{e, n, mine, who}]
+function rxOf(m, id) {
+  const o = new Map(); for (const x of TALK[m.meta.id]?.rx.get(id) || []) { const g = o.get(x.e) || {e: x.e, n: 0, mine: false, who: []}; g.n++; g.who.push(talkName(m, x)); if (x.by === CL.user?.uid) g.mine = true; o.set(x.e, g); }
+  return [...o.values()].sort((a, b) => b.n - a.n);
+}
+const talkMini = id => { const m = M(), r = rxOf(m, id), n = r.reduce((a, x) => a + x.n, 0), T = TALK[m.meta.id], c = T.cn?.get(id) || 0;
+  return (n ? `<i>${r.slice(0, 2).map(x => x.e).join('')} ${n}</i>` : '') + (c ? `<i>💬 ${c}</i>` : ''); };
+// one tap puts a reaction, the same one again takes it back; another one takes its place
+function rxSet(pid, ph, c, e) {
+  const m = M(); if (!talkOn(m) || !EMO2.includes(e)) return; const to = ph || c, id = `r_${to}_${CL.user.uid}`, now = (TALK[m.meta.id].rx.get(to) || []).find(x => x.by === CL.user.uid);
+  if (now?.e === e) talkRef(m.meta.id).doc(now.id).delete().catch(e => toast(phWhy(e)));
+  else talkPut(m, {k: 'r', pid, ...(ph ? {ph, to: PH[pid]?.list.find(y => y.id === ph)?.by || ''} : {c}), e}, id);
+}
+function emPick(pid, ph, c) {
+  emClose(); const el = document.createElement('div'), mine = rxOf(M(), ph || c).find(x => x.mine)?.e; el.id = 'emp';
+  el.innerHTML = `<div role="menu">${EMO2.map(e => `<button role="menuitem" class="${e === mine ? 'mine' : ''}" aria-label="${e}">${e}</button>`).join('')}</div>`;
+  el.onclick = e => { const b = e.target.closest('button'); emClose(); if (b) rxSet(pid, ph, c, b.textContent); };
+  document.body.append(el);
+}
+function emClose() { $('#emp')?.remove(); }
+/* ---- the comments of a place or a photo, with the box to write in ---- */
+const CMD = {}, CMA = new Set();   // "pid|ph" -> {t: what is being written, re: which comment it answers}; shown in full
+function talkRows(pid, ph) {
+  const m = M(), T = TALK[m.meta.id], key = pid + '|' + ph, l = T?.cm.get(key) || [], show = CMA.has(key) ? l : l.slice(-TALK_SHOW);
+  if (!l.length) return ph ? `<p class="cmnone">${t('talkNone')}</p>` : '';
+  return (l.length > show.length ? `<button class="cmore" onclick="CMA.add('${key}');talkPaint()">${t('talkOld', l.length - show.length)}</button>` : '') + show.map(x => {
+    const q = x.re && T.byId.get(x.re), own = x.by === CL.user?.uid, go = `'${pid}','${ph}','${x.id}'`;
+    return `<div class="cm" data-c="${x.id}">${talkWho(m, x.by, x.byName)}<div class="cb"><span class="bb"><b>${esc(talkName(m, x))}</b>${q ? `<span class="cq">${esc(talkName(m, q))}: ${esc(q.t)}</span>` : ''}${esc(x.t)}</span>
+      <div class="cf"><span>${esc(ago(x.at))}</span><button onclick="talkRe(${go})">${t('talkRe')}</button><button onclick="emPick('${pid}','','${x.id}')" aria-label="${t('react')}">${ic('smile')}</button>${own || m.meta.owner === CL.user?.uid ? `<button onclick="talkDel('${x.id}')">${t('del')}</button>` : ''}${rxOf(m, x.id).map(r =>
+        `<button class="rx${r.mine ? ' mine' : ''}" title="${esc(r.who.join('、'))}" onclick="rxSet('${pid}','','${x.id}','${r.e}')">${r.e} ${r.n}</button>`).join('')}</div></div></div>`; }).join('');
+}
+const talkHead = (pid, ph) => { const n = TALK[M().meta.id]?.cm.get(pid + '|' + ph)?.length || 0; return t('talk') + (n ? ' · ' + n : ''); };
+function talkBox(pid, ph = '') {
+  const d = CMD[pid + '|' + ph], re = d?.re && TALK[M().meta.id]?.byId.get(d.re);
+  return `<div class="cmbox" data-pid="${pid}" data-ph="${ph}">${ph ? '' : `<div class="phl">${talkHead(pid, ph)}</div>`}<div class="cml">${talkRows(pid, ph)}</div>
+    <form class="cmf" onsubmit="event.preventDefault();talkSend(this)"><div class="cr"${re ? '' : ' hidden'}><span>${re ? esc(t('talkReTo', talkName(M(), re))) : ''}</span><button type="button" onclick="talkRe('${pid}','${ph}','')" aria-label="${t('cancel')}">✕</button></div>
+    <div class="ci"><textarea rows="1" maxlength="500" enterkeyhint="send" aria-label="${t('talk')}" placeholder="${esc(t(ph ? 'talkPhP' : 'talkPh'))}" oninput="talkTyped(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();talkSend(this.form)}">${esc(d?.t || '')}</textarea><button class="go" aria-label="${t('talkSend')}">${ic('send')}</button></div></form></div>`;
+}
+const talkKey = f => { const b = f.closest('.cmbox'); return [b.dataset.pid, b.dataset.ph]; };
+function talkTyped(el) { const [pid, ph] = talkKey(el); (CMD[pid + '|' + ph] ||= {}).t = el.value; el.style.height = '44px'; if (el.scrollHeight > 46) el.style.height = Math.min(120, el.scrollHeight) + 'px'; }
+function talkRe(pid, ph, id) {
+  const d = CMD[pid + '|' + ph] ||= {}, x = TALK[M().meta.id]?.byId.get(id); d.re = x ? id : '';
+  const b = document.querySelector(`.cmbox[data-pid="${pid}"][data-ph="${ph}"]`); if (!b) return;
+  b.querySelector('.cr').hidden = !x; b.querySelector('.cr span').textContent = x ? t('talkReTo', talkName(M(), x)) : ''; if (x) b.querySelector('textarea').focus();
+}
+function talkSend(f) {
+  const el = f.querySelector('textarea'), v = el.value.trim().slice(0, 500), [pid, ph] = talkKey(f), key = pid + '|' + ph, m = M(); if (!v || !talkOn(m)) return;
+  const re = CMD[key]?.re; delete CMD[key]; el.value = ''; el.style.height = '44px'; f.querySelector('.cr').hidden = true;
+  talkPut(m, {k: 'c', pid, ...(ph ? {ph} : {}), ...(re ? {re} : {}), t: v}).then(ok => { if (ok || CMD[key]?.t) return; CMD[key] = {t: v, re}; if (el.isConnected && !el.value) el.value = v; });   // not sent: you don't have to write it again
+  const box = f.closest('#pvp,#sheet'); setTimeout(() => { if (!box) return; if (box.id === 'pvp') box.scrollTop = box.scrollHeight; else { const l = f.previousElementSibling.lastElementChild; if (l) box.scrollTop += l.getBoundingClientRect().bottom - f.getBoundingClientRect().top; } }, 30);   // the newest one, clear of the box
+}
+async function talkDel(id) {
+  const m = M(), x = TALK[m.meta.id]?.byId.get(id); if (!x || !await ask(t('talkDelQ'), x.t.slice(0, 80), t('del'))) return;
+  const T = TALK[m.meta.id]; if (!T) return; T.more = T.more.filter(y => y.id !== id);
+  talkRef(m.meta.id).doc(id).delete().then(() => (T.rx.get(id) || []).filter(r => r.by === CL.user?.uid).forEach(r => talkRef(m.meta.id).doc(r.id).delete().catch(() => {})), e => toast(phWhy(e)));
+}
+// something was said: only the lists, numbers and badges change, never the box you are writing in
+function talkPaint(id = M().meta.id, first = false) {
+  paintBell(); if (openView === showFeed) showFeed(); if (id !== M().meta.id) return;
+  if (first && openView?.pid && !openView.all) refreshSheet();
+  if (!talkOn()) return;
+  document.querySelectorAll('.cmbox').forEach(b => { b.querySelector('.cml').innerHTML = talkRows(b.dataset.pid, b.dataset.ph); const h = b.querySelector('.phl'); if (h) h.textContent = talkHead(b.dataset.pid, b.dataset.ph); });
+  document.querySelectorAll('#sheet .ptw[data-x]').forEach(e => e.firstElementChild.innerHTML = talkMini(e.dataset.x));
+  if (PV) pvTalk();
+}
+/* ---- on the photo ---- */
+function pvTalk() {
+  const bar = $('#pvx'), x = phCur(); if (!bar) return; if (!talkOn() || !x || x.later) { bar.innerHTML = ''; return pvPanel(false); }
+  const r = rxOf(M(), x.id), n = TALK[M().meta.id].cn?.get(x.id) || 0, es = [...new Set([...EMO, ...r.map(y => y.e)])], at = bar.firstElementChild?.scrollLeft || 0;
+  bar.innerHTML = `<div class="pvx">${es.map(e => { const g = r.find(y => y.e === e); return `<button class="${g?.mine ? 'mine' : ''}" aria-pressed="${!!g?.mine}" onclick="rxSet('${PV.pid}','${x.id}','','${e}')">${e}${g ? `<small>${g.n}</small>` : ''}</button>`; }).join('')}<button onclick="emPick('${PV.pid}','${x.id}','')" aria-label="${t('reactMore')}">＋</button><button class="tk" onclick="pvPanel(true)" aria-label="${t('talk')}">${ic('talk')}${n ? `<small>${n}</small>` : ''}</button></div>`;
+  bar.firstElementChild.scrollLeft = at; if (!$('#pvp').hidden) pvPanel(true);
+}
+function pvPanel(on) {
+  const el = $('#pvp'), x = phCur(); if (!el) return; if (!on || !x) { el.hidden = true; el.innerHTML = ''; return; }
+  const who = rxOf(M(), x.id).map(r => `${r.e} ${esc(r.who.join('、'))}`).join(' &nbsp; ');
+  if (el.hidden || el.querySelector('.cmbox')?.dataset.ph !== x.id) el.innerHTML = `<div class="pph"><b>${esc(phLabel(x) || t('talk'))}</b><button class="x" onclick="pvPanel(false)" aria-label="${t('close')}">${ic('x')}</button></div><p class="who"></p>${talkBox(PV.pid, x.id)}`;
+  const first = el.hidden; el.hidden = false; el.querySelector('.who').innerHTML = who; el.querySelector('.who').hidden = !who; if (first) el.scrollTop = el.scrollHeight;
+}
+/* ---- activity: what the others did, on all shared maps ---- */
+const SEEN = (() => { try { return JSON.parse(localStorage.getItem('mapnote.seen')) || {}; } catch (e) { return {}; } })();   // map id -> looked at until then
+const seenSave = () => { try { localStorage.setItem('mapnote.seen', JSON.stringify(SEEN)); } catch (e) {} };
+const NTF = (() => { let o = null; try { o = JSON.parse(localStorage.getItem('mapnote.ntf')); } catch (e) {} return {on: !!o?.on, off: Array.isArray(o?.off) ? o.off : ['p', 'n'], mute: Array.isArray(o?.mute) ? o.mute : [], sent: o?.sent || ''}; })();   // this phone's choices
+const ntfSave = () => { try { localStorage.setItem('mapnote.ntf', JSON.stringify(NTF)); } catch (e) {} };
+function feed() {
+  const my = CL.user?.uid, out = []; if (!my) return out;
+  for (const [id, T] of Object.entries(TALK)) { const m = DB.maps[id]; if (!T.ok || !m) continue; const at = new Map(live(m).map(p => [p.id, p]));
+    for (const x of T.last) { const p = at.get(x.pid); if (x.by === my || !p) continue;
+      if (x.ph && x.k !== 'p' && p.phx && !(x.ph in p.phx)) continue;   // that photo is gone
+      if (x.k === 'r') { if (!x.e) continue; if (x.c ? T.byId.get(x.c)?.by !== my : !talkMine(m, x)) continue; }   // only what was for me
+      out.push({...x, m, p, fresh: x.at > (SEEN[id] || 0)}); } }
+  return out.sort((a, b) => b.at - a.at).slice(0, 100);
+}
+const talkMine = (m, x) => (PH[x.pid]?.list.find(y => y.id === x.ph)?.by || x.to) === CL.user.uid;   // whose photo it is
+function paintBell() {
+  const b = $('#bell'), on = talkAny(); if (!b) return; b.hidden = !on; if (!on) return;
+  const n = feed().filter(x => x.fresh && !NTF.off.includes(x.k) && !NTF.mute.includes(x.m.meta.id)).length, h = ic('bell') + (n ? `<em>${n > 99 ? '99+' : n}</em>` : '');
+  if (paintBell.h !== h) b.innerHTML = paintBell.h = h; b.setAttribute('aria-label', t('feed') + (n ? ' ' + n : ''));
+}
+function showFeed() {
+  const l = feed(), many = Object.values(DB.maps).filter(m => talkOn(m)).length > 1;
+  const row = x => { const w = `<b>${esc(talkName(x.m, x))}</b>`, p = `<b>${esc(x.p.name)}</b>`, pic = x.ph && PH[x.pid]?.list.find(y => y.id === x.ph), th = pic?.th || (x.k === 'p' && x.p.thumb) || '';
+    const say = x.k === 'c' ? t(x.ph ? 'feedCP' : 'feedC', w, p, esc(x.t)) : x.k === 'r' ? t(x.ph ? 'feedRP' : 'feedRC', w, x.e) : x.k === 'p' ? t('feedP', w, x.n, p) : t('feedN', w, p);
+    return `<button class="fd${x.fresh ? ' new' : ''}" onclick="goTo('${x.m.meta.id}~${x.pid}~${x.k === 'p' ? '' : x.ph}')"><span class="fa">${talkWho(x.m, x.by, x.byName)}<i>${x.k === 'c' ? '💬' : x.k === 'r' ? x.e : x.k === 'p' ? '📷' : '📍'}</i></span><p>${say}<small>${esc(ago(x.at))}${x.k === 'r' ? ' · ' + esc(x.p.name) : ''}${many ? ' · ' + esc(mapName(x.m)) : ''}</small></p>${th ? `<img class="th" src="${esc(th)}" alt="">` : ''}</button>`; };
+  const y = openView === showFeed ? $('#sheet').scrollTop : 0;
+  sheet(t('feed'), `<div class="fdh"><button onclick="feedRead()"${l.some(x => x.fresh) ? '' : ' style="visibility:hidden"'}>${t('feedRead')}</button><button onclick="showNotify()">${t('ntfSet')} ›</button></div>${l.length ? l.map(row).join('') : `<p class="hint">${t('feedNone')}</p>`}`, showFeed);
+  $('#sheet').scrollTop = y;
+  // looked at: the number goes, the dots stay until you leave
+  if (!showFeed.out) { showFeed.out = true; const wait = setInterval(() => { if (openView === showFeed && $('#sheet').classList.contains('open')) return; clearInterval(wait); showFeed.out = false; feedRead(); }, 400); }
+}
+function feedRead() { const now = Date.now(); for (const [id, T] of Object.entries(TALK)) if (T.ok) SEEN[id] = Math.max(now, SEEN[id] || 0); seenSave(); paintBell(); if (openView === showFeed) showFeed(); }
+// "map~place~photo", from the activity page or a tapped notification: open it once that map is here
+function goTo(s) {
+  const [id, pid, ph] = String(s).split('~'); clearInterval(goTo.t); let n = 0; if (!safeId(id) || !safeId(pid)) return;
+  const go = async () => {
+    const m = DB.maps[id]; if (!m?.places.some(p => p.id === pid)) { if (++n > 60) clearInterval(goTo.t); return; }
+    clearInterval(goTo.t); if (draft || BULK) return; if (PV) phClose(); if (M() !== m) switchMap(id); if (typeof hideWelcome === 'function' && CL.user) hideWelcome();
+    if (!live(m).some(p => p.id === pid)) return; PBACK = null; showPlace(pid); setHalf(false);
+    if (safeId(ph)) { try { await phLoad(m, m.places.find(p => p.id === pid)); } catch (e) { return; } const i = PH[pid]?.list.findIndex(x => x.id === ph); if (i >= 0 && openView?.pid === pid) { phView(pid, i); if (TALK[id]?.cn?.get(ph)) pvPanel(true); } }
+    else setTimeout(() => document.querySelector('#sheet .cmbox')?.scrollIntoView({block: 'end'}), 60);
+  };
+  goTo.t = setInterval(go, 250); go();
+}
+/* ---- notification settings, and notifications on the phone itself (worker/ sends them) ---- */
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const atHome = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function showNotify() {
+  const sw = (k, e, l, on, sub = '') => `<button role="switch" aria-checked="${!!on}" onclick="${k}"><span class="mi em">${e}</span><span class="lbl">${l}${sub ? `<small>${sub}</small>` : ''}</span><span class="swt"></span></button>`;
+  const maps = Object.values(DB.maps).filter(m => m.meta.cloud), why = !window.PUSH_URL ? '' : pushCan() ? (Notification.permission === 'denied' ? 'ntfDenied' : '') : isApple && !atHome() ? 'ntfHome' : 'ntfNo';
+  sheet(t('ntfSet'), `${window.PUSH_URL ? `<div class="menu">${sw('pushFlip()', '🔔', t('ntfPhone'), NTF.on && !why, t('ntfPhoneS'))}</div>${why ? `<p class="hint">${t(why)}</p>` : ''}` : ''}
+    <div class="sec">${t('ntfWhat')}</div><div class="menu">${[['c', '💬', 'ntfC'], ['r', '😍', 'ntfR'], ['p', '📷', 'ntfP'], ['n', '📍', 'ntfN']].map(([k, e, l]) => sw(`ntfFlip('off','${k}')`, e, t(l), !NTF.off.includes(k))).join('')}</div>
+    <p class="hint">${t('ntfBell')}</p>
+    ${maps.length > 1 ? `<div class="sec">${t('ntfMaps')}</div><div class="menu">${maps.map(m => sw(`ntfFlip('mute','${m.meta.id}')`, esc(m.meta.emoji || '🗺️'), esc(mapName(m)), !NTF.mute.includes(m.meta.id), t('sharedN', (m.meta.members || []).length || 1))).join('')}</div>` : ''}`, showNotify);
+}
+function ntfFlip(k, v) { NTF[k] = NTF[k].includes(v) ? NTF[k].filter(x => x !== v) : [...NTF[k], v]; ntfSave(); paintBell(); if (openView === showNotify) showNotify(); clearTimeout(ntfFlip.t); ntfFlip.t = setTimeout(pushKeep, 1200); }
+async function pushAsk(path, body) {
+  const r = await fetch(window.PUSH_URL.replace(/\/$/, '') + path, {method: 'POST', keepalive: true, headers: {'content-type': 'application/json', authorization: 'Bearer ' + await CL.user.getIdToken()}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('push ' + r.status);
+}
+const pushTell = (map, id) => { if (window.PUSH_URL && CL.user && (DB.maps[map]?.meta.members || []).length > 1) pushAsk('/notify', {map, id}).catch(() => {}); };
+async function pushFlip() {
+  if (pushFlip.busy) return; if (NTF.on) { await pushOff(); return showNotify(); }
+  if (!pushCan() || !CL.user) return; pushFlip.busy = true;
+  try {
+    if (await Notification.requestPermission() !== 'granted') { if (Notification.permission === 'denied') toast(t('ntfDenied')); return; }
+    await pushOn(); toast('✓ ' + t('ntfDone'));
+  } catch (e) { console.warn(e); NTF.on = false; ntfSave(); toast(t('ntfFail')); } finally { pushFlip.busy = false; if (openView === showNotify) showNotify(); }
+}
+async function pushOn() {
+  const reg = await navigator.serviceWorker.ready, {key} = await (await fetch(window.PUSH_URL.replace(/\/$/, '') + '/key')).json(), raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options?.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) !== String(raw)) { await sub.unsubscribe(); sub = null; }
+  sub ||= await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: raw});
+  await pushAsk('/sub', {sub: sub.toJSON(), lang, off: NTF.off, mute: NTF.mute}); NTF.on = true; NTF.sent = pushSig(sub); ntfSave();
+}
+const pushSig = sub => [CL.user.uid, hashStr(sub.endpoint), lang, [...NTF.off].sort(), [...NTF.mute].sort(), Math.floor(Date.now() / 6048e5)].join('|');
+// at launch and after a change: the sender knows this phone, whose it is and what it wants (told again only when that changed, and once a week)
+async function pushKeep() {
+  if (!NTF.on || !window.PUSH_URL || !CL.user || !pushCan()) return;
+  try {
+    if (Notification.permission !== 'granted') { NTF.on = false; return ntfSave(); }
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!sub || NTF.sent !== pushSig(sub)) await pushOn();
+  } catch (e) { console.warn(e); }   // no connection: next time
+}
+async function pushOff() {
+  NTF.on = false; NTF.sent = ''; ntfSave();
+  try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!sub) return;
+    await Promise.race([pushAsk('/unsub', {endpoint: sub.endpoint}).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); await sub.unsubscribe(); } catch (e) { console.warn(e); }
+}
+
 /* ================= map ================= */
 // Start where you were last time (then jump to your current location once GPS answers); first run: home, else Kuala Lumpur.
 const lastView = (() => { try { const v = JSON.parse(localStorage.getItem('mapnote.view')); return v && isFinite(v.lat) && isFinite(v.lng) ? v : null; } catch (e) { return null; } })();
@@ -1959,9 +2214,9 @@ map.attributionControl.setPrefix(false);   // no "Leaflet" label (credits for th
 map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('mapnote.view', JSON.stringify({lat: c.lat, lng: c.lng, z: map.getZoom()})); } catch (e) {} });
 let userMovedMap = false;
 map.once('dragstart', () => { userMovedMap = true; });
-const APP_VERSION = '110';
+const APP_VERSION = '111';
 const UPD = {reg: null, ready: false, checking: false, seen: Date.now()};   // new-version state (see the service worker part at the end)
-const APP_DATE = '2027-01-02T08:29Z';   // when this version was published (shown in Settings)
+const APP_DATE = '2027-01-02T09:04Z';   // when this version was published (shown in Settings)
 /* ================= Google (Places + satellite tiles) ================= */
 // Optional: with window.GOOGLE_KEY (config.js) search, imports and place cards use Google's data and the
 // map gets Google satellite. Every call falls back to the free services when there's no key, the daily
@@ -2648,10 +2903,12 @@ function showPlace(id, pan = true) {
       ${GKEY() ? `<div class="row2"><button class="btn primary" onclick="gFixOne('${p.id}',this)">🔎 ${t('gFix')}</button></div>` : ''}
       <div class="row2"><button class="btn" onclick="patchPlace('${p.id}',{needsCheck:false});showPlace('${p.id}',false)">✓ ${t('checkOk')}</button><button class="btn" onclick="editPlace('${p.id}')">${ic('target')}${t('checkFix')}</button></div></div>` : ''}
     ${phStrip(p)}
+    ${talkOn() ? talkBox(p.id) : ''}
     <div class="foot"><span class="by">${M().meta.cloud && byName(p) ? esc(t(isImport(p) ? 'importedBy' : 'addedBy', byName(p))) : ''}</span>
       <button class="ghost danger" onclick="delPlace('${p.id}')">${ic('trash')}${t('del')}</button></div>
   </div>`, Object.assign(() => showPlace(id, false), {pid: id}), {bar: true});
   if (px) $('#phs').scrollLeft = px;
+  talkMore(id);
   if (!same && $('#sheet').scrollTop) $('#sheet').scrollTop = 0;   // a new card starts at its top, not where the list was scrolled to
   if (full) { barStuck(); noteFit(); } else setHalf(true, was && !same);   // a new card opens half way
   if (p.ph && !phCached(p)) phLoad(M(), p).then(() => phPaint(p)).catch(() => {}); else if (p.ph > PH_FEW) phSee();
@@ -2880,7 +3137,7 @@ function editForm(p) {
     draft.remove(); draft = null; clearWas();
     const m = M(), was = isNew ? null : m.places.find(x => x.id === p2.id), keys = ['name', 'note', 'gurl', 'tags', 'status', 'rating', 'lat', 'lng', 'needsCheck'];
     const old = was && Object.fromEntries(keys.map(k => [k, k === 'tags' ? [...(was.tags || [])] : was[k]]));
-    if (!was) putPlace(p2);
+    if (!was) putPlace(p2).then(() => talkPut(m, {k: 'n', pid: p2.id})).catch(() => {});
     else patchPlace(p2.id, {...Object.fromEntries(keys.map(k => [k, p2[k]])), needsCheck: false});
     // changed something: five seconds to take it back
     const undo = old && keys.some(k => k !== 'needsCheck' && JSON.stringify(old[k]) !== JSON.stringify(p2[k]))
@@ -3424,6 +3681,7 @@ async function dropMap(id, code) {
   if (DROP.busy.has(id)) return; DROP.busy.add(id);
   try {
     await phDropAll(photosRef(id));   // photos first: afterwards nobody may touch them
+    await phDropAll(talkRef(id)).catch(e => { if (e.code !== 'permission-denied') throw e; });
     const q = await placesRef(id).get({source: 'server'});
     for (let i = 0; i < q.docs.length; i += 400) { const b = CL.db.batch(); q.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
     if (isShortCode(code)) await codeRef(code).delete().catch(() => {});
@@ -3503,6 +3761,7 @@ function showSettings() {
          ${CL.user.isAnonymous ? `<button onclick="linkGoogle()"><span class="mi">${GLOGO}</span><span class="lbl">${t('linkGoogle')}<small>${t('linkGoogleDesc')}</small></span></button>` : ''}
          <button onclick="signOut()"><span class="mi">${ic('out')}</span><span class="lbl">${t('signOut')}</span></button></div>`
       : `<button class="btn google" onclick="signIn()">${GLOGO}${t('signIn')}</button><p class="hint">${t('signInDesc')}</p>`}` : ''}
+    ${talkAny() ? `<div class="sec">${t('ntf')}</div><div class="menu"><button onclick="showNotify()"><span class="mi">${ic('bell')}</span><span class="lbl">${t('ntfSet')}<small>${t('ntfSetS')}</small></span><span class="val">${window.PUSH_URL ? t(NTF.on ? 'ntfOn' : 'ntfOff') : ''}</span><span class="chev">${ic('chev')}</span></button></div>` : ''}
     <div class="sec">${t('language')}</div>
     <div class="seg">${LANGS.map(([k, l]) => `<button class="${k === lang ? 'on' : ''}" onclick="setLang('${k}')">${l}</button>`).join('')}</div>
     <div class="sec">${t('theme')}</div>
@@ -4396,7 +4655,8 @@ async function checkHash() {
     setPendingJoin(j[1], info);
   }
   const s = h.match(/#d=(.+)/);
-  if (j || s) history.replaceState(null, '', location.pathname + location.search);
+  const g = h.match(/#go=([\w.~-]+)/); if (g) goTo(g[1]);   // a notification was tapped
+  if (j || s || g) history.replaceState(null, '', location.pathname + location.search);
   if (s) {
     try {
       const d = await unpack(s[1]), places = (d.places || []).map(p => normP(bareP(p)));
@@ -4545,7 +4805,7 @@ if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => { UPD.reg = r; return r.update(); }).catch(() => {});
   // a new worker took over: only a new version if it isn't the one this page already is (the page may have come fresh from the server)
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.version && e.data.version !== 'mapnote-v' + APP_VERSION) updateFound(); });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.go) goTo(e.data.go); if (e.data?.version && e.data.version !== 'mapnote-v' + APP_VERSION) updateFound(); });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) navigator.serviceWorker.controller?.postMessage('version'); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (UPD.ready && safeToReload()) applyUpdate(); }   // going to the background: update unseen
