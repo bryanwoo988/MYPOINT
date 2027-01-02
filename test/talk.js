@@ -66,7 +66,7 @@ r=await X.evaluate(async([id,c])=>{const t=await CL.user.getIdToken();return (aw
 await on(B,PB.sub);answer=410;await A.evaluate(()=>talkPut(M(),{k:'c',pid:'r',t:'z'}));await sleep(800);ok('a phone that is gone is forgotten',!KV.has('u:'+ub)&&KV.has('u:'+ua),[...KV.keys()]);answer=201;
 // switch in the app, with this browser's push service played by the test
 await B.evaluate(sub=>{const s={endpoint:sub.endpoint,toJSON:()=>sub,unsubscribe:async()=>{window.SUB=null;return true;}};window.SUB=null;Object.defineProperty(navigator.serviceWorker,'ready',{get:()=>Promise.resolve({pushManager:{getSubscription:async()=>window.SUB,subscribe:async()=>window.SUB=s}})});Object.defineProperty(Notification,'permission',{get:()=>'granted',configurable:true});Notification.requestPermission=async()=>'granted';phClose();showSettings();},PB.sub);await sleep(200);await shot(B,'settings');
-await B.evaluate(()=>showNotify());await B.click('[role=switch] >> nth=0');await sleep(700);r=await B.evaluate(()=>({on:NTF.on,sw:$('[role=switch]').getAttribute('aria-checked')}));ok('switched on',r.on&&r.sw==='true'&&KV.has('u:'+ub),r);await shot(B,'ntf');
+await B.evaluate(()=>showNotify());await shot(B,'ntf-off');await B.click('#ntf-go');await sleep(700);r=await B.evaluate(()=>({on:NTF.on,sw:$('[role=switch]').getAttribute('aria-checked')}));ok('switched on',r.on&&r.sw==='true'&&KV.has('u:'+ub),r);await shot(B,'ntf');
 await B.evaluate(()=>ntfFlip('off','r'));await sleep(1900);r=JSON.parse(KV.get('u:'+ub));ok('choices reach the sender',r.length===1&&r[0].off.sort().join()==='n,p,r',r);
 await B.evaluate(()=>pushOff());ok('switched off',!KV.has('u:'+ub)&&!await B.evaluate(()=>NTF.on||!!window.SUB));
 // delete: a comment, a photo with what was said about it, the map
