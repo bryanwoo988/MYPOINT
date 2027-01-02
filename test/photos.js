@@ -123,7 +123,7 @@ await B.evaluate(async id=>{await photosRef(id).doc('late').delete();await place
 await A.waitForFunction(()=>M().places.find(x=>x.id==='mc')?.ph===1,null,{timeout:10000});await sleep(500);
 // deleting the whole map takes the photos with it
 await A.evaluate(()=>{$('#pv')?.remove();PV=null;});
-await A.evaluate(id=>deleteMap(id),mapId);await sleep(3000);
+await A.evaluate(id=>{deleteMap(id);},mapId);await A.fill('#askw','CONFIRM TO DELETE');await A.click('#asky');await sleep(3000);
 ok('deleting the map removes its photos',await A.evaluate(id=>photosRef(id).get({source:'server'}).then(q=>q.size,x=>x.code),mapId).then(x=>x===0||x==='permission-denied'));
 ok('no page errors',!e.length,e);
 await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);})();

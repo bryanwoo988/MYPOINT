@@ -86,7 +86,7 @@ await pick(p,[jpg('a'),jpg('b')]);await until(p,2);
 ok('two photos on another place',await idb()===2);
 await p.evaluate(()=>{createMap('Second','🍜',false);});await sleep(300);
 const firstId=await p.evaluate(()=>Object.values(DB.maps).find(m=>m.places.some(x=>x.id==='x2')).meta.id);
-await p.evaluate(id=>deleteMap(id),firstId);await sleep(800);
+await p.evaluate(id=>{deleteMap(id);},firstId);await p.fill('#askw','CONFIRM TO DELETE');await p.click('#asky');await sleep(800);
 ok('delete that map: its photos are erased from the device',await idb()===0,await idb());
 ok('no page errors (computer, local)',!e.length,e);
 await p.context().close();

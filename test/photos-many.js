@@ -19,7 +19,7 @@ await add(A,7,12);await A.waitForFunction(()=>M().places.find(x=>x.id==='r').ph=
 await A.evaluate(()=>{const l=PH.r.list;phSetCap(M(),'r',l[17],'📖 ');phSetCap(M(),'r',l[10],'📖 饮料');phSetCap(M(),'r',l[3],'牛肉面');phSort(l);phRedraw('r');});await sleep(1200);
 for(const p of [B,D]){await p.waitForFunction(id=>DB.maps[id]&&CL.gotPlaces[id]&&live(DB.maps[id])[0]?.ph===18,id,{timeout:15000});}
 // a friend opens it: only six are fetched
-await B.evaluate(id=>{window.GOT=[];const f=phFetchSome;phFetchSome=(m,p,ids)=>{GOT.push(ids.length);return f(m,p,ids);};const g=phFetch;phFetch=(m,p)=>{GOT.push('all');return g(m,p);};switchMap(id);showPlace('r');setHalf(false);},id).catch(x=>e.push(x.message));
+await B.evaluate(id=>{window.GOT=[];const f=phFetchSome;phFetchSome=async(m,p,ids)=>{GOT.push(ids.length);await new Promise(r=>setTimeout(r,500));return f(m,p,ids);};const g=phFetch;phFetch=(m,p)=>{GOT.push('all');return g(m,p);};switchMap(id);showPlace('r');showPlace('r',false);refreshSheet();setHalf(false);},id).catch(x=>e.push(x.message));
 await B.waitForFunction(()=>PH.r?.list.length===18,null,{timeout:10000});await sleep(500);s=await st(B);let g=await B.evaluate(()=>GOT);
 ok('friend: first six only',s.have===6&&JSON.stringify(g)==='[6]'&&s.order,{s,g});
 ok('menus first, then the newest',await B.evaluate(()=>{const l=PH.r.list;return phIsMenu(l[0])&&phIsMenu(l[1])&&!phIsMenu(l[2])&&l[2].at===Math.max(...l.map(x=>x.at));}));
