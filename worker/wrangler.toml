@@ -1,0 +1,13 @@
+# Sends the app's phone notifications. Cloudflare: Workers > Create > Import a repository > this one, root directory "worker".
+name = "mapnotes-push"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "605e624f7c8945aca0b7b25f2dd8b2fe"
+
+[vars]
+PROJECT = "mypoint-c315e"
+ORIGINS = "https://bryanwoo988.github.io"

@@ -1,4 +1,4 @@
-const V = 'mapnote-v110';
+const V = 'mapnote-v111';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/leaflet.css', 'vendor/leaflet.js',
   // sign-in and sync: kept too, so the first launch after an update works offline (your account, shared maps)
@@ -48,4 +48,18 @@ self.addEventListener('fetch', e => {
     const req = e.request;
     e.respondWith(caches.open(V).then(c => c.match(req, {ignoreSearch: true})).then(hit => hit || fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(keep(V, req))));
   }
+});
+
+// Phone notifications: shown even when the app is closed; tapping one opens the place (or photo) it is about
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(String(d.title || 'Map Notes'), {body: String(d.body || ''), tag: d.tag || undefined, icon: 'icon-192.png', data: {go: String(d.go || '')}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const go = /^[\w.~-]{0,400}$/.test(e.notification.data?.go) ? e.notification.data.go : '';
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(async l => {
+    const c = l.find(x => x.visibilityState === 'visible') || l[0];
+    if (c) { c.postMessage({go}); return c.focus().catch(() => {}); }
+    return self.clients.openWindow('./' + (go ? '#go=' + go : ''));
+  }));
 });

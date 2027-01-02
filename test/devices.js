@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout
 const DEVICES=[['phone-320 (iPhone SE 1)',320,568,1],['phone-360 (small Android)',360,640,1],['phone-390 (iPhone)',390,844,1],['phone-430 (big iPhone)',430,932,1],
   ['phone-sideways',844,390,1],['small-phone-sideways',568,320,1],['tablet-upright',768,1024,1],['tablet-sideways',1024,768,1],['big-tablet',1366,1024,1],
   ['narrow-window',480,700,0],['split-window',760,600,0],['laptop',1280,720,0],['monitor',1920,1080,0],['short-window',1100,480,0]];
-const VIEWS=['showList()','showFilter()','showMaps()','showNewMap()','showMapSettings()','showInvite()','showStyles()','showSettings()','showHome()','showSpots()','showSpotForm()',
+const VIEWS=['showList()','showFilter()','showMaps()','showNewMap()','showMapSettings()','showInvite()','showStyles()','showSettings()','showFeed()','showNotify()','showHome()','showSpots()','showSpotForm()',
  'showTags()','showTrash()','showShare()','showGImport()','showCsvImport()','showAdd()',"showAdd('ramen')","showPlace('a')","editPlace('a')",
  "showNearby({name:'SS2',lat:3.118,lng:101.62})","showSignInPrompt()","showSpotPicker()","showDelTag('food')","showBulkTags()",
  "showGPreview({gid:'g9',name:'Test G',addr:'1 Jalan Test',lat:3.12,lng:101.63,hours:[],rating:4.3,count:120,phone:'+60 3-1234 5678',web:'https://example.com'})"];
